@@ -17,6 +17,8 @@ import {
   Download,
   BarChart3,
   Table as TableIcon,
+  ShoppingBag,
+  Clock,
 } from 'lucide-react'
 import {
   ColDef,
@@ -28,6 +30,7 @@ import {
 import { AgGridReact, CustomCellRendererProps } from 'ag-grid-react'
 import { microgrammaBold } from '@/lib/fonts'
 import { Header } from '@/components/admin/layout/Header'
+import { KpiCard } from '@/components/ui/KpiCard'
 import { OrderOverview } from '@/components/admin/orders/OrderOverview'
 
 // Register all Community features
@@ -453,15 +456,8 @@ export default function OrdersPage() {
     [showFloatingFilters]
   )
 
-  const kpis = [
-    { label: 'Total Orders', value: dash?.totalOrders ?? '—' },
-    { label: 'New Orders', value: counts?.newOrders ?? '—' },
-    { label: 'Completed Orders', value: counts?.completed ?? '—' },
-    { label: 'Canceled Orders', value: counts?.canceled ?? '—' },
-  ]
-
   return (
-    <div className="min-h-screen bg-[#F0FAF5]">
+    <div className="min-h-screen bg-white">
       <Header title="Order Management" onMenuClick={() => setDrawerOpen(true)} />
 
       {/* Floating Status Notification Toast */}
@@ -497,7 +493,7 @@ export default function OrdersPage() {
           <div className="flex items-center bg-[#E6F5F2]/80 border border-[#CAEDE6] p-1.5 rounded-2xl text-xs font-semibold self-start sm:self-auto gap-1">
             <button
               onClick={() => setMainTab('overview')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl font-michroma transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all ${
                 mainTab === 'overview'
                   ? 'bg-[#074139] text-white shadow-xs font-bold'
                   : 'text-[#074139]/70 hover:text-[#074139] hover:bg-white/60'
@@ -509,7 +505,7 @@ export default function OrdersPage() {
 
             <button
               onClick={() => setMainTab('table')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl font-michroma transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all ${
                 mainTab === 'table'
                   ? 'bg-[#074139] text-white shadow-xs font-bold'
                   : 'text-[#074139]/70 hover:text-[#074139] hover:bg-white/60'
@@ -546,24 +542,41 @@ export default function OrdersPage() {
           <div className="space-y-6 animate-in fade-in duration-200">
             {/* KPI cards — fluid stretching with CSS Grid auto-fit */}
             <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
-              {kpis.map((k) => (
-                <div key={k.label} className="bg-white border rounded-xl p-5 shadow-sm">
-                  <div className="flex items-start justify-between">
-                    <p className={`${microgrammaBold.className} text-[1.125rem] font-semibold text-gray-700`}>
-                      {k.label}
-                    </p>
-                    <MoreVertical className="h-4 w-4 text-gray-300" />
-                  </div>
-                  <div className="mt-2 flex items-baseline gap-2">
-                    <p className="text-2xl font-bold text-gray-800">{k.value}</p>
-                  </div>
-                  <p className="text-xs text-gray-500 font-medium mt-1">Last 7 days</p>
-                </div>
-              ))}
+              <KpiCard
+                title="Total Orders"
+                value={dash?.totalOrders ?? '—'}
+                icon={ShoppingBag}
+                isLoading={isLoading}
+                subtitle="All active orders"
+              />
+              <KpiCard
+                title="New Orders"
+                value={counts?.newOrders ?? '—'}
+                icon={Clock}
+                variant="amber"
+                isLoading={isLoading}
+                subtitle="Requires processing"
+              />
+              <KpiCard
+                title="Completed Orders"
+                value={counts?.completed ?? '—'}
+                icon={CheckCircle2}
+                variant="emerald"
+                isLoading={isLoading}
+                subtitle="Fulfilled & delivered"
+              />
+              <KpiCard
+                title="Canceled Orders"
+                value={counts?.canceled ?? '—'}
+                icon={AlertCircle}
+                variant="rose"
+                isLoading={isLoading}
+                subtitle="Canceled or returned"
+              />
             </div>
 
             {/* Filter tabs + search row */}
-            <div className="bg-white border rounded-xl p-4 shadow-sm space-y-4">
+            <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs space-y-4">
               {/* Scoped CSS enforcing vertical Y-axis centering */}
               <style>{`
                 .ag-grid-orders .ag-cell {

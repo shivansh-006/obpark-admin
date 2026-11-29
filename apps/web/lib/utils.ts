@@ -16,10 +16,14 @@ export function getBackendBaseUrl(): string {
 export function getFullImageUrl(path: string | undefined | null, fallback = ''): string {
   if (!path) return fallback
   if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:')) {
-    if (path.includes('onrender.com')) {
-      return path.replace(/https?:\/\/[^/]+/, 'https://api.obpark.in')
+    let url = path
+    if (url.includes('onrender.com')) {
+      url = url.replace(/https?:\/\/[^/]+/, 'https://api.obpark.in')
     }
-    return path
+    if (url.includes('images.unsplash.com') && !url.includes('?')) {
+      url = `${url}?auto=format&fit=crop&w=400&q=80`
+    }
+    return url
   }
   if (path.startsWith('/Images/') || path.startsWith('/images/') || path.startsWith('/blogs/') || path.startsWith('/fonts/')) {
     return path

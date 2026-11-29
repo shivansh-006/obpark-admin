@@ -73,7 +73,7 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0
       nodemailer:
-        specifier: ^6.9.16
+        specifier: ^6.10.1
         version: 6.10.1
       passport:
         specifier: ^0.7.0
@@ -131,7 +131,7 @@ importers:
         specifier: ^24.0.0
         version: 24.12.4
       '@types/nodemailer':
-        specifier: ^6.4.17
+        specifier: ^6.4.24
         version: 6.4.24
       '@types/passport-jwt':
         specifier: ^4.0.1

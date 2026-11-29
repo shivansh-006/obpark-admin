@@ -15,7 +15,7 @@ export default function AdminRolePage() {
   const { data: profile, isLoading } = useProfile()
 
   return (
-    <div className="min-h-screen bg-[#F0FAF5]">
+    <div className="min-h-screen bg-white">
       <Header
         title="Admin Profile"
         onMenuClick={() => setDrawerOpen(true)}

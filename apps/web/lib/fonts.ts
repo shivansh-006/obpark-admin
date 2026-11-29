@@ -16,8 +16,21 @@ export const michroma = Michroma({
   preload: true,
 })
 
-// Highly legible, award-winning modern replacement for legacy microgrammaBold
-export const microgrammaBold = plusJakarta
+export const microgrammaFont = localFont({
+  src: '../public/fonts/microgramma-bold.otf',
+  variable: '--font-microgramma',
+  display: 'swap',
+  weight: '700',
+})
+
+// Deterministic typography configuration that prevents SSR/client font className hydration mismatches
+export const microgrammaBold = {
+  className: 'font-microgramma-bold',
+  variable: microgrammaFont.variable,
+  style: {
+    fontFamily: "'Microgramma Bold', var(--font-microgramma), 'Michroma', sans-serif",
+  },
+}
 
 export const geistSans = localFont({
   src: '../public/fonts/geist-variable.woff2',

@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { microgrammaBold } from '@/lib/fonts'
 import { Header } from '@/components/admin/layout/Header'
+import { KpiCard } from '@/components/ui/KpiCard'
 import {
   Layers,
   RefreshCw,
@@ -54,7 +55,7 @@ export default function QueuesPage() {
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   // Fetch Queue Stats
-  const { data: stats, refetch: refetchStats } = useQuery<QueueStats>({
+  const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useQuery<QueueStats>({
     queryKey: ['admin', 'queues', 'stats'],
     queryFn: () => api.get('/admin/queues/stats'),
     refetchInterval: 5000,
@@ -140,7 +141,7 @@ export default function QueuesPage() {
   const jobs = jobsData?.jobs || []
 
   return (
-    <div className="min-h-screen bg-[#F0FAF5]">
+    <div className="min-h-screen bg-white">
       <Header title="Event Queues" />
 
       <div className="p-4 sm:p-6 space-y-6">
@@ -200,51 +201,46 @@ export default function QueuesPage() {
 
         {/* KPI Stats Cards — fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-[#CAEDE6]/60 shadow-xs hover:border-[#074139]/20 transition-all flex items-center gap-4">
-          <div className="p-3 bg-amber-50 text-amber-700 rounded-xl border border-amber-200/50">
-            <Clock className="w-5 h-5" />
-          </div>
-          <div>
-            <div className={`${microgrammaBold.className} text-2xl font-bold text-[#074139]`}>{stats?.pending ?? 0}</div>
-            <div className="text-[11px] text-[#074139]/70 font-bold uppercase tracking-wider font-michroma">Pending Outbox</div>
-          </div>
-        </div>
+          <KpiCard
+            title="Pending Outbox"
+            value={stats?.pending ?? 0}
+            icon={Clock}
+            variant="amber"
+            isLoading={statsLoading}
+            subtitle="Awaiting dispatch"
+          />
 
-        <div className="bg-white p-5 rounded-2xl border border-[#CAEDE6]/60 shadow-xs hover:border-[#074139]/20 transition-all flex items-center gap-4">
-          <div className="p-3 bg-[#E6F5F2] text-[#074139] rounded-xl border border-[#CAEDE6]">
-            <Activity className="w-5 h-5 animate-pulse" />
-          </div>
-          <div>
-            <div className={`${microgrammaBold.className} text-2xl font-bold text-[#074139]`}>{stats?.processing ?? 0}</div>
-            <div className="text-[11px] text-[#074139]/70 font-bold uppercase tracking-wider font-michroma">Processing</div>
-          </div>
-        </div>
+          <KpiCard
+            title="Processing"
+            value={stats?.processing ?? 0}
+            icon={Activity}
+            isLoading={statsLoading}
+            subtitle="Active worker runs"
+          />
 
-        <div className="bg-white p-5 rounded-2xl border border-[#CAEDE6]/60 shadow-xs hover:border-[#074139]/20 transition-all flex items-center gap-4">
-          <div className="p-3 bg-emerald-50 text-emerald-700 rounded-xl border border-emerald-200/50">
-            <CheckCircle className="w-5 h-5" />
-          </div>
-          <div>
-            <div className={`${microgrammaBold.className} text-2xl font-bold text-[#074139]`}>{stats?.completed ?? 0}</div>
-            <div className="text-[11px] text-[#074139]/70 font-bold uppercase tracking-wider font-michroma">Completed</div>
-          </div>
-        </div>
+          <KpiCard
+            title="Completed"
+            value={stats?.completed ?? 0}
+            icon={CheckCircle}
+            variant="emerald"
+            isLoading={statsLoading}
+            subtitle="Successfully delivered"
+          />
 
-        <div className="bg-white p-5 rounded-2xl border border-rose-200 shadow-xs hover:border-rose-400 transition-all flex items-center gap-4 bg-rose-50/20">
-          <div className="p-3 bg-rose-100 text-rose-700 rounded-xl">
-            <AlertOctagon className="w-5 h-5" />
-          </div>
-          <div>
-            <div className={`${microgrammaBold.className} text-2xl font-bold text-rose-700`}>{stats?.failed ?? 0}</div>
-            <div className="text-[11px] text-rose-700 font-bold uppercase tracking-wider font-michroma">Dead-Letter Queue</div>
-          </div>
+          <KpiCard
+            title="Dead-Letter Queue"
+            value={stats?.failed ?? 0}
+            icon={AlertOctagon}
+            variant="rose"
+            isLoading={statsLoading}
+            subtitle="Exhausted retries"
+          />
         </div>
-      </div>
 
       {/* Main Table Card */}
       <div className="bg-white rounded-2xl border border-[#CAEDE6]/60 shadow-xs overflow-hidden">
         {/* Filter Bar */}
-        <div className="p-4 border-b border-[#CAEDE6]/60 bg-[#F0FAF5]/30 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="p-4 border-b border-[#CAEDE6]/60 bg-white flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div className="flex gap-1.5 overflow-x-auto text-xs w-full md:w-auto bg-[#E6F5F2]/80 p-1.5 rounded-2xl border border-[#CAEDE6]">
             {['ALL', 'FAILED', 'PENDING', 'PROCESSING', 'COMPLETED'].map((status) => (
               <button
@@ -253,7 +249,7 @@ export default function QueuesPage() {
                   setStatusFilter(status)
                   setPage(1)
                 }}
-                className={`px-3.5 py-1.5 rounded-xl font-michroma text-xs font-semibold whitespace-nowrap transition-all ${
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                   statusFilter === status
                     ? 'bg-[#074139] text-white shadow-xs'
                     : 'text-[#074139]/70 hover:text-[#074139] hover:bg-white/70'
@@ -283,13 +279,13 @@ export default function QueuesPage() {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-[#CAEDE6] bg-[#F0FAF5] text-[#074139] font-bold uppercase tracking-wider text-[11px]">
-                <th className="py-3 px-4 font-michroma">Event Type</th>
-                <th className="py-3 px-4 font-michroma">Entity ID</th>
-                <th className="py-3 px-4 font-michroma">Status</th>
-                <th className="py-3 px-4 font-michroma">Attempts</th>
-                <th className="py-3 px-4 font-michroma">Last Error / Message</th>
-                <th className="py-3 px-4 font-michroma">Created / Scheduled</th>
-                <th className="py-3 px-4 text-right font-michroma">Actions</th>
+                <th className="py-3 px-4 font-semibold">Event Type</th>
+                <th className="py-3 px-4 font-semibold">Entity ID</th>
+                <th className="py-3 px-4 font-semibold">Status</th>
+                <th className="py-3 px-4 font-semibold">Attempts</th>
+                <th className="py-3 px-4 font-semibold">Last Error / Message</th>
+                <th className="py-3 px-4 font-semibold">Created / Scheduled</th>
+                <th className="py-3 px-4 text-right font-semibold">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 font-normal">

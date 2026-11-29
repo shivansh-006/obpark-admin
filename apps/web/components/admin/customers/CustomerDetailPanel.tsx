@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Copy, MapPin, Phone, Mail, Check, User, ShoppingBag, CreditCard, X } from 'lucide-react'
 import type { Customer } from './types'
 import { CustomerAvatar } from './CustomerAvatar'
+import { microgrammaBold } from '@/lib/fonts'
 
 interface CustomerDetailPanelProps {
   customer: Customer | null
@@ -22,7 +23,7 @@ export function CustomerDetailPanel({ customer, onClose }: CustomerDetailPanelPr
   }
 
   return (
-    <div className="bg-white border rounded-xl p-6 shadow-md">
+    <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-6 shadow-xs">
       {!customer ? (
         <div className="text-center py-16">
           <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mx-auto text-gray-400 mb-2">
@@ -43,7 +44,7 @@ export function CustomerDetailPanel({ customer, onClose }: CustomerDetailPanelPr
               />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <p className="font-bold text-gray-800 truncate text-base">{customer.name}</p>
+                  <h3 className={`${microgrammaBold.className} font-bold text-gray-800 truncate text-base`}>{customer.name}</h3>
                   <span
                     className={`text-[0.625rem] px-2 py-0.5 rounded-full font-semibold ${
                       customer.status === 'VIP'
@@ -106,9 +107,9 @@ export function CustomerDetailPanel({ customer, onClose }: CustomerDetailPanelPr
 
           {/* Contact Details */}
           <div>
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2.5">
+            <h4 className={`${microgrammaBold.className} text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2.5`}>
               Contact & Location
-            </p>
+            </h4>
             <div className="space-y-2.5">
               <div className="flex items-center gap-2.5 text-sm text-gray-700">
                 <Phone className="h-4 w-4 text-gray-400 shrink-0" />
@@ -127,9 +128,9 @@ export function CustomerDetailPanel({ customer, onClose }: CustomerDetailPanelPr
 
           {/* Saved Delivery Addresses */}
           <div>
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2.5">
+            <h4 className={`${microgrammaBold.className} text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2.5`}>
               Saved Addresses ({customer.addresses?.length || 0})
-            </p>
+            </h4>
             {customer.addresses && customer.addresses.length > 0 ? (
               <div className="space-y-2">
                 {customer.addresses.map((addr) => (

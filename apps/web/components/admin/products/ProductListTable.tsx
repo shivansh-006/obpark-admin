@@ -13,6 +13,7 @@ import {
   Package,
 } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   ColDef,
@@ -114,15 +115,16 @@ export function ProductListTable() {
       return (
         <div className="flex items-center gap-2.5 w-full h-full py-1">
           {primaryImage ? (
-            <img
-              src={getFullImageUrl(primaryImage)}
-              alt=""
-              width={28}
-              height={28}
-              loading="lazy"
-              decoding="async"
-              className="w-7 h-7 rounded-md object-cover bg-gray-100 border border-gray-200 shrink-0"
-            />
+            <div className="relative w-7 h-7 rounded-md overflow-hidden bg-gray-100 border border-gray-200 shrink-0">
+              <Image
+                src={getFullImageUrl(primaryImage)}
+                alt=""
+                fill
+                sizes="28px"
+                loading="lazy"
+                className="object-cover"
+              />
+            </div>
           ) : (
             <div className="w-7 h-7 rounded-md bg-gray-100 border border-gray-200 flex items-center justify-center text-xs text-gray-400 shrink-0">
               <Package className="h-3.5 w-3.5 text-gray-400" />
@@ -457,7 +459,7 @@ export function ProductListTable() {
           {/* Toggle Floating Filters */}
           <button
             onClick={() => setShowFloatingFilters((prev) => !prev)}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-semibold font-michroma transition-colors ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors ${
               showFloatingFilters
                 ? 'bg-[#E6F5F2] border-[#CAEDE6] text-[#074139]'
                 : 'text-[#074139]/80 hover:bg-[#E6F5F2]/50 border-[#CAEDE6]'
@@ -510,7 +512,7 @@ export function ProductListTable() {
 
           <Link
             href="/admin/products/add"
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold font-michroma text-white bg-[#074139] hover:bg-[#06332d] transition-all shadow-xs"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#074139] hover:bg-[#06332d] transition-all shadow-xs"
           >
             <Plus className="h-4 w-4" /> Add Product
           </Link>

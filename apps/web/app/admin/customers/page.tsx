@@ -9,6 +9,7 @@ import {
   Radio,
   ArrowRight,
 } from 'lucide-react'
+import { KpiCard } from '@/components/ui/KpiCard'
 import { microgrammaBold } from '@/lib/fonts'
 import { CustomerTable } from '@/components/admin/customers/CustomerTable'
 import { CustomerDetailPanel } from '@/components/admin/customers/CustomerDetailPanel'
@@ -29,7 +30,7 @@ export default function CustomersPage() {
   const vipCount = customers?.filter((c) => c.status === 'VIP').length ?? 0
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       <Header
         title="Customers"
         onMenuClick={() => setDrawerOpen(true)}
@@ -51,7 +52,7 @@ export default function CustomersPage() {
           <div className="flex items-center bg-[#E6F5F2]/80 border border-[#CAEDE6] p-1.5 rounded-2xl text-xs font-semibold self-start sm:self-auto gap-1">
             <button
               onClick={() => setActiveTab('overview')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl font-michroma transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all ${
                 activeTab === 'overview'
                   ? 'bg-[#074139] text-white shadow-xs font-bold'
                   : 'text-[#074139]/70 hover:text-[#074139] hover:bg-white/60'
@@ -63,7 +64,7 @@ export default function CustomersPage() {
 
             <button
               onClick={() => setActiveTab('directory')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl font-michroma transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all ${
                 activeTab === 'directory'
                   ? 'bg-[#074139] text-white shadow-xs font-bold'
                   : 'text-[#074139]/70 hover:text-[#074139] hover:bg-white/60'
@@ -89,67 +90,47 @@ export default function CustomersPage() {
           <div className="space-y-6 animate-in fade-in duration-200">
             {/* Global Quick KPI Cards — fluid stretching with CSS Grid auto-fit */}
             <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
-              <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-4 sm:p-5 shadow-xs hover:border-[#074139]/20 transition-all">
-                <div className="flex items-start justify-between">
-                  <p className="text-[11px] font-bold text-[#074139]/70 uppercase tracking-wider font-michroma">Total Registered</p>
-                  <div className="p-2 rounded-xl bg-[#E6F5F2] text-[#074139] border border-[#CAEDE6]/40">
-                    <Users className="h-4 w-4" />
-                  </div>
-                </div>
-                <p className={`${microgrammaBold.className} text-2xl font-bold text-[#074139] mt-2`}>
-                  {isLoading ? '—' : totalCount}
-                </p>
-                <div className="mt-2 flex items-center justify-between">
-                  <span className="text-[0.6875rem] text-emerald-800 font-semibold">All accounts</span>
+              <KpiCard
+                title="Total Registered"
+                value={totalCount}
+                icon={Users}
+                isLoading={isLoading}
+                subtitle={<span className="text-[0.6875rem] text-emerald-800 font-semibold">All accounts</span>}
+                action={
                   <button
                     onClick={() => setActiveTab('directory')}
                     className="text-[0.6875rem] text-[#074139] hover:text-[#06332d] hover:underline font-semibold flex items-center gap-0.5"
                   >
                     View <ArrowRight className="h-3 w-3" />
                   </button>
-                </div>
-              </div>
+                }
+              />
 
-              <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-4 sm:p-5 shadow-xs hover:border-[#074139]/20 transition-all">
-                <div className="flex items-start justify-between">
-                  <p className="text-[11px] font-bold text-[#074139]/70 uppercase tracking-wider font-michroma">Active Users</p>
-                  <div className="p-2 rounded-xl bg-[#E6F5F2] text-[#074139] border border-[#CAEDE6]/40">
-                    <UserCheck className="h-4 w-4" />
-                  </div>
-                </div>
-                <p className={`${microgrammaBold.className} text-2xl font-bold text-[#074139] mt-2`}>
-                  {isLoading ? '—' : activeCount}
-                </p>
-                <p className="text-[0.6875rem] text-gray-500 font-medium mt-2">
-                  {totalCount > 0 ? `${Math.round((activeCount / totalCount) * 100)}% verified rate` : '0%'}
-                </p>
-              </div>
+              <KpiCard
+                title="Active Users"
+                value={activeCount}
+                icon={UserCheck}
+                isLoading={isLoading}
+                subtitle={totalCount > 0 ? `${Math.round((activeCount / totalCount) * 100)}% verified rate` : '0%'}
+              />
 
-              <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-4 sm:p-5 shadow-xs hover:border-[#074139]/20 transition-all">
-                <div className="flex items-start justify-between">
-                  <p className="text-[11px] font-bold text-amber-700 uppercase tracking-wider font-michroma">VIP Members</p>
-                  <div className="p-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/50">
-                    <Crown className="h-4 w-4" />
-                  </div>
-                </div>
-                <p className={`${microgrammaBold.className} text-2xl font-bold text-amber-700 mt-2`}>
-                  {isLoading ? '—' : vipCount}
-                </p>
-                <p className="text-[0.6875rem] text-amber-700 mt-2">
-                  Frequent buyers
-                </p>
-              </div>
+              <KpiCard
+                title="VIP Members"
+                value={vipCount}
+                icon={Crown}
+                variant="amber"
+                isLoading={isLoading}
+                subtitle="Frequent buyers"
+              />
 
-              <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-4 sm:p-5 shadow-xs hover:border-[#074139]/20 transition-all">
-                <div className="flex items-start justify-between">
-                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider font-michroma">Live Visitors</p>
-                  <div className="p-2 rounded-xl bg-gray-50 text-gray-400 border border-gray-200">
-                    <Radio className="h-4 w-4" />
-                  </div>
-                </div>
-                <p className={`${microgrammaBold.className} text-2xl font-bold text-gray-300 mt-2`}>—</p>
-                <p className="text-[0.6875rem] text-gray-400 mt-2">Telemetry not connected</p>
-              </div>
+              <KpiCard
+                title="Live Visitors"
+                value="—"
+                icon={Radio}
+                variant="gray"
+                isLoading={isLoading}
+                subtitle="Telemetry not connected"
+              />
             </div>
 
             {/* Interactive Month Overview Component with Calendar Selector */}

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Image from 'next/image'
 import { User } from 'lucide-react'
 import { getFullImageUrl } from '@/lib/utils'
 
@@ -51,13 +52,16 @@ export function CustomerAvatar({
   }
 
   return (
-    <img
-      src={cleanSrc}
-      alt={name ? `${name}'s avatar` : 'Customer avatar'}
-      referrerPolicy="no-referrer"
-      loading="lazy"
-      onError={() => setHasError(true)}
-      className={`${sizeClasses} rounded-full object-cover bg-gray-100 border border-gray-200 shrink-0 ${className}`}
-    />
+    <div className={`relative ${sizeClasses} rounded-full overflow-hidden bg-gray-100 border border-gray-200 shrink-0 ${className}`}>
+      <Image
+        src={cleanSrc}
+        alt={name ? `${name}'s avatar` : 'Customer avatar'}
+        fill
+        sizes={size === 'lg' ? '56px' : size === 'md' ? '40px' : '32px'}
+        loading="lazy"
+        onError={() => setHasError(true)}
+        className="object-cover"
+      />
+    </div>
   )
 }

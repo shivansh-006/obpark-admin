@@ -3,6 +3,7 @@
 import { Star, Check, X, Trash2 } from 'lucide-react'
 import { useProductReviews, useApproveReview, useRejectReview, useDeleteReview } from '@/hooks/useProductReviews'
 import { dialog } from '@/lib/dialog'
+import { microgrammaBold } from '@/lib/fonts'
 
 const STATUS_STYLE: Record<string, string> = {
   Published: 'bg-green-100 text-green-600',
@@ -18,8 +19,8 @@ export function ProductReviewsList() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white border rounded-xl p-6 shadow-md">
-        <h3 className="font-semibold text-gray-800 mb-4">Customer Reviews</h3>
+      <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-6 shadow-xs">
+        <h3 className={`${microgrammaBold.className} font-semibold text-gray-800 mb-4`}>Customer Reviews</h3>
 
         {isLoading ? (
           <div className="space-y-3">{[...Array(4)].map((_, i) => <div key={i} className="h-16 bg-gray-100 rounded-lg animate-pulse" />)}</div>

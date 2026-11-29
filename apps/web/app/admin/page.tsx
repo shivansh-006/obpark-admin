@@ -3,7 +3,8 @@
 import { useState, useMemo, useCallback } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api'
-import { MoreVertical, Search, ChevronRight, Plus, Filter } from 'lucide-react'
+import { MoreVertical, Search, ChevronRight, Plus, Filter, ShoppingBag, IndianRupee, Clock } from 'lucide-react'
+import { KpiCard } from '@/components/ui/KpiCard'
 import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts'
 import {
   ColDef,
@@ -245,7 +246,7 @@ export default function DashboardPage() {
   )
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white">
       <Header title="Dashboard" onMenuClick={() => setDrawerOpen(true)} />
 
       {/* Scoped CSS enforcing vertical Y-axis centering for dashboard AG Grids */}
@@ -283,65 +284,51 @@ export default function DashboardPage() {
 
         {/* KPI Cards Row — fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
+          <KpiCard
+            title="Total Sales"
+            value={`₹${(stats?.totalRevenue ?? 0).toLocaleString('en-IN')}`}
+            icon={IndianRupee}
+            subtitle="Last 7 days"
+            action={
+              <Link href="/admin/transactions" className="text-xs px-3 py-1 rounded-full border border-[#074139]/20 text-[#074139] bg-[#E6F5F2]/50 hover:bg-[#E6F5F2] font-semibold transition-colors">
+                Details
+              </Link>
+            }
+            isLoading={isLoading}
+          />
 
-          <div className="bg-white border border-gray-200/80 rounded-2xl p-5 shadow-sm">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className={`${microgrammaBold.className} text-[1.125rem] font-bold text-[#074139]`}>Total Sales</p>
-                <p className="text-xs text-gray-500 font-medium mt-0.5">Last 7 days</p>
-              </div>
-              <MoreVertical className="h-4 w-4 text-gray-400" />
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <p className="text-2xl font-bold text-gray-900 font-mono">
-                ₹{isLoading ? '—' : (stats?.totalRevenue ?? 0).toLocaleString('en-IN')}
-              </p>
-            </div>
-            <div className="mt-4 flex justify-end">
-              <Link href="/admin/transactions" className="text-xs px-3.5 py-1.5 rounded-full border border-[#074139]/20 text-[#074139] bg-[#E6F5F2]/50 hover:bg-[#E6F5F2] font-semibold transition-colors">Details</Link>
-            </div>
-          </div>
+          <KpiCard
+            title="Total Orders"
+            value={(stats?.totalOrders ?? 0).toLocaleString()}
+            icon={ShoppingBag}
+            subtitle="Last 7 days"
+            action={
+              <Link href="/admin/orders" className="text-xs px-3 py-1 rounded-full border border-[#074139]/20 text-[#074139] bg-[#E6F5F2]/50 hover:bg-[#E6F5F2] font-semibold transition-colors">
+                Details
+              </Link>
+            }
+            isLoading={isLoading}
+          />
 
-          <div className="bg-white border border-gray-200/80 rounded-2xl p-5 shadow-sm">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className={`${microgrammaBold.className} text-[1.125rem] font-bold text-[#074139]`}>Total Orders</p>
-                <p className="text-xs text-gray-500 font-medium mt-0.5">Last 7 days</p>
-              </div>
-              <MoreVertical className="h-4 w-4 text-gray-400" />
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <p className="text-2xl font-bold text-gray-900 font-mono">
-                {isLoading ? '—' : (stats?.totalOrders ?? 0).toLocaleString()}
-              </p>
-            </div>
-            <div className="mt-4 flex justify-end">
-              <Link href="/admin/orders" className="text-xs px-3.5 py-1.5 rounded-full border border-[#074139]/20 text-[#074139] bg-[#E6F5F2]/50 hover:bg-[#E6F5F2] font-semibold transition-colors">Details</Link>
-            </div>
-          </div>
-
-          <div className="bg-white border border-gray-200/80 rounded-2xl p-5 shadow-sm">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className={`${microgrammaBold.className} text-[1.125rem] font-bold text-[#074139]`}>Pending & Canceled</p>
-                <p className="text-xs text-gray-500 font-medium mt-0.5">Last 7 days</p>
-              </div>
-              <MoreVertical className="h-4 w-4 text-gray-400" />
-            </div>
-            <div className="mt-3 grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-xs text-gray-500 font-medium">Pending</p>
-                <p className="text-xl font-bold text-amber-700 font-mono">{isLoading ? '—' : stats?.pendingOrders ?? 0}</p>
-              </div>
-              <div className="border-l border-gray-100 pl-4">
-                <p className="text-xs text-gray-500 font-medium">Canceled</p>
-                <p className="text-xl font-bold text-rose-600 font-mono">{isLoading ? '—' : stats?.canceledOrders ?? 0}</p>
-              </div>
-            </div>
-            <div className="mt-4 flex justify-end">
-              <Link href="/admin/orders" className="text-xs px-3.5 py-1.5 rounded-full border border-[#074139]/20 text-[#074139] bg-[#E6F5F2]/50 hover:bg-[#E6F5F2] font-semibold transition-colors">Details</Link>
-            </div>
-          </div>
+          <KpiCard
+            title="Pending & Canceled"
+            value={
+              <span className="flex items-center gap-3 text-xl">
+                <span className="text-amber-700 font-mono">{isLoading ? '—' : stats?.pendingOrders ?? 0} Pnd</span>
+                <span className="text-gray-300">/</span>
+                <span className="text-rose-600 font-mono">{isLoading ? '—' : stats?.canceledOrders ?? 0} Can</span>
+              </span>
+            }
+            icon={Clock}
+            subtitle="Last 7 days"
+            variant="amber"
+            action={
+              <Link href="/admin/orders" className="text-xs px-3 py-1 rounded-full border border-[#074139]/20 text-[#074139] bg-[#E6F5F2]/50 hover:bg-[#E6F5F2] font-semibold transition-colors">
+                Details
+              </Link>
+            }
+            isLoading={isLoading}
+          />
         </div>
 
         {/* Middle Row: Chart + Live Users */}
@@ -351,9 +338,9 @@ export default function DashboardPage() {
             <MonthlyReportCard stats={stats} statsLoading={isLoading} />
           </div>
 
-          <div className="bg-white border border-gray-200/80 rounded-2xl p-5 shadow-sm">
+          <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs">
             <div className="flex items-start justify-between">
-              <p className="text-xs text-[#074139] font-bold uppercase tracking-wider">Live user tracking</p>
+              <p className="text-xs text-[#074139] font-bold uppercase tracking-wider font-michroma">Live user tracking</p>
               <MoreVertical className="h-4 w-4 text-gray-400" />
             </div>
             <p className="text-3xl font-bold text-gray-300 mt-1 font-mono">—</p>
@@ -400,7 +387,7 @@ export default function DashboardPage() {
         {/* Bottom Row: Transaction + Top Products */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-          <div className="lg:col-span-2 bg-white border rounded-xl p-6 shadow-md flex flex-col justify-between">
+          <div className="lg:col-span-2 bg-white border border-[#CAEDE6]/60 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-4">
                 <h2 className={`${microgrammaBold.className} font-semibold text-[1.125rem] text-gray-800`}>Transaction</h2>
@@ -454,7 +441,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="bg-white border border-gray-200/80 rounded-2xl p-5 shadow-sm">
+          <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs">
             <div className="flex items-center justify-between mb-3">
               <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#074139]`}>Top Products</h2>
               <Link href="/admin/products" className="text-xs text-[#074139] font-semibold cursor-pointer hover:underline">All Products</Link>
@@ -489,7 +476,7 @@ export default function DashboardPage() {
         {/* Last Row: Best Selling + Add New Product */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-          <div className="lg:col-span-2 bg-white border border-gray-200/80 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+          <div className="lg:col-span-2 bg-white border border-[#CAEDE6]/60 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-4">
                 <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#074139]`}>Best selling product</h2>
@@ -532,7 +519,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="bg-white border border-gray-200/80 rounded-2xl p-5 shadow-sm">
+          <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs">
             <div className="flex items-center justify-between mb-1">
               <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#074139]`}>Add New Product</h2>
               <Link href="/admin/products/add" className="text-xs text-[#074139] font-bold flex items-center gap-1 hover:underline">

@@ -105,6 +105,9 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
       }
 
       return pendingEvents.length;
+    } catch (err: any) {
+      this.logger.warn(`Failed to process outbox batch: ${err.message}`);
+      return 0;
     } finally {
       this.isProcessing = false;
     }

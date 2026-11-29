@@ -8,7 +8,7 @@ export default function ProductMediaPage() {
   const [drawerOpen, setDrawerOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white">
       <Header title="Product Media" onMenuClick={() => setDrawerOpen(true)} />
       <div className="p-6 space-y-6">
         <ProductMediaGrid />

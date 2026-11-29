@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useRef, useMemo, useCallback } from 'react'
+import { useState, useRef, useMemo, useCallback, useEffect } from 'react'
+import Image from 'next/image'
 import {
   Plus,
   MoreVertical,
@@ -28,6 +29,7 @@ import { AgGridReact, CustomCellRendererProps } from 'ag-grid-react'
 
 import { microgrammaBold } from '@/lib/fonts'
 import { Header } from '@/components/admin/layout/Header'
+import { getFullImageUrl } from '@/lib/utils'
 import {
   useCategories,
   useCreateCategory,
@@ -66,6 +68,47 @@ function slugify(name: string) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '')
+}
+
+/**
+ * Resilient, High-Performance Image Component for Category Grids & Modals
+ * Resolves relative /uploads paths through getFullImageUrl, optimizes with Next.js image engine (WebP/AVIF),
+ * and gracefully falls back to clean placeholders instead of broken image icons.
+ */
+function CategoryGridImage({
+  src,
+  alt,
+  fallback,
+  sizes = '40px',
+  className = '',
+}: {
+  src?: string | null
+  alt: string
+  fallback: React.ReactNode
+  sizes?: string
+  className?: string
+}) {
+  const [hasError, setHasError] = useState(false)
+  const fullSrc = useMemo(() => (src ? getFullImageUrl(src) : null), [src])
+
+  useEffect(() => {
+    setHasError(false)
+  }, [fullSrc])
+
+  if (!fullSrc || hasError) {
+    return <>{fallback}</>
+  }
+
+  return (
+    <Image
+      src={fullSrc}
+      alt={alt}
+      fill
+      sizes={sizes}
+      className={`object-cover ${className}`}
+      onError={() => setHasError(true)}
+    />
+  )
 }
 
 /**
@@ -128,7 +171,7 @@ function CategoryImageUploadSlot({
   }
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-3 space-y-2">
+    <div className="rounded-xl border border-[#CAEDE6]/60 bg-white p-3 space-y-2">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs font-semibold text-gray-800">{label}</p>
@@ -144,11 +187,21 @@ function CategoryImageUploadSlot({
       <div className="flex items-center gap-3">
         {imagePath ? (
           <div className="relative w-16 h-16 rounded-lg border border-gray-300 bg-white overflow-hidden shrink-0 group shadow-xs">
-            <img src={imagePath} alt="" className="w-full h-full object-cover" />
+            <CategoryGridImage
+              src={imagePath}
+              alt=""
+              sizes="64px"
+              className="object-cover"
+              fallback={
+                <div className="w-full h-full flex items-center justify-center bg-gray-100 text-gray-400">
+                  <ImageIcon className="h-6 w-6 text-gray-400" />
+                </div>
+              }
+            />
             <button
               type="button"
               onClick={() => onChange('')}
-              className="absolute inset-0 bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+              className="absolute inset-0 bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
               title="Remove image"
             >
               <X className="h-4 w-4" />
@@ -542,17 +595,18 @@ export default function CategoriesPage() {
 
     return (
       <div className="flex items-center gap-3 w-full h-full py-1">
-        {image ? (
-          <img
+        <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-emerald-50 border border-emerald-100/60 shrink-0 shadow-2xs flex items-center justify-center">
+          <CategoryGridImage
             src={image}
-            alt=""
-            className="w-10 h-10 rounded-lg object-cover bg-gray-100 border border-gray-200 shrink-0 shadow-2xs"
+            alt={displayName}
+            sizes="40px"
+            fallback={
+              <span className="text-xs text-emerald-800 font-bold select-none">
+                {displayName.slice(0, 2).toUpperCase()}
+              </span>
+            }
           />
-        ) : (
-          <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-xs text-emerald-800 font-bold shrink-0 shadow-2xs">
-            {displayName.slice(0, 2).toUpperCase()}
-          </div>
-        )}
+        </div>
         <span className="text-gray-900 font-semibold text-sm truncate" title={displayName}>
           {displayName}
         </span>
@@ -570,33 +624,36 @@ export default function CategoriesPage() {
           className="w-8 h-8 rounded-lg border bg-gray-50 overflow-hidden relative shrink-0 shadow-2xs flex items-center justify-center"
           style={{ borderColor: c.cardImage ? '#10B981' : '#E5E7EB' }}
         >
-          {c.cardImage ? (
-            <img src={c.cardImage} alt="Card" className="w-full h-full object-cover" />
-          ) : (
-            <span className="text-[9px] text-gray-400 font-medium">Card</span>
-          )}
+          <CategoryGridImage
+            src={c.cardImage}
+            alt="Card"
+            sizes="32px"
+            fallback={<span className="text-[9px] text-gray-400 font-medium select-none">Card</span>}
+          />
         </div>
         <div
           title="Hero Banner Image (Wide)"
           className="w-14 h-8 rounded-lg border bg-gray-50 overflow-hidden relative shrink-0 shadow-2xs flex items-center justify-center"
           style={{ borderColor: c.bannerImage ? '#10B981' : '#E5E7EB' }}
         >
-          {c.bannerImage ? (
-            <img src={c.bannerImage} alt="Banner" className="w-full h-full object-cover" />
-          ) : (
-            <span className="text-[9px] text-gray-400 font-medium">Banner</span>
-          )}
+          <CategoryGridImage
+            src={c.bannerImage}
+            alt="Banner"
+            sizes="56px"
+            fallback={<span className="text-[9px] text-gray-400 font-medium select-none">Banner</span>}
+          />
         </div>
         <div
           title="Slider Image (Square)"
           className="w-8 h-8 rounded-lg border bg-gray-50 overflow-hidden relative shrink-0 shadow-2xs flex items-center justify-center"
           style={{ borderColor: c.sliderImage ? '#10B981' : '#E5E7EB' }}
         >
-          {c.sliderImage ? (
-            <img src={c.sliderImage} alt="Slider" className="w-full h-full object-cover" />
-          ) : (
-            <span className="text-[9px] text-gray-400 font-medium">Slide</span>
-          )}
+          <CategoryGridImage
+            src={c.sliderImage}
+            alt="Slider"
+            sizes="32px"
+            fallback={<span className="text-[9px] text-gray-400 font-medium select-none">Slide</span>}
+          />
         </div>
       </div>
     )
@@ -726,12 +783,12 @@ export default function CategoriesPage() {
   }, [])
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-[#F0FAF5]/40 min-h-screen">
+    <div className="flex-1 flex flex-col min-w-0 bg-white min-h-screen">
       <Header title="Categories" />
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-4">
         {/* Top Header Card */}
-        <div className="rounded-2xl border border-[#CAEDE6]/60 bg-white p-5 shadow-xs">
+        <div className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-xs">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E6F5F2] text-[#074139] border border-[#CAEDE6] shrink-0">
@@ -750,7 +807,7 @@ export default function CategoriesPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setModalOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold font-michroma text-white bg-[#074139] hover:bg-[#06332d] shadow-xs transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#074139] hover:bg-[#06332d] shadow-xs transition-all"
               >
                 <Plus className="h-4 w-4" />
                 <span>Add Category</span>
@@ -760,7 +817,7 @@ export default function CategoriesPage() {
         </div>
 
         {/* Main Content Card with AG Grid */}
-        <div className="rounded-2xl border border-[#CAEDE6]/60 bg-white shadow-xs overflow-hidden">
+        <div className="rounded-2xl border border-gray-200/80 bg-white shadow-xs overflow-hidden">
           {/* Controls Bar */}
           <div className="p-4 border-b border-[#CAEDE6]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-sm">

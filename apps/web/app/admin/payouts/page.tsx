@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { microgrammaBold } from '@/lib/fonts'
 import { Header } from '@/components/admin/layout/Header'
+import { KpiCard } from '@/components/ui/KpiCard'
 import {
   DollarSign,
   TrendingUp,
@@ -222,7 +223,7 @@ export default function PayoutsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F0FAF5]">
+    <div className="min-h-screen bg-white">
       <Header title="Vendor Payouts" />
 
       <div className="p-4 sm:p-6 space-y-6">
@@ -241,7 +242,7 @@ export default function PayoutsPage() {
           <button
             onClick={handleExportCsv}
             disabled={ledger.length === 0}
-            className="border border-[#CAEDE6] bg-[#E6F5F2] hover:bg-[#d6f0ea] text-[#074139] px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors disabled:opacity-50 shadow-2xs font-michroma"
+            className="border border-[#CAEDE6] bg-[#E6F5F2] hover:bg-[#d6f0ea] text-[#074139] px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors disabled:opacity-50 shadow-2xs"
           >
             <Download className="w-4 h-4 text-[#074139]" />
             Export Ledger (CSV)
@@ -250,60 +251,57 @@ export default function PayoutsPage() {
 
         {/* KPI Cards — fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-[#CAEDE6]/60 shadow-xs hover:border-[#074139]/20 transition-all">
-          <span className="text-[11px] font-bold text-[#074139]/70 uppercase tracking-wider block font-michroma">
-            Total Gross Sales
-          </span>
-          <span className={`${microgrammaBold.className} text-xl font-bold text-[#074139] mt-1 block`}>
-            ₹{kpis.totalGrossSales.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-          </span>
-        </div>
+          <KpiCard
+            title="Total Gross Sales"
+            value={`₹${kpis.totalGrossSales.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
+            icon={TrendingUp}
+            isLoading={isLoading}
+            subtitle="Total value processed"
+          />
 
-        <div className="bg-white p-4 rounded-2xl border border-emerald-200 bg-emerald-50/20 shadow-xs hover:border-emerald-300 transition-all">
-          <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider block font-michroma">
-            OBPark Commission
-          </span>
-          <span className={`${microgrammaBold.className} text-xl font-bold text-emerald-800 mt-1 block`}>
-            ₹{kpis.totalPlatformFee.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-          </span>
-        </div>
+          <KpiCard
+            title="OBPark Commission"
+            value={`₹${kpis.totalPlatformFee.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
+            icon={DollarSign}
+            variant="emerald"
+            isLoading={isLoading}
+            subtitle="Platform retention fee"
+          />
 
-        <div className="bg-white p-4 rounded-2xl border border-[#CAEDE6]/60 shadow-xs hover:border-[#074139]/20 transition-all">
-          <span className="text-[11px] font-bold text-[#074139]/70 uppercase tracking-wider block font-michroma">
-            Net Vendor Payable
-          </span>
-          <span className={`${microgrammaBold.className} text-xl font-bold text-[#074139] mt-1 block`}>
-            ₹{kpis.totalNetPayable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-          </span>
-        </div>
+          <KpiCard
+            title="Net Vendor Payable"
+            value={`₹${kpis.totalNetPayable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
+            icon={Building}
+            isLoading={isLoading}
+            subtitle="Total vendor share"
+          />
 
-        <div className="bg-white p-4 rounded-2xl border border-emerald-300 bg-emerald-50/40 shadow-xs hover:border-emerald-400 transition-all">
-          <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider block flex items-center gap-1 font-michroma">
-            <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Settled
-          </span>
-          <span className={`${microgrammaBold.className} text-xl font-bold text-emerald-900 mt-1 block`}>
-            ₹{kpis.totalSettledAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-          </span>
-        </div>
+          <KpiCard
+            title="Settled"
+            value={`₹${kpis.totalSettledAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
+            icon={CheckCircle2}
+            variant="emerald"
+            isLoading={isLoading}
+            subtitle="Transferred to vendors"
+          />
 
-        <div className="bg-white p-4 rounded-2xl border border-[#CAEDE6] bg-[#E6F5F2]/40 shadow-xs hover:border-[#074139]/30 transition-all">
-          <span className="text-[11px] font-bold text-[#074139] uppercase tracking-wider block flex items-center gap-1 font-michroma">
-            <CreditCard className="w-3 h-3 text-[#074139]" /> Eligible
-          </span>
-          <span className={`${microgrammaBold.className} text-xl font-bold text-[#074139] mt-1 block`}>
-            ₹{kpis.totalEligibleAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-          </span>
-        </div>
+          <KpiCard
+            title="Eligible"
+            value={`₹${kpis.totalEligibleAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
+            icon={CreditCard}
+            isLoading={isLoading}
+            subtitle="Ready for payout"
+          />
 
-        <div className="bg-white p-4 rounded-2xl border border-amber-200 bg-amber-50/20 shadow-xs hover:border-amber-300 transition-all">
-          <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wider block flex items-center gap-1 font-michroma">
-            <Clock className="w-3 h-3 text-amber-600" /> In-Transit
-          </span>
-          <span className={`${microgrammaBold.className} text-xl font-bold text-amber-900 mt-1 block`}>
-            ₹{kpis.totalPendingAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-          </span>
+          <KpiCard
+            title="In-Transit"
+            value={`₹${kpis.totalPendingAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
+            icon={Clock}
+            variant="amber"
+            isLoading={isLoading}
+            subtitle="Awaiting delivery confirmation"
+          />
         </div>
-      </div>
 
       {/* Search and Table */}
       <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs flex justify-between items-center">
@@ -326,7 +324,7 @@ export default function PayoutsPage() {
         ) : filteredLedger.length === 0 ? (
           <div className="p-12 text-center">
             <FileSpreadsheet className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-            <h3 className="text-base font-semibold text-gray-800">No ledger entries</h3>
+            <h3 className={`${microgrammaBold.className} text-base font-semibold text-gray-800`}>No ledger entries</h3>
             <p className="text-sm text-gray-500 mt-1">
               Ledger calculations are automatically generated as vendor shipments are created.
             </p>
@@ -428,7 +426,7 @@ export default function PayoutsPage() {
             {/* Modal Header */}
             <div className="flex justify-between items-start border-b pb-4">
               <div>
-                <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                <h3 className={`${microgrammaBold.className} text-lg font-bold text-gray-900 flex items-center gap-2`}>
                   <Building className="w-5 h-5 text-[#074139]" />
                   {vendorDetails?.vendor.businessName || 'Vendor Payout Ledger'}
                 </h3>
@@ -477,7 +475,7 @@ export default function PayoutsPage() {
 
             {/* Shipments List */}
             <div className="space-y-2">
-              <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider">
+              <h4 className={`${microgrammaBold.className} text-xs font-bold text-gray-700 uppercase tracking-wider`}>
                 Fulfilled Shipments & Settlement Status
               </h4>
 
@@ -587,7 +585,7 @@ export default function PayoutsPage() {
         <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
             <div>
-              <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
+              <h3 className={`${microgrammaBold.className} text-base font-bold text-gray-900 flex items-center gap-2`}>
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                 Record Vendor Bank Transfer
               </h3>

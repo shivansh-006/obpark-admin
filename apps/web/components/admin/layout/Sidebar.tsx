@@ -72,19 +72,19 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full w-full flex-col bg-white border-r border-gray-200/80 shadow-[1px_0_12px_rgba(0,0,0,0.02)] select-none">
       {/* Brand Header */}
-      <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between shrink-0 bg-white">
+      <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-center shrink-0 bg-white">
         <Link
           href="/admin"
           onClick={onNavigate}
-          className="flex items-center gap-2 group focus:outline-none"
+          className="flex items-center justify-center group focus:outline-none"
         >
-          <div className="flex items-center justify-start transition-transform duration-200 group-hover:scale-[1.02]">
+          <div className="flex items-center justify-center transition-transform duration-200 group-hover:scale-[1.02]">
             <Image
               src="/obpark-logo.svg"
               alt="OBPARK Logo"
-              width={160}
-              height={36}
-              className="h-8 w-auto object-contain"
+              width={140}
+              height={24}
+              className="h-6 w-auto max-w-[170px] object-contain"
               priority
               unoptimized
             />
@@ -139,7 +139,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       {/* User Mini Profile & Logout Area */}
       <div className="p-3 border-t border-gray-100 bg-gray-50/70 shrink-0 space-y-2">
         {/* Obrive Support & Live Desk Card */}
-        <div className="p-3 rounded-2xl bg-gradient-to-br from-[#E6F5F2] to-[#D9F2F2] border border-[#CAEDE6] text-[#074139]">
+        {/* <div className="p-3 rounded-2xl bg-gradient-to-br from-[#E6F5F2] to-[#D9F2F2] border border-[#CAEDE6] text-[#074139]">
           <div className="flex items-center gap-2 mb-1">
             <div className="p-1.5 rounded-lg bg-[#074139] text-white">
               <LifeBuoy className="w-3.5 h-3.5" />
@@ -156,7 +156,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           >
             Open Tickets
           </Link>
-        </div>
+        </div> */}
 
         <Link
           href="/admin/adminrole"

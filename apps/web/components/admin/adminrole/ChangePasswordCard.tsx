@@ -78,13 +78,13 @@ export function ChangePasswordCard() {
         <h3 className={`font-bold text-[#074139] ${microgrammaBold.className}`}>
           Change Password
         </h3>
-        <span className="text-[11px] text-gray-400 flex items-center gap-1 font-michroma">
+        <span className="text-[11px] text-gray-400 flex items-center gap-1 font-medium">
           <Lock className="h-3 w-3" /> Security
         </span>
       </div>
 
       <div>
-        <label className="text-xs font-bold text-[#074139]/80 mb-1.5 block font-michroma">Current Password</label>
+        <label className="text-xs font-semibold text-gray-800 mb-1.5 block">Current Password</label>
         <div className="relative">
           <input
             type={showCurrent ? 'text' : 'password'}
@@ -105,7 +105,7 @@ export function ChangePasswordCard() {
       </div>
 
       <div>
-        <label className="text-xs font-bold text-[#074139]/80 mb-1.5 block font-michroma">New Password</label>
+        <label className="text-xs font-semibold text-gray-800 mb-1.5 block">New Password</label>
         <div className="relative">
           <input
             type={showNew ? 'text' : 'password'}
@@ -131,7 +131,7 @@ export function ChangePasswordCard() {
       </div>
 
       <div>
-        <label className="text-xs font-bold text-[#074139]/80 mb-1.5 block font-michroma">Confirm New Password</label>
+        <label className="text-xs font-semibold text-gray-800 mb-1.5 block">Confirm New Password</label>
         <div className="relative">
           <input
             type={showConfirm ? 'text' : 'password'}
@@ -167,7 +167,7 @@ export function ChangePasswordCard() {
       <button
         type="submit"
         disabled={changePassword.isPending || !isFormValid}
-        className="w-full py-2.5 rounded-xl text-xs font-semibold font-michroma text-white bg-[#074139] hover:bg-[#06332d] disabled:opacity-50 transition-all flex items-center justify-center gap-2 shadow-xs"
+        className="w-full py-2.5 rounded-xl text-xs font-semibold text-white bg-[#074139] hover:bg-[#06332d] disabled:opacity-50 transition-all flex items-center justify-center gap-2 shadow-xs"
       >
         {changePassword.isPending ? (
           <>

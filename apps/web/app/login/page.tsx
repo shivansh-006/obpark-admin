@@ -40,22 +40,26 @@ function LoginForm() {
     <div className="w-full max-w-sm">
       {/* Mobile-only brand mark */}
       <div className="lg:hidden mb-8 flex flex-col items-center">
-        <Image
-          src="/obpark-icon.svg"
-          alt="OBPARK"
-          width={64}
-          height={44}
-          className="h-12 w-auto object-contain mb-3"
-          priority
-          unoptimized
-        />
-
-        <h1
-          className={`${microgrammaBold.className} text-xl font-bold`}
-          style={{ color: '#074139' }}
-        >
-          OBPARK CENTRAL
-        </h1>
+        <div className="flex items-center gap-2.5 mb-2">
+          <Image
+            src="/obpark-icon.png"
+            alt="OBPARK Icon"
+            width={32}
+            height={32}
+            className="h-8 w-auto object-contain"
+            priority
+            unoptimized
+          />
+          <Image
+            src="/obpark-logo.svg"
+            alt="OBPARK Logo"
+            width={130}
+            height={28}
+            className="h-7 w-auto object-contain"
+            priority
+            unoptimized
+          />
+        </div>
 
         <p className="text-xs text-gray-500 mt-1">
           Operations & Administration Portal
@@ -132,7 +136,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={login.isPending || !email.trim() || !password}
-          className={`${microgrammaBold.className} w-full py-2.5 rounded-lg text-sm text-white font-medium disabled:opacity-50 flex items-center justify-center gap-2 transition-opacity`}
+          className="w-full py-2.5 rounded-lg text-sm text-white font-semibold disabled:opacity-50 flex items-center justify-center gap-2 transition-opacity"
           style={{ backgroundColor: '#074139' }}
         >
           {login.isPending ? (
@@ -186,13 +190,22 @@ export default function LoginPage() {
         className="hidden lg:flex lg:w-[46%] relative flex-col justify-between overflow-hidden px-12 py-10"
         style={{ background: '#95D0CC' }}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          <Image
+            src="/obpark-icon.png"
+            alt="OBPARK Icon"
+            width={36}
+            height={36}
+            className="h-8 w-auto object-contain"
+            priority
+            unoptimized
+          />
           <Image
             src="/obpark-logo.svg"
             alt="OBPARK Logo"
-            width={180}
-            height={42}
-            className="h-10 w-auto object-contain"
+            width={140}
+            height={32}
+            className="h-8 w-auto object-contain"
             priority
             unoptimized
           />

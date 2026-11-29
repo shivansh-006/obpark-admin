@@ -9,6 +9,10 @@ import {
   MoreHorizontal,
   Plus,
   Download,
+  TrendingUp,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
 } from 'lucide-react'
 import {
   ColDef,
@@ -20,6 +24,7 @@ import {
 import { AgGridReact, CustomCellRendererProps } from 'ag-grid-react'
 import { microgrammaBold } from '@/lib/fonts'
 import { Header } from '@/components/admin/layout/Header'
+import { KpiCard } from '@/components/ui/KpiCard'
 import { useTransactions, useTransactionSummary } from '@/hooks/useTransactions'
 
 // Register all Community features
@@ -61,7 +66,7 @@ export default function TransactionsPage() {
   const [showFloatingFilters, setShowFloatingFilters] = useState(false)
   const gridRef = useRef<AgGridReact<TransactionItem>>(null)
 
-  const { data: summary } = useTransactionSummary()
+  const { data: summary, isLoading: isSummaryLoading } = useTransactionSummary()
   const { data, isLoading, isError } = useTransactions()
   const transactions = (data?.transactions ?? []) as TransactionItem[]
 
@@ -257,30 +262,43 @@ export default function TransactionsPage() {
     [showFloatingFilters]
   )
 
-  const kpis = [
-    { label: 'Total Revenue', value: summary ? `₹${summary.totalRevenue.toLocaleString('en-IN')}` : '—' },
-    { label: 'Completed Transactions', value: summary?.completed ?? '—' },
-    { label: 'Pending Transactions', value: summary?.pending ?? '—' },
-    { label: 'Failed Transactions', value: summary?.failed ?? '—' },
-  ]
-
   return (
-    <div className="min-h-screen bg-[#F0FAF5]">
+    <div className="min-h-screen bg-white">
       <Header title="Transactions" onMenuClick={() => setDrawerOpen(true)} />
 
       <div className="p-6 space-y-6">
         {/* KPI cards + Payment method — fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
-            {kpis.map((k) => (
-              <div key={k.label} className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs hover:border-[#074139]/20 transition-all">
-                <div className="flex items-start justify-between">
-                  <p className="text-[11px] font-bold text-[#074139]/70 uppercase tracking-wider font-michroma">{k.label}</p>
-                  <MoreVertical className="h-4 w-4 text-gray-300" />
-                </div>
-                <p className={`${microgrammaBold.className} text-2xl font-bold text-[#074139] mt-2`}>{k.value}</p>
-              </div>
-            ))}
+            <KpiCard
+              title="Total Revenue"
+              value={summary ? `₹${summary.totalRevenue.toLocaleString('en-IN')}` : '—'}
+              icon={TrendingUp}
+              isLoading={isSummaryLoading}
+              subtitle="All settled volume"
+            />
+            <KpiCard
+              title="Completed Transactions"
+              value={summary?.completed ?? '—'}
+              icon={CheckCircle2}
+              isLoading={isSummaryLoading}
+              subtitle="Successful captures"
+            />
+            <KpiCard
+              title="Pending Transactions"
+              value={summary?.pending ?? '—'}
+              icon={Clock}
+              isLoading={isSummaryLoading}
+              subtitle="Gateway processing"
+            />
+            <KpiCard
+              title="Failed Transactions"
+              value={summary?.failed ?? '—'}
+              icon={AlertCircle}
+              variant="rose"
+              isLoading={isSummaryLoading}
+              subtitle="Declined / expired"
+            />
           </div>
 
           {/* Payment Method card */}
@@ -297,7 +315,7 @@ export default function TransactionsPage() {
                 <span className="bg-[#E6F5F2] text-[#074139] px-2 py-0.5 rounded text-[10px] font-bold">Active</span>
               </div>
             </div>
-            <button className="w-full py-2.5 rounded-xl border border-[#CAEDE6] bg-[#E6F5F2] hover:bg-[#d6f0ea] text-xs font-semibold text-[#074139] font-michroma transition-colors flex items-center justify-center gap-1.5 shadow-2xs">
+            <button className="w-full py-2.5 rounded-xl border border-[#CAEDE6] bg-[#E6F5F2] hover:bg-[#d6f0ea] text-xs font-semibold text-[#074139] transition-colors flex items-center justify-center gap-1.5 shadow-2xs">
               <Plus className="h-4 w-4" /> Add Payment Method
             </button>
           </div>
@@ -342,7 +360,7 @@ export default function TransactionsPage() {
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`px-3.5 py-1.5 rounded-xl font-michroma text-xs font-semibold whitespace-nowrap transition-all ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                     activeTab === tab ? 'bg-[#074139] text-white shadow-xs' : 'text-[#074139]/70 hover:text-[#074139] hover:bg-white/60'
                   }`}
                 >

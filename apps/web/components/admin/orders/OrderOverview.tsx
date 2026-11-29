@@ -31,6 +31,7 @@ import {
   Package,
 } from 'lucide-react'
 import { microgrammaBold } from '@/lib/fonts'
+import { KpiCard } from '@/components/ui/KpiCard'
 import type { AdminOrder } from './types'
 
 interface OrderOverviewProps {
@@ -310,85 +311,57 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
 
       {/* KPI Cards for the Month */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        {/* Total Orders */}
-        <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs hover:border-[#074139]/20 transition-all">
-          <div className="flex items-start justify-between">
-            <p className="text-[11px] font-bold text-[#074139]/70 uppercase tracking-wider font-michroma">Orders Placed</p>
-            <div className="p-2 rounded-xl bg-[#E6F5F2] text-[#074139] border border-[#CAEDE6]/40">
-              <ShoppingBag className="h-4 w-4" />
-            </div>
-          </div>
-          <p className={`${microgrammaBold.className} text-2xl font-bold text-[#074139] mt-2`}>
-            {isLoading ? '—' : totalOrdersCount}
-          </p>
-          <p className="text-[0.6875rem] text-gray-400 mt-1">In {MONTH_NAMES[selectedMonth].slice(0, 3)}</p>
-        </div>
+        <KpiCard
+          title="Orders Placed"
+          value={totalOrdersCount}
+          icon={ShoppingBag}
+          subtitle={`In ${MONTH_NAMES[selectedMonth].slice(0, 3)}`}
+          isLoading={isLoading}
+        />
 
-        {/* Total Revenue */}
-        <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs hover:border-[#074139]/20 transition-all">
-          <div className="flex items-start justify-between">
-            <p className="text-[11px] font-bold text-[#074139]/70 uppercase tracking-wider font-michroma">Net Revenue</p>
-            <div className="p-2 rounded-xl bg-[#E6F5F2] text-[#074139] border border-[#CAEDE6]/40">
-              <IndianRupee className="h-4 w-4" />
-            </div>
-          </div>
-          <p className={`${microgrammaBold.className} text-2xl font-bold text-[#074139] mt-2`}>
-            {isLoading ? '—' : `₹${totalRevenue.toLocaleString()}`}
-          </p>
-          <p className="text-[0.6875rem] text-emerald-800 font-medium mt-1">Excludes cancelled</p>
-        </div>
+        <KpiCard
+          title="Net Revenue"
+          value={`₹${totalRevenue.toLocaleString()}`}
+          icon={IndianRupee}
+          subtitle={<span className="text-[0.6875rem] text-emerald-800 font-medium">Excludes cancelled</span>}
+          isLoading={isLoading}
+        />
 
-        {/* Fulfillment Rate */}
-        <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs hover:border-[#074139]/20 transition-all">
-          <div className="flex items-start justify-between">
-            <p className="text-[11px] font-bold text-[#074139]/70 uppercase tracking-wider font-michroma">Fulfillment Rate</p>
-            <div className="p-2 rounded-xl bg-[#E6F5F2] text-[#074139] border border-[#CAEDE6]/40">
-              <CheckCircle2 className="h-4 w-4" />
-            </div>
-          </div>
-          <p className={`${microgrammaBold.className} text-2xl font-bold text-[#074139] mt-2`}>
-            {isLoading ? '—' : `${fulfillmentRate}%`}
-          </p>
-          <p className="text-[0.6875rem] text-[#074139] font-medium mt-1">{deliveredCount} delivered</p>
-        </div>
+        <KpiCard
+          title="Fulfillment Rate"
+          value={`${fulfillmentRate}%`}
+          icon={CheckCircle2}
+          subtitle={<span className="text-[0.6875rem] text-[#074139] font-medium">{deliveredCount} delivered</span>}
+          isLoading={isLoading}
+        />
 
-        {/* Average Order Value */}
-        <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs hover:border-[#074139]/20 transition-all">
-          <div className="flex items-start justify-between">
-            <p className="text-[11px] font-bold text-[#074139]/70 uppercase tracking-wider font-michroma">Avg Order Value</p>
-            <div className="p-2 rounded-xl bg-[#E6F5F2] text-[#074139] border border-[#CAEDE6]/40">
-              <TrendingUp className="h-4 w-4" />
-            </div>
-          </div>
-          <p className={`${microgrammaBold.className} text-2xl font-bold text-[#074139] mt-2`}>
-            {isLoading ? '—' : `₹${averageOrderValue.toLocaleString()}`}
-          </p>
-          <p className="text-[0.6875rem] text-gray-400 mt-1">Per active order</p>
-        </div>
+        <KpiCard
+          title="Avg Order Value"
+          value={`₹${averageOrderValue.toLocaleString()}`}
+          icon={TrendingUp}
+          subtitle="Per active order"
+          isLoading={isLoading}
+        />
 
-        {/* Action Needed (Pending/Processing) */}
-        <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs hover:border-[#074139]/20 transition-all col-span-2 lg:col-span-1">
-          <div className="flex items-start justify-between">
-            <p className="text-[11px] font-bold text-amber-700 uppercase tracking-wider font-michroma">Pending Action</p>
-            <div className="p-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/50">
-              <Clock className="h-4 w-4" />
-            </div>
-          </div>
-          <p className={`${microgrammaBold.className} text-2xl font-bold text-amber-700 mt-2`}>
-            {isLoading ? '—' : pendingActionCount}
-          </p>
-          <div className="mt-1 flex items-center justify-between">
-            <span className="text-[0.6875rem] text-gray-400">Processing / pending</span>
-            {onSwitchToTable && pendingActionCount > 0 && (
+        <KpiCard
+          title="Pending Action"
+          value={pendingActionCount}
+          icon={Clock}
+          variant="amber"
+          className="col-span-2 lg:col-span-1"
+          subtitle="Processing / pending"
+          action={
+            onSwitchToTable && pendingActionCount > 0 ? (
               <button
                 onClick={() => onSwitchToTable('Pending')}
                 className="text-[0.6875rem] text-[#074139] hover:text-[#06332d] font-semibold hover:underline flex items-center gap-0.5"
               >
                 Inspect <ArrowRight className="h-3 w-3" />
               </button>
-            )}
-          </div>
-        </div>
+            ) : undefined
+          }
+          isLoading={isLoading}
+        />
       </div>
 
       {/* Main Charts Row: Trend Graph + Status Pie Chart */}
@@ -409,25 +382,22 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
             <div className="flex items-center bg-[#E6F5F2]/80 border border-[#CAEDE6] rounded-xl p-1 text-xs font-semibold gap-1">
               <button
                 onClick={() => setTrendMetric('both')}
-                className={`px-3 py-1 rounded-lg font-michroma transition-all ${
-                  trendMetric === 'both' ? 'bg-[#074139] text-white shadow-xs' : 'text-[#074139]/70 hover:text-[#074139]'
-                }`}
+                className={`px-3 py-1 rounded-lg transition-all ${trendMetric === 'both' ? 'bg-[#074139] text-white shadow-xs' : 'text-[#074139]/70 hover:text-[#074139]'
+                  }`}
               >
                 Combined
               </button>
               <button
                 onClick={() => setTrendMetric('orders')}
-                className={`px-3 py-1 rounded-lg font-michroma transition-all ${
-                  trendMetric === 'orders' ? 'bg-[#074139] text-white shadow-xs' : 'text-[#074139]/70 hover:text-[#074139]'
-                }`}
+                className={`px-3 py-1 rounded-lg transition-all ${trendMetric === 'orders' ? 'bg-[#074139] text-white shadow-xs' : 'text-[#074139]/70 hover:text-[#074139]'
+                  }`}
               >
                 Orders
               </button>
               <button
                 onClick={() => setTrendMetric('revenue')}
-                className={`px-3 py-1 rounded-lg font-michroma transition-all ${
-                  trendMetric === 'revenue' ? 'bg-[#074139] text-white shadow-xs' : 'text-[#074139]/70 hover:text-[#074139]'
-                }`}
+                className={`px-3 py-1 rounded-lg transition-all ${trendMetric === 'revenue' ? 'bg-[#074139] text-white shadow-xs' : 'text-[#074139]/70 hover:text-[#074139]'
+                  }`}
               >
                 Revenue (₹)
               </button>
@@ -615,9 +585,8 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
                 <div
                   key={item.name}
                   onClick={() => onSwitchToTable && onSwitchToTable(item.rawStatus)}
-                  className={`flex items-center justify-between text-xs py-1 px-1.5 rounded-md hover:bg-gray-50 transition-colors ${
-                    onSwitchToTable ? 'cursor-pointer' : ''
-                  }`}
+                  className={`flex items-center justify-between text-xs py-1 px-1.5 rounded-md hover:bg-gray-50 transition-colors ${onSwitchToTable ? 'cursor-pointer' : ''
+                    }`}
                   title={onSwitchToTable ? `Click to filter table by ${item.name}` : undefined}
                 >
                   <div className="flex items-center gap-2">
@@ -726,11 +695,10 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
                           {order.orderNumber || `#${order.id.slice(0, 8)}`}
                         </span>
                         <span
-                          className={`text-[0.625rem] px-1.5 py-0.5 rounded font-bold uppercase ${
-                            order.status === 'PROCESSING'
-                              ? 'bg-blue-50 text-blue-700'
-                              : 'bg-amber-50 text-amber-700'
-                          }`}
+                          className={`text-[0.625rem] px-1.5 py-0.5 rounded font-bold uppercase ${order.status === 'PROCESSING'
+                            ? 'bg-blue-50 text-blue-700'
+                            : 'bg-amber-50 text-amber-700'
+                            }`}
                         >
                           {order.status}
                         </span>

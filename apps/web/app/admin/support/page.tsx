@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { microgrammaBold } from '@/lib/fonts'
 import { Header } from '@/components/admin/layout/Header'
+import { KpiCard } from '@/components/ui/KpiCard'
 import {
   LifeBuoy,
   Search,
@@ -112,7 +113,7 @@ export default function SupportDeskPage() {
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   // Fetch KPI Stats
-  const { data: stats } = useQuery<TicketStats>({
+  const { data: stats, isLoading: statsLoading } = useQuery<TicketStats>({
     queryKey: ['admin', 'tickets', 'stats'],
     queryFn: () => api.get('/admin/tickets/stats'),
     refetchInterval: 15000,
@@ -233,12 +234,12 @@ export default function SupportDeskPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F0FAF5]">
+    <div className="min-h-screen bg-white">
       <Header title="Support Desk" />
 
       <div className="p-4 sm:p-6 space-y-6">
         {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl border border-gray-200/80 shadow-sm">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl border border-[#CAEDE6]/60 shadow-xs">
           <div>
             <h1 className={`${microgrammaBold.className} text-2xl font-bold text-[#074139] tracking-tight flex items-center gap-3`}>
               <LifeBuoy className="w-7 h-7 text-[#074139]" />
@@ -264,63 +265,56 @@ export default function SupportDeskPage() {
 
         {/* KPI Cards — fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-sm flex items-center gap-4">
-          <div className="p-3 bg-red-50 text-red-600 rounded-xl">
-            <Inbox className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-gray-900 font-mono">{stats?.open ?? 0}</div>
-            <div className={`${microgrammaBold.className} text-[11px] text-gray-400 font-bold uppercase tracking-wider`}>Open Tickets</div>
-          </div>
-        </div>
+          <KpiCard
+            title="Open Tickets"
+            value={stats?.open ?? 0}
+            icon={Inbox}
+            isLoading={statsLoading}
+            subtitle="Awaiting initial response"
+          />
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-sm flex items-center gap-4">
-          <div className="p-3 bg-red-100 text-red-700 rounded-xl">
-            <AlertTriangle className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-red-700 font-mono">{stats?.urgent ?? 0}</div>
-            <div className={`${microgrammaBold.className} text-[11px] text-red-700 font-bold uppercase tracking-wider`}>Urgent Priority</div>
-          </div>
-        </div>
+          <KpiCard
+            title="Urgent Priority"
+            value={stats?.urgent ?? 0}
+            icon={AlertTriangle}
+            variant="rose"
+            isLoading={statsLoading}
+            subtitle="Escalated disputes"
+          />
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-sm flex items-center gap-4">
-          <div className="p-3 bg-[#E6F5F2] text-[#074139] rounded-xl">
-            <Clock className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-gray-900 font-mono">{stats?.inProgress ?? 0}</div>
-            <div className={`${microgrammaBold.className} text-[11px] text-gray-400 font-bold uppercase tracking-wider`}>In Progress</div>
-          </div>
-        </div>
+          <KpiCard
+            title="In Progress"
+            value={stats?.inProgress ?? 0}
+            icon={Clock}
+            isLoading={statsLoading}
+            subtitle="Active investigation"
+          />
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-sm flex items-center gap-4">
-          <div className="p-3 bg-amber-50 text-amber-700 rounded-xl">
-            <HelpCircle className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-gray-900 font-mono">{stats?.waitingOnCustomer ?? 0}</div>
-            <div className={`${microgrammaBold.className} text-[11px] text-gray-400 font-bold uppercase tracking-wider`}>Waiting Customer</div>
-          </div>
-        </div>
+          <KpiCard
+            title="Waiting Customer"
+            value={stats?.waitingOnCustomer ?? 0}
+            icon={HelpCircle}
+            variant="amber"
+            isLoading={statsLoading}
+            subtitle="Client reply needed"
+          />
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-sm flex items-center gap-4">
-          <div className="p-3 bg-emerald-50 text-emerald-700 rounded-xl">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-gray-900 font-mono">{stats?.resolved ?? 0}</div>
-            <div className={`${microgrammaBold.className} text-[11px] text-gray-400 font-bold uppercase tracking-wider`}>Resolved</div>
-          </div>
+          <KpiCard
+            title="Resolved"
+            value={stats?.resolved ?? 0}
+            icon={CheckCircle2}
+            variant="emerald"
+            isLoading={statsLoading}
+            subtitle="Successfully closed"
+          />
         </div>
-      </div>
 
       {/* Main Split Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Tickets Queue */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden flex flex-col h-[750px]">
+        <div className="lg:col-span-5 bg-white rounded-2xl border border-[#CAEDE6]/60 shadow-xs overflow-hidden flex flex-col h-[750px]">
           {/* Filters & Search */}
-          <div className="p-4 border-b border-gray-200 space-y-3 bg-[#F0FAF5]/50">
+          <div className="p-4 border-b border-[#CAEDE6]/60 space-y-3 bg-white">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
@@ -390,7 +384,7 @@ export default function SupportDeskPage() {
                       </div>
                     </div>
 
-                    <h4 className="text-sm font-semibold text-gray-900 line-clamp-1 mb-1">
+                    <h4 className={`${microgrammaBold.className} text-sm font-semibold text-gray-900 line-clamp-1 mb-1`}>
                       {ticket.subject}
                     </h4>
 
@@ -420,11 +414,11 @@ export default function SupportDeskPage() {
         </div>
 
         {/* Right Column: Active Conversation & Resolution */}
-        <div className="lg:col-span-7 bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col h-[750px] overflow-hidden">
+        <div className="lg:col-span-7 bg-white rounded-2xl border border-[#CAEDE6]/60 shadow-xs flex flex-col h-[750px] overflow-hidden">
           {activeTicket ? (
             <>
               {/* Active Ticket Header */}
-              <div className="p-5 border-b border-gray-200 bg-gray-50/50 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+              <div className="p-5 border-b border-[#CAEDE6]/60 bg-white flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <span className="font-mono text-xs font-bold text-[#074139] bg-[#E6F5F2] border border-[#CAEDE6] px-2 py-0.5 rounded">
@@ -635,7 +629,7 @@ export default function SupportDeskPage() {
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center p-12 text-center text-gray-400">
               <LifeBuoy className="w-12 h-12 text-gray-300 mb-3" />
-              <h3 className="text-base font-semibold text-gray-700">No ticket selected</h3>
+              <h3 className={`${microgrammaBold.className} text-base font-semibold text-gray-700`}>No ticket selected</h3>
               <p className="text-xs text-gray-500 mt-1 max-w-sm">
                 Select a ticket from the left panel to inspect customer context, exchange messages, or record internal team notes.
               </p>

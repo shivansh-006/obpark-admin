@@ -23,6 +23,7 @@ import {
   ShoppingBag,
 } from 'lucide-react'
 import { microgrammaBold } from '@/lib/fonts'
+import { KpiCard } from '@/components/ui/KpiCard'
 import type { Customer } from './types'
 
 interface CustomerMonthOverviewProps {
@@ -263,82 +264,51 @@ export function CustomerMonthOverview({ customers, isLoading }: CustomerMonthOve
 
       {/* Monthly KPI Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Metric 1: Monthly Signups */}
-        <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs hover:border-[#074139]/20 transition-all">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-[11px] font-bold text-[#074139]/70 uppercase tracking-wider font-michroma">New Customers</p>
-              <p className={`${microgrammaBold.className} text-2xl font-bold text-[#074139] mt-1`}>
-                {isLoading ? '—' : totalNewCustomers}
-              </p>
-            </div>
-            <div className="p-2.5 rounded-xl bg-[#E6F5F2] text-[#074139] border border-[#CAEDE6]/40">
-              <Users className="h-5 w-5" />
-            </div>
-          </div>
-          <p className="text-[0.6875rem] text-emerald-800 font-medium mt-3 flex items-center gap-1">
-            <TrendingUp className="h-3 w-3" />
-            <span>Registered in {MONTH_NAMES[selectedMonth].slice(0, 3)} {selectedYear}</span>
-          </p>
-        </div>
+        <KpiCard
+          title="New Customers"
+          value={totalNewCustomers}
+          icon={Users}
+          isLoading={isLoading}
+          subtitle={
+            <span className="text-[0.6875rem] text-emerald-800 font-medium flex items-center gap-1">
+              <TrendingUp className="h-3 w-3" />
+              <span>Registered in {MONTH_NAMES[selectedMonth].slice(0, 3)} {selectedYear}</span>
+            </span>
+          }
+        />
 
-        {/* Metric 2: Active / Verified Rate */}
-        <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs hover:border-[#074139]/20 transition-all">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-[11px] font-bold text-[#074139]/70 uppercase tracking-wider font-michroma">Active Accounts</p>
-              <p className={`${microgrammaBold.className} text-2xl font-bold text-[#074139] mt-1`}>
-                {isLoading ? '—' : activeCount}
-              </p>
-            </div>
-            <div className="p-2.5 rounded-xl bg-[#E6F5F2] text-[#074139] border border-[#CAEDE6]/40">
-              <UserCheck className="h-5 w-5" />
-            </div>
-          </div>
-          <p className="text-[0.6875rem] text-gray-400 mt-3">
-            {totalNewCustomers > 0
+        <KpiCard
+          title="Active Accounts"
+          value={activeCount}
+          icon={UserCheck}
+          isLoading={isLoading}
+          subtitle={
+            totalNewCustomers > 0
               ? `${Math.round((activeCount / totalNewCustomers) * 100)}% engagement rate`
-              : '0% in selected month'}
-          </p>
-        </div>
+              : '0% in selected month'
+          }
+        />
 
-        {/* Metric 3: Total Monthly Spend */}
-        <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs hover:border-[#074139]/20 transition-all">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-[11px] font-bold text-[#074139]/70 uppercase tracking-wider font-michroma">Customer Spend</p>
-              <p className={`${microgrammaBold.className} text-2xl font-bold text-[#074139] mt-1`}>
-                ₹{isLoading ? '—' : totalMonthlySpend.toLocaleString('en-IN')}
-              </p>
-            </div>
-            <div className="p-2.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/50">
-              <CreditCard className="h-5 w-5" />
-            </div>
-          </div>
-          <p className="text-[0.6875rem] text-gray-400 mt-3">
-            Purchases by cohort members
-          </p>
-        </div>
+        <KpiCard
+          title="Customer Spend"
+          value={`₹${totalMonthlySpend.toLocaleString('en-IN')}`}
+          icon={CreditCard}
+          variant="amber"
+          isLoading={isLoading}
+          subtitle="Purchases by cohort members"
+        />
 
-        {/* Metric 4: Total Orders in Cohort */}
-        <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs hover:border-[#074139]/20 transition-all">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-[11px] font-bold text-[#074139]/70 uppercase tracking-wider font-michroma">Total Orders</p>
-              <p className={`${microgrammaBold.className} text-2xl font-bold text-[#074139] mt-1`}>
-                {isLoading ? '—' : totalOrders}
-              </p>
-            </div>
-            <div className="p-2.5 rounded-xl bg-[#E6F5F2] text-[#074139] border border-[#CAEDE6]/40">
-              <ShoppingBag className="h-5 w-5" />
-            </div>
-          </div>
-          <p className="text-[0.6875rem] text-gray-400 mt-3">
-            {totalNewCustomers > 0
+        <KpiCard
+          title="Total Orders"
+          value={totalOrders}
+          icon={ShoppingBag}
+          isLoading={isLoading}
+          subtitle={
+            totalNewCustomers > 0
               ? `Avg ${(totalOrders / totalNewCustomers).toFixed(1)} orders / user`
-              : '0 orders'}
-          </p>
-        </div>
+              : '0 orders'
+          }
+        />
       </div>
 
       {/* Main Area Chart: Daily Registration Trend across the Month */}

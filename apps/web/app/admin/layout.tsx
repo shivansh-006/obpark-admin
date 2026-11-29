@@ -22,7 +22,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (!isHydrated) {
     return (
-      <div className="flex min-h-screen w-full items-center justify-center bg-[#F0FAF5]">
+      <div className="flex min-h-screen w-full items-center justify-center bg-white">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
           <p className="text-xs font-medium text-emerald-800 animate-pulse">Loading dashboard...</p>
@@ -36,7 +36,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F0FAF5]/40 text-gray-900">
+    <div className="flex min-h-screen bg-white text-gray-900">
       {/* Desktop Sidebar: Static pinned to viewport while the page content scrolls */}
       <aside className="hidden lg:flex lg:w-64 xl:w-72 lg:shrink-0 sticky top-0 h-screen z-30">
         <Sidebar />

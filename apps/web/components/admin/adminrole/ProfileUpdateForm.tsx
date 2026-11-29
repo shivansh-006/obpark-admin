@@ -198,7 +198,7 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
         </div>
         <button
           onClick={() => (editing ? handleCancel() : setEditing(true))}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#CAEDE6] bg-[#E6F5F2] hover:bg-[#d6f0ea] text-xs font-semibold text-[#074139] font-michroma transition-colors shadow-2xs"
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#CAEDE6] bg-[#E6F5F2] hover:bg-[#d6f0ea] text-xs font-semibold text-[#074139] transition-colors shadow-2xs"
         >
           {editing ? (
             <>
@@ -213,7 +213,7 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
       </div>
 
       {/* Avatar Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-[#F0FAF5] border border-[#CAEDE6]">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-gray-50/70 border border-gray-200">
         <div className="relative w-16 h-16 rounded-full bg-gray-200 shrink-0 overflow-hidden border border-[#CAEDE6]">
           {uploading ? (
             <div className="w-full h-full flex items-center justify-center bg-gray-100">
@@ -355,7 +355,7 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
           <button
             onClick={handleSave}
             disabled={updateProfile.isPending || uploading}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold font-michroma text-white bg-[#074139] hover:bg-[#06332d] disabled:opacity-50 transition-all shadow-xs"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#074139] hover:bg-[#06332d] disabled:opacity-50 transition-all shadow-xs"
           >
             {updateProfile.isPending ? (
               <>
@@ -371,7 +371,7 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
             type="button"
             onClick={handleCancel}
             disabled={updateProfile.isPending}
-            className="px-4 py-2.5 rounded-xl text-xs font-semibold font-michroma text-[#074139] border border-[#CAEDE6] bg-[#E6F5F2] hover:bg-[#d6f0ea] transition-colors"
+            className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#074139] border border-[#CAEDE6] bg-[#E6F5F2] hover:bg-[#d6f0ea] transition-colors"
           >
             Cancel
           </button>

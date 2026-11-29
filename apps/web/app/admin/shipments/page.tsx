@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { microgrammaBold } from '@/lib/fonts'
 import { Header } from '@/components/admin/layout/Header'
+import { KpiCard } from '@/components/ui/KpiCard'
 import {
   Truck,
   Search,
@@ -219,7 +220,7 @@ export default function ShipmentsPage() {
   const deliveredCount = shipments.filter((s) => s.status === 'DELIVERED').length
 
   return (
-    <div className="min-h-screen bg-[#F0FAF5]">
+    <div className="min-h-screen bg-white">
       <Header title="Shipments" />
 
       <div className="p-4 sm:p-6 space-y-6">
@@ -238,50 +239,39 @@ export default function ShipmentsPage() {
 
         {/* KPI Cards — fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
-          <div className="bg-white p-5 rounded-2xl border border-[#CAEDE6]/60 shadow-xs hover:border-[#074139]/20 transition-all flex items-center justify-between">
-            <div>
-              <span className="text-[11px] font-bold text-[#074139]/70 uppercase tracking-wider block font-michroma">
-                Total Shipments
-              </span>
-              <span className={`${microgrammaBold.className} text-2xl font-bold text-[#074139] mt-1 block`}>{totalCount}</span>
-            </div>
-            <div className="p-3 bg-[#E6F5F2] text-[#074139] rounded-xl border border-[#CAEDE6]/50">
-              <Truck className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="bg-white p-5 rounded-2xl border border-amber-200 bg-amber-50/20 shadow-xs hover:border-amber-300 transition-all flex items-center justify-between">
-            <div>
-              <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wider block font-michroma">
-                Awaiting Dispatch
-              </span>
-              <span className={`${microgrammaBold.className} text-2xl font-bold text-amber-800 mt-1 block`}>{pendingCount}</span>
-            </div>
-            <div className="p-3 bg-amber-100/80 text-amber-800 rounded-xl border border-amber-200/50">
-              <Clock className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="bg-white p-5 rounded-2xl border border-[#CAEDE6] bg-[#E6F5F2]/40 shadow-xs hover:border-[#074139]/30 transition-all flex items-center justify-between">
-            <div>
-              <span className="text-[11px] font-bold text-[#074139] uppercase tracking-wider block font-michroma">
-                In Transit
-              </span>
-              <span className={`${microgrammaBold.className} text-2xl font-bold text-[#074139] mt-1 block`}>{dispatchedCount}</span>
-            </div>
-            <div className="p-3 bg-[#E6F5F2] text-[#074139] rounded-xl border border-[#CAEDE6]">
-              <Package className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="bg-white p-5 rounded-2xl border border-emerald-200 bg-emerald-50/20 shadow-xs hover:border-emerald-300 transition-all flex items-center justify-between">
-            <div>
-              <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider block font-michroma">
-                Delivered
-              </span>
-              <span className={`${microgrammaBold.className} text-2xl font-bold text-emerald-800 mt-1 block`}>{deliveredCount}</span>
-            </div>
-            <div className="p-3 bg-emerald-100/80 text-emerald-800 rounded-xl border border-emerald-200/50">
-              <CheckCircle className="w-5 h-5" />
-            </div>
-          </div>
+          <KpiCard
+            title="Total Shipments"
+            value={totalCount}
+            icon={Truck}
+            isLoading={isLoading}
+            subtitle="All fulfillment orders"
+          />
+
+          <KpiCard
+            title="Awaiting Dispatch"
+            value={pendingCount}
+            icon={Clock}
+            variant="amber"
+            isLoading={isLoading}
+            subtitle="Vendor action needed"
+          />
+
+          <KpiCard
+            title="In Transit"
+            value={dispatchedCount}
+            icon={Package}
+            isLoading={isLoading}
+            subtitle="Dispatched with couriers"
+          />
+
+          <KpiCard
+            title="Delivered"
+            value={deliveredCount}
+            icon={CheckCircle}
+            variant="emerald"
+            isLoading={isLoading}
+            subtitle="Customer received"
+          />
         </div>
 
       {/* Filter and Search Bar */}
@@ -341,7 +331,7 @@ export default function ShipmentsPage() {
         ) : filteredShipments.length === 0 ? (
           <div className="p-12 text-center">
             <Package className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-            <h3 className="text-base font-semibold text-gray-800">No shipments found</h3>
+            <h3 className={`${microgrammaBold.className} text-base font-semibold text-gray-800`}>No shipments found</h3>
             <p className="text-sm text-gray-500 mt-1">
               Shipments are automatically generated when customer orders contain vendor-assigned products.
             </p>
@@ -528,7 +518,7 @@ export default function ShipmentsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <div>
-              <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+              <h3 className={`${microgrammaBold.className} text-lg font-bold text-gray-900 flex items-center gap-2`}>
                 <Truck className="w-5 h-5 text-[#074139]" />
                 Update Courier Dispatch Info
               </h3>

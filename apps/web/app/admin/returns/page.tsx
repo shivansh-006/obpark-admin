@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { microgrammaBold } from '@/lib/fonts'
 import { Header } from '@/components/admin/layout/Header'
+import { KpiCard } from '@/components/ui/KpiCard'
 import {
   RotateCcw,
   Search,
@@ -98,7 +99,7 @@ export default function ReturnsPage() {
   const [isVendorResponsible, setIsVendorResponsible] = useState(false)
 
   // Query Stats
-  const { data: stats } = useQuery<ReturnStats>({
+  const { data: stats, isLoading: statsLoading } = useQuery<ReturnStats>({
     queryKey: ['admin', 'returns', 'stats'],
     queryFn: () => api.get<ReturnStats>('/admin/returns/stats'),
   })
@@ -176,7 +177,7 @@ export default function ReturnsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F0FAF5]">
+    <div className="min-h-screen bg-white">
       <Header title="Returns & Claims" />
 
       <div className="p-4 sm:p-6 space-y-6">
@@ -195,37 +196,48 @@ export default function ReturnsPage() {
 
         {/* KPI Cards — fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-[#CAEDE6]/60 shadow-xs hover:border-[#074139]/20 transition-all">
-          <span className="text-[11px] font-bold text-[#074139]/70 uppercase tracking-wider block font-michroma">
-            Total Returns
-          </span>
-          <span className={`${microgrammaBold.className} text-xl font-bold text-[#074139] mt-1 block`}>{stats?.total ?? 0}</span>
+          <KpiCard
+            title="Total Returns"
+            value={stats?.total ?? 0}
+            icon={RotateCcw}
+            isLoading={statsLoading}
+            subtitle="All return requests"
+          />
+
+          <KpiCard
+            title="Needs Review"
+            value={stats?.requested ?? 0}
+            icon={AlertCircle}
+            variant="amber"
+            isLoading={statsLoading}
+            subtitle="Pending approval"
+          />
+
+          <KpiCard
+            title="Approved / Pickup"
+            value={stats?.approved ?? 0}
+            icon={Truck}
+            isLoading={statsLoading}
+            subtitle="In transit to warehouse"
+          />
+
+          <KpiCard
+            title="Item Received"
+            value={stats?.received ?? 0}
+            icon={Package}
+            isLoading={statsLoading}
+            subtitle="Pending inspection"
+          />
+
+          <KpiCard
+            title="Refunded"
+            value={stats?.refunded ?? 0}
+            icon={CheckCircle}
+            variant="emerald"
+            isLoading={statsLoading}
+            subtitle="Refund processed"
+          />
         </div>
-        <div className="bg-white p-4 rounded-2xl border border-amber-200 bg-amber-50/20 shadow-xs hover:border-amber-300 transition-all">
-          <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wider block font-michroma">
-            Needs Review
-          </span>
-          <span className={`${microgrammaBold.className} text-xl font-bold text-amber-800 mt-1 block`}>{stats?.requested ?? 0}</span>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-[#CAEDE6] bg-[#E6F5F2]/40 shadow-xs hover:border-[#074139]/30 transition-all">
-          <span className="text-[11px] font-bold text-[#074139] uppercase tracking-wider block font-michroma">
-            Approved / Pickup
-          </span>
-          <span className={`${microgrammaBold.className} text-xl font-bold text-[#074139] mt-1 block`}>{stats?.approved ?? 0}</span>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-[#CAEDE6] bg-[#E6F5F2]/60 shadow-xs hover:border-[#074139]/40 transition-all">
-          <span className="text-[11px] font-bold text-[#074139] uppercase tracking-wider block font-michroma">
-            Item Received
-          </span>
-          <span className={`${microgrammaBold.className} text-xl font-bold text-[#074139] mt-1 block`}>{stats?.received ?? 0}</span>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-emerald-200 bg-emerald-50/20 shadow-xs hover:border-emerald-300 transition-all">
-          <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider block font-michroma">
-            Refunded
-          </span>
-          <span className={`${microgrammaBold.className} text-xl font-bold text-emerald-800 mt-1 block`}>{stats?.refunded ?? 0}</span>
-        </div>
-      </div>
 
       {/* Search and Status Filters */}
       <div className="bg-white p-4 rounded-2xl border border-[#CAEDE6]/60 shadow-xs flex flex-col md:flex-row gap-4 justify-between items-center">
@@ -274,13 +286,13 @@ export default function ReturnsPage() {
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-[#F0FAF5] border-b border-[#CAEDE6] text-[#074139] font-bold uppercase tracking-wider text-[11px]">
-                  <th className="py-3 px-4 font-michroma">Return ID & Date</th>
-                  <th className="py-3 px-4 font-michroma">Order Details</th>
-                  <th className="py-3 px-4 font-michroma">Customer</th>
-                  <th className="py-3 px-4 font-michroma">Vendor Partner</th>
-                  <th className="py-3 px-4 font-michroma">Reason & Issue</th>
-                  <th className="py-3 px-4 font-michroma">Status</th>
-                  <th className="py-3 px-4 text-right font-michroma">Workflow Actions</th>
+                  <th className="py-3 px-4 font-semibold">Return ID & Date</th>
+                  <th className="py-3 px-4 font-semibold">Order Details</th>
+                  <th className="py-3 px-4 font-semibold">Customer</th>
+                  <th className="py-3 px-4 font-semibold">Vendor Partner</th>
+                  <th className="py-3 px-4 font-semibold">Reason & Issue</th>
+                  <th className="py-3 px-4 font-semibold">Status</th>
+                  <th className="py-3 px-4 text-right font-semibold">Workflow Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
@@ -403,7 +415,7 @@ export default function ReturnsPage() {
       {actionType === 'status' && activeReturn && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
-            <h3 className="text-base font-bold text-gray-900">
+            <h3 className={`${microgrammaBold.className} text-base font-bold text-gray-900`}>
               Update Return Status — {activeReturn.returnNumber}
             </h3>
             <form
@@ -483,7 +495,7 @@ export default function ReturnsPage() {
       {actionType === 'inspect' && activeReturn && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
-            <h3 className="text-base font-bold text-gray-900">
+            <h3 className={`${microgrammaBold.className} text-base font-bold text-gray-900`}>
               Warehouse Inspection — {activeReturn.returnNumber}
             </h3>
             <form
@@ -549,7 +561,7 @@ export default function ReturnsPage() {
       {actionType === 'refund' && activeReturn && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
-            <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
+            <h3 className={`${microgrammaBold.className} text-base font-bold text-gray-900 flex items-center gap-2`}>
               <DollarSign className="w-5 h-5 text-emerald-600" />
               Issue Customer Refund — {activeReturn.returnNumber}
             </h3>

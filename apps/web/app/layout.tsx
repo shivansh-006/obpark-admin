@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { geistSans, michroma, microgrammaBold } from '@/lib/fonts'
+import { geistSans, michroma, microgrammaFont } from '@/lib/fonts'
 import './globals.css'
 import { Providers } from '@/components/Providers'
 import Script from 'next/script'
@@ -33,10 +33,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${michroma.variable} ${microgrammaBold.variable}`}
+      className={`${geistSans.variable} ${michroma.variable} ${microgrammaFont.variable}`}
       suppressHydrationWarning
     >
-      <body className={`${geistSans.className} font-sans antialiased text-gray-900 bg-[#F0FAF5]`}>
+      <body className={`${geistSans.className} font-sans antialiased text-gray-900 bg-white`}>
         <Script
           src="https://checkout.razorpay.com/v1/checkout.js"
           strategy="afterInteractive"

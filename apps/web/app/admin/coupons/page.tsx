@@ -5,7 +5,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { Header } from '@/components/admin/layout/Header'
 import { microgrammaBold } from '@/lib/fonts'
-import { Plus, MoreVertical, Search, Filter, X, Trash2, Loader2, Download } from 'lucide-react'
+import { Plus, MoreVertical, Search, Filter, X, Trash2, Loader2, Download, Ticket, CheckCircle2, Clock, TrendingUp } from 'lucide-react'
+import { KpiCard } from '@/components/ui/KpiCard'
 import { useForm } from 'react-hook-form'
 import { dialog } from '@/lib/dialog'
 import {
@@ -397,7 +398,7 @@ export default function CouponsPage() {
   )
 
   return (
-    <div className="min-h-screen bg-[#F0FAF5]">
+    <div className="min-h-screen bg-white">
       <Header title="Coupons" onMenuClick={() => setDrawerOpen(true)} />
 
       <div className="p-6 space-y-6">
@@ -407,7 +408,7 @@ export default function CouponsPage() {
           </h2>
           <button
             onClick={() => setShowForm(true)}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold font-michroma text-white bg-[#074139] hover:bg-[#06332d] transition-all shadow-xs"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#074139] hover:bg-[#06332d] transition-all shadow-xs"
           >
             <Plus className="h-4 w-4" />
             <span>Add Coupon</span>
@@ -416,21 +417,36 @@ export default function CouponsPage() {
 
         {/* KPI cards — fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
-          {[
-            { label: 'Total Coupons', value: total },
-            { label: 'Active Coupons', value: activeCount },
-            { label: 'Expired Coupons', value: expiredCount },
-            { label: 'Total Redemptions', value: totalUses },
-          ].map((k) => (
-            <div key={k.label} className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs hover:border-[#074139]/20 transition-all">
-              <div className="flex items-start justify-between">
-                <p className="text-[11px] font-bold text-[#074139]/70 uppercase tracking-wider font-michroma">{k.label}</p>
-                <MoreVertical className="h-4 w-4 text-gray-300" />
-              </div>
-              <p className={`${microgrammaBold.className} text-2xl font-bold text-[#074139] mt-2`}>{isLoading ? '—' : k.value}</p>
-              <p className="text-xs text-gray-400 font-medium mt-1">Platform Total</p>
-            </div>
-          ))}
+          <KpiCard
+            title="Total Coupons"
+            value={total}
+            icon={Ticket}
+            subtitle="Platform Total"
+            isLoading={isLoading}
+          />
+          <KpiCard
+            title="Active Coupons"
+            value={activeCount}
+            icon={CheckCircle2}
+            variant="emerald"
+            subtitle="Ready for checkout"
+            isLoading={isLoading}
+          />
+          <KpiCard
+            title="Expired Coupons"
+            value={expiredCount}
+            icon={Clock}
+            variant="amber"
+            subtitle="Past validity date"
+            isLoading={isLoading}
+          />
+          <KpiCard
+            title="Total Redemptions"
+            value={totalUses}
+            icon={TrendingUp}
+            subtitle="Lifetime claimed"
+            isLoading={isLoading}
+          />
         </div>
 
         {/* Filter tabs + table */}
@@ -472,7 +488,7 @@ export default function CouponsPage() {
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`px-3.5 py-1.5 rounded-xl font-michroma text-xs font-semibold whitespace-nowrap transition-all ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                     activeTab === tab ? 'bg-[#074139] text-white shadow-xs' : 'text-[#074139]/70 hover:text-[#074139] hover:bg-white/60'
                   }`}
                 >

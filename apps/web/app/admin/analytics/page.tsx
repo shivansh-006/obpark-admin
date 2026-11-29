@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { Header } from '@/components/admin/layout/Header'
 import { microgrammaBold } from '@/lib/fonts'
+import { KpiCard } from '@/components/ui/KpiCard'
 import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, Tooltip, PieChart, Pie, Cell } from 'recharts'
 import { TrendingUp, ShoppingBag, Ticket, CreditCard, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
@@ -78,7 +79,7 @@ export default function AnalyticsPage() {
   const hasOrders = statusData.some((s) => s.value > 0)
 
   return (
-    <div className="min-h-screen bg-[#F0FAF5]">
+    <div className="min-h-screen bg-white">
       <Header
         title="Analytics"
         onMenuClick={() => setDrawerOpen(true)}
@@ -87,20 +88,36 @@ export default function AnalyticsPage() {
       <div className="p-6 space-y-6">
         {/* Top-level KPI rollup — fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
-          {[
-            { label: 'Total Revenue', value: `₹${(stats?.totalRevenue ?? 0).toLocaleString('en-IN')}`, icon: TrendingUp, bg: 'bg-[#E6F5F2]', color: 'text-[#074139]', loading: statsLoading },
-            { label: 'Total Orders', value: stats?.totalOrders ?? 0, icon: ShoppingBag, bg: 'bg-[#E6F5F2]', color: 'text-[#074139]', loading: statsLoading },
-            { label: 'Active Coupons', value: activeCoupons, icon: Ticket, bg: 'bg-emerald-50', color: 'text-emerald-700', loading: couponsLoading },
-            { label: 'Coupon Redemptions', value: totalRedemptions, icon: CreditCard, bg: 'bg-amber-50', color: 'text-amber-700', loading: couponsLoading },
-          ].map((k) => (
-            <div key={k.label} className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs hover:border-[#074139]/20 transition-all">
-              <div className={`w-10 h-10 rounded-xl ${k.bg} border border-[#CAEDE6]/40 flex items-center justify-center mb-3`}>
-                <k.icon className={`h-5 w-5 ${k.color}`} />
-              </div>
-              <p className={`${microgrammaBold.className} text-2xl font-bold text-[#074139]`}>{k.loading ? '—' : k.value}</p>
-              <p className="text-[11px] font-bold text-[#074139]/70 uppercase tracking-wider font-michroma mt-1">{k.label}</p>
-            </div>
-          ))}
+          <KpiCard
+            title="Total Revenue"
+            value={`₹${(stats?.totalRevenue ?? 0).toLocaleString('en-IN')}`}
+            icon={TrendingUp}
+            isLoading={statsLoading}
+            subtitle="All-time store volume"
+          />
+          <KpiCard
+            title="Total Orders"
+            value={stats?.totalOrders ?? 0}
+            icon={ShoppingBag}
+            isLoading={statsLoading}
+            subtitle="Placed across channels"
+          />
+          <KpiCard
+            title="Active Coupons"
+            value={activeCoupons}
+            icon={Ticket}
+            variant="emerald"
+            isLoading={couponsLoading}
+            subtitle="Live promotions"
+          />
+          <KpiCard
+            title="Coupon Redemptions"
+            value={totalRedemptions}
+            icon={CreditCard}
+            variant="amber"
+            isLoading={couponsLoading}
+            subtitle="Discount usages"
+          />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

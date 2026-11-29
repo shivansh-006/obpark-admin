@@ -1,12 +1,28 @@
 @import url('https://fonts.googleapis.com/css2?family=Michroma&display=swap');
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'Microgramma Bold';
+  src: local('Microgramma Bold'), local('MicrogrammaBold'), url('/fonts/microgramma-bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Microgramma';
+  src: local('Microgramma'), local('Microgramma Bold'), url('/fonts/microgramma-bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 html {
   font-size: 82.5%;
 }
 
 :root {
-  --background: 154 33% 97%;
+  --background: 0 0% 100%;
   --foreground: 174 81% 14%;
   --primary: 174 81% 14%; /* #074139 Deep Forest Teal */
   --primary-foreground: 0 0% 100%;
@@ -18,9 +34,11 @@ html {
   --border: 168 25% 90%;
   --radius: 0.75rem;
   --font-geist-sans: 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-michroma: 'Michroma', sans-serif;
-  --font-microgamma: var(--font-plus-jakarta), sans-serif;
-  --font-microgamma-bold: var(--font-plus-jakarta), sans-serif;
+  --font-michroma: 'Microgramma Bold', 'Michroma', sans-serif;
+  --font-microgamma: 'Microgramma Bold', var(--font-microgramma), 'Michroma', sans-serif;
+  --font-microgamma-bold: 'Microgramma Bold', var(--font-microgramma), 'Michroma', sans-serif;
+  --font-microgramma: 'Microgramma Bold', var(--font-microgramma), 'Michroma', sans-serif;
+  --font-microgramma-bold: 'Microgramma Bold', var(--font-microgramma), 'Michroma', sans-serif;
 }
 
 .dark {
@@ -43,18 +61,18 @@ body {
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 1.05rem;
   line-height: 1.5;
-  background-color: #F0FAF5;
+  background-color: #ffffff;
   color: hsl(var(--foreground));
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 @theme {
-  --font-sans: var(--font-geist-sans), var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: var(--font-plus-jakarta), var(--font-geist-sans), sans-serif;
-  --font-michroma: var(--font-michroma), 'Michroma', sans-serif;
-  --font-microgramma: var(--font-plus-jakarta), var(--font-geist-sans), sans-serif;
-  --font-microgramma-bold: var(--font-plus-jakarta), var(--font-geist-sans), sans-serif;
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Microgramma Bold', var(--font-microgramma), var(--font-michroma), 'Michroma', sans-serif;
+  --font-michroma: 'Microgramma Bold', var(--font-microgramma), var(--font-michroma), 'Michroma', sans-serif;
+  --font-microgramma: 'Microgramma Bold', var(--font-microgramma), var(--font-michroma), 'Michroma', sans-serif;
+  --font-microgramma-bold: 'Microgramma Bold', var(--font-microgramma), var(--font-michroma), 'Michroma', sans-serif;
 
   /* Rich high-contrast grays so secondary and helper texts are never washed out or bleached */
   --color-gray-300: #94a3b8;
@@ -64,13 +82,15 @@ body {
 
 /* Explicit Obrive / OBPark Typography Classes */
 .font-michroma {
-  font-family: var(--font-michroma), 'Michroma', sans-serif !important;
+  font-family: 'Microgramma Bold', 'Microgramma', var(--font-microgramma), var(--font-michroma), 'Michroma', sans-serif !important;
+  font-weight: 700;
 }
 
 .font-microgramma,
 .font-microgramma-bold,
 .font-heading {
-  font-family: var(--font-plus-jakarta), var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-family: 'Microgramma Bold', 'Microgramma', var(--font-microgramma), var(--font-michroma), 'Michroma', sans-serif !important;
+  font-weight: 700;
   letter-spacing: -0.015em;
 }
 

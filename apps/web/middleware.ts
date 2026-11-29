@@ -64,12 +64,12 @@ export const config = {
     /*
      * Match all request paths except for:
      * - api (API proxy / routes)
-     * - uploads (static media)
+     * - uploads, fonts (static media & font files)
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico, sitemap.xml, robots.txt
-     * - static file extensions (svg, png, jpg, jpeg, gif, webp, css, js, etc.)
+     * - static file extensions (svg, png, jpg, jpeg, gif, webp, css, js, otf, ttf, woff, woff2, etc.)
      */
-    '/((?!api|uploads|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|css|js|ico)$).*)',
+    '/((?!api|uploads|fonts|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|css|js|ico|otf|ttf|woff|woff2|eot)$).*)',
   ],
 }
