@@ -1,8 +1,8 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common'
-import { CustomersService } from './customers.service'
-import { JwtAuthGuard } from '../auth/jwt-auth.guard'
-import { RolesGuard } from '../auth/roles.guard'
-import { Roles } from '../auth/roles.decorator'
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { CustomersService } from './customers.service';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RolesGuard } from '../auth/roles.guard';
+import { Roles } from '../auth/roles.decorator';
 
 @Controller('admin/customers')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -12,11 +12,19 @@ export class CustomersController {
 
   @Get('count')
   getTotalCustomers() {
-    return this.customersService.getTotalCustomers()
+    return this.customersService.getTotalCustomers();
   }
 
   @Get()
-  list(@Query('search') search?: string) {
-    return this.customersService.listCustomers(search)
+  list(
+    @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.customersService.listCustomers(
+      search,
+      page ? Number(page) : undefined,
+      limit ? Number(limit) : undefined,
+    );
   }
 }

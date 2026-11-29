@@ -3,7 +3,6 @@ import React, { useState, useEffect } from "react";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import obriveLogo from "@/app/assets/logo/obpark_title_logo.svg";
 import { useRouter } from "next/navigation";
 
 interface HeaderProps {
@@ -75,10 +74,13 @@ export default function Header({ categoryName }: HeaderProps) {
           >
             
                         <Image
-                            src={obriveLogo}
-                            alt="Obrive Logo"
+                            src="/obpark-logo.svg"
+                            alt="OBPARK Logo"
                             width={130}
-                            height={60}
+                            height={40}
+                            className="h-8 w-auto object-contain"
+                            priority
+                            unoptimized
                         />
             
             <span className="text-[0.5rem] font-medium font-sans align-top relative -top-[0.4375rem]  text-[#022c22]">©</span>
