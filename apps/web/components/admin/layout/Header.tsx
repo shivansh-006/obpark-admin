@@ -29,7 +29,7 @@ export function Header({ title, onMenuClick }: HeaderProps) {
   const userInitial = user?.name ? user.name.charAt(0).toUpperCase() : 'A'
   const userName = user?.name || 'Admin'
 
-  // Handle clicking outside of search box
+  // Handle clicking outside of search box in header
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (boxRef.current && !boxRef.current.contains(e.target as Node)) {
@@ -211,9 +211,9 @@ export function Header({ title, onMenuClick }: HeaderProps) {
         </div>
 
         {/* Right Section: Status Badge, Notifications, Profile Pill */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-          {/* Status Badge */}
-          {/* <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50/80 border border-emerald-200/60 text-emerald-800 text-xs font-medium">
+        {/* <div className="flex items-center gap-2.5 sm:gap-3 shrink-0"> */}
+        {/* Status Badge */}
+        {/* <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50/80 border border-emerald-200/60 text-emerald-800 text-xs font-medium">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -221,8 +221,8 @@ export function Header({ title, onMenuClick }: HeaderProps) {
             <span>Online</span>
           </div> */}
 
-          {/* Notifications */}
-          {/* <button
+        {/* Notifications */}
+        {/* <button
             aria-label="View notifications"
             className="relative w-10 h-10 rounded-xl bg-gray-50 border border-gray-200/80 flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 hover:border-gray-300 transition-all focus:outline-none focus:ring-2 focus:ring-[#074139]/20"
           >
@@ -230,8 +230,8 @@ export function Header({ title, onMenuClick }: HeaderProps) {
             <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white" />
           </button> */}
 
-          {/* Profile Card / Link */}
-          <Link
+        {/* Profile Card / Link */}
+        {/* <Link
             href="/admin/adminrole"
             className="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-gray-50 border border-gray-200/80 hover:bg-gray-100/80 hover:border-gray-300 transition-all duration-200 group"
           >
@@ -244,8 +244,8 @@ export function Header({ title, onMenuClick }: HeaderProps) {
               </p>
               <p className="text-xs text-gray-600 font-medium leading-tight">Role: Admin</p>
             </div>
-          </Link>
-        </div>
+          </Link> */}
+        {/* </div> */}
       </div>
     </header>
   )
