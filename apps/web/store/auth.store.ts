@@ -1,11 +1,28 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+export type PlatformRole =
+  | 'CUSTOMER'
+  | 'DRIVER'
+  | 'MECHANIC'
+  | 'ADMIN_OBCREW'
+  | 'ADMIN_OBPARK'
+  | 'SUPER_ADMIN_OBCREW'
+  | 'SUPER_ADMIN_OBPARK'
+  | 'SUPER_ADMIN'
+  | 'VENDOR';
+
+export const ALLOWED_OBPARK_ROLES: readonly string[] = [
+  'ADMIN_OBPARK',
+  'SUPER_ADMIN_OBPARK',
+  'SUPER_ADMIN',
+];
+
 interface User {
   id: string
   email: string
   name: string
-  role: string
+  role: PlatformRole | string
 }
 
 interface AuthState {

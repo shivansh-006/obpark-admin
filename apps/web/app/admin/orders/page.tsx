@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState, useMemo, useRef, useCallback } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -70,7 +70,7 @@ interface AdminOrder {
 }
 
 function formatDeliveryAddress(raw: any): string {
-  if (!raw) return '—'
+  if (!raw) return 'â€”'
   let addr = raw
   if (typeof raw === 'string') {
     try {
@@ -278,7 +278,7 @@ export default function OrdersPage() {
     const num = Number(o.total || o.totalAmount || 0)
     return (
       <div className="flex items-center w-full h-full text-gray-900 font-bold text-sm font-mono">
-        ₹{num.toLocaleString('en-IN')}
+        â‚¹{num.toLocaleString('en-IN')}
       </div>
     )
   }, [])
@@ -457,7 +457,7 @@ export default function OrdersPage() {
   )
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#FAFBFC]">
       <Header title="Order Management" onMenuClick={() => setDrawerOpen(true)} />
 
       {/* Floating Status Notification Toast */}
@@ -520,7 +520,7 @@ export default function OrdersPage() {
                     : 'bg-white/70 text-[#074139]'
                 }`}
               >
-                {isLoading ? '—' : (data?.total ?? data?.orders?.length ?? 0)}
+                {isLoading ? 'â€”' : (data?.total ?? data?.orders?.length ?? 0)}
               </span>
             </button>
           </div>
@@ -540,18 +540,18 @@ export default function OrdersPage() {
         {/* TAB 2: Orders Table */}
         {mainTab === 'table' && (
           <div className="space-y-6 animate-in fade-in duration-200">
-            {/* KPI cards — fluid stretching with CSS Grid auto-fit */}
+            {/* KPI cards â€” fluid stretching with CSS Grid auto-fit */}
             <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
               <KpiCard
                 title="Total Orders"
-                value={dash?.totalOrders ?? '—'}
+                value={dash?.totalOrders ?? 'â€”'}
                 icon={ShoppingBag}
                 isLoading={isLoading}
                 subtitle="All active orders"
               />
               <KpiCard
                 title="New Orders"
-                value={counts?.newOrders ?? '—'}
+                value={counts?.newOrders ?? 'â€”'}
                 icon={Clock}
                 variant="amber"
                 isLoading={isLoading}
@@ -559,7 +559,7 @@ export default function OrdersPage() {
               />
               <KpiCard
                 title="Completed Orders"
-                value={counts?.completed ?? '—'}
+                value={counts?.completed ?? 'â€”'}
                 icon={CheckCircle2}
                 variant="emerald"
                 isLoading={isLoading}
@@ -567,7 +567,7 @@ export default function OrdersPage() {
               />
               <KpiCard
                 title="Canceled Orders"
-                value={counts?.canceled ?? '—'}
+                value={counts?.canceled ?? 'â€”'}
                 icon={AlertCircle}
                 variant="rose"
                 isLoading={isLoading}

@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -141,7 +141,7 @@ export default function QueuesPage() {
   const jobs = jobsData?.jobs || []
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#FAFBFC]">
       <Header title="Event Queues" />
 
       <div className="p-4 sm:p-6 space-y-6">
@@ -199,7 +199,7 @@ export default function QueuesPage() {
           </div>
         )}
 
-        {/* KPI Stats Cards — fluid stretching with CSS Grid auto-fit */}
+        {/* KPI Stats Cards â€” fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
           <KpiCard
             title="Pending Outbox"

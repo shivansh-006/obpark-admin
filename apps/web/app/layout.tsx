@@ -36,7 +36,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${michroma.variable} ${microgrammaFont.variable}`}
       suppressHydrationWarning
     >
-      <body className={`${geistSans.className} font-sans antialiased text-gray-900 bg-white`}>
+      <body className={`${geistSans.className} font-sans antialiased text-gray-900 bg-[#FAFBFC]`}>
         <Script
           src="https://checkout.razorpay.com/v1/checkout.js"
           strategy="afterInteractive"

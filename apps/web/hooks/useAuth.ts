@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { api } from '@/lib/api'
-import { useAuthStore } from '@/store/auth.store'
+import { useAuthStore, ALLOWED_OBPARK_ROLES } from '@/store/auth.store'
 
 interface AuthResponse {
   user: { id: string; email: string; name: string; role: string }
@@ -13,8 +13,16 @@ export function useLogin(options?: { onSuccess?: (data: AuthResponse) => void })
   const router = useRouter()
 
   return useMutation({
-    mutationFn: (data: { email: string; password: string }) =>
-      api.post<AuthResponse>('/auth/login', data),
+    mutationFn: async (data: { email: string; password: string }) => {
+      const res = await api.post<AuthResponse>('/auth/login', data)
+      const userRole = res.user?.role
+      if (!userRole || !ALLOWED_OBPARK_ROLES.includes(userRole)) {
+        throw new Error(
+          `Access Denied: Your account role (${userRole || 'UNKNOWN'}) is not authorized for the ObPark Admin Portal. If you belong to ObCrew, please sign in through the ObCrew Operations Portal.`
+        )
+      }
+      return res
+    },
     onSuccess: (res) => {
       setAuth(res.user, res.accessToken)
       if (options?.onSuccess) {

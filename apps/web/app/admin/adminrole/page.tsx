@@ -1,4 +1,4 @@
-// apps/web/app/admin/adminrole/page.tsx
+﻿// apps/web/app/admin/adminrole/page.tsx
 'use client'
 
 import { useState } from 'react'
@@ -15,7 +15,7 @@ export default function AdminRolePage() {
   const { data: profile, isLoading } = useProfile()
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#FAFBFC]">
       <Header
         title="Admin Profile"
         onMenuClick={() => setDrawerOpen(true)}

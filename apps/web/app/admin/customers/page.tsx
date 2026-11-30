@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState } from 'react'
 import {
@@ -30,7 +30,7 @@ export default function CustomersPage() {
   const vipCount = customers?.filter((c) => c.status === 'VIP').length ?? 0
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen bg-[#FAFBFC] flex flex-col">
       <Header
         title="Customers"
         onMenuClick={() => setDrawerOpen(true)}
@@ -79,7 +79,7 @@ export default function CustomersPage() {
                     : 'bg-white/70 text-[#074139]'
                 }`}
               >
-                {isLoading ? '—' : totalCount}
+                {isLoading ? 'â€”' : totalCount}
               </span>
             </button>
           </div>
@@ -88,7 +88,7 @@ export default function CustomersPage() {
         {/* TAB 1: Customer Overview & Monthly Calendar Analytics */}
         {activeTab === 'overview' && (
           <div className="space-y-6 animate-in fade-in duration-200">
-            {/* Global Quick KPI Cards — fluid stretching with CSS Grid auto-fit */}
+            {/* Global Quick KPI Cards â€” fluid stretching with CSS Grid auto-fit */}
             <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
               <KpiCard
                 title="Total Registered"
@@ -125,7 +125,7 @@ export default function CustomersPage() {
 
               <KpiCard
                 title="Live Visitors"
-                value="—"
+                value="â€”"
                 icon={Radio}
                 variant="gray"
                 isLoading={isLoading}

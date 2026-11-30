@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import dynamic from 'next/dynamic'
 import { useState } from 'react'
@@ -12,7 +12,7 @@ const AddProductForm = dynamic(
 export default function AddProductPage() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#FAFBFC]">
 
       <Header title="Add Product" onMenuClick={() => setDrawerOpen(true)} />
 

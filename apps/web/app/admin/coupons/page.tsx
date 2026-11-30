@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState, useMemo, useRef, useCallback } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -173,7 +173,7 @@ export default function CouponsPage() {
 
   // Cell Renderers with strict Y-axis vertical centering
   const CodeCellRenderer = useCallback((props: CustomCellRendererProps<Coupon>) => {
-    const code = props.value || '—'
+    const code = props.value || 'â€”'
     return (
       <div className="flex items-center w-full h-full">
         <span className="inline-flex items-center font-mono font-bold text-gray-900 text-sm bg-gray-100 px-2.5 py-0.5 rounded border border-gray-200 truncate">
@@ -184,7 +184,7 @@ export default function CouponsPage() {
   }, [])
 
   const DescriptionCellRenderer = useCallback((props: CustomCellRendererProps<Coupon>) => {
-    const desc = props.value || '—'
+    const desc = props.value || 'â€”'
     return (
       <div className="flex items-center w-full h-full text-sm text-gray-600 truncate" title={desc}>
         {desc}
@@ -197,7 +197,7 @@ export default function CouponsPage() {
     if (!c) return null
     const text =
       c.discountType === 'FLAT'
-        ? `₹${Number(c.discountValue).toLocaleString('en-IN')} off`
+        ? `â‚¹${Number(c.discountValue).toLocaleString('en-IN')} off`
         : `${c.discountValue}% off`
     return (
       <div className="flex items-center w-full h-full font-semibold text-gray-900 text-sm">
@@ -209,7 +209,7 @@ export default function CouponsPage() {
   const MinOrderCellRenderer = useCallback((props: CustomCellRendererProps<Coupon>) => {
     const c = props.data
     if (!c) return null
-    const text = c.minOrderValue ? `₹${Number(c.minOrderValue).toLocaleString('en-IN')}` : '—'
+    const text = c.minOrderValue ? `â‚¹${Number(c.minOrderValue).toLocaleString('en-IN')}` : 'â€”'
     return (
       <div className="flex items-center w-full h-full text-gray-600 font-mono text-sm">
         {text}
@@ -313,7 +313,7 @@ export default function CouponsPage() {
         field: 'description',
         flex: 1.8,
         minWidth: 150,
-        valueGetter: (params) => params.data?.description || '—',
+        valueGetter: (params) => params.data?.description || 'â€”',
         cellRenderer: DescriptionCellRenderer,
         cellClass: 'flex items-center',
         filter: 'agTextColumnFilter',
@@ -398,7 +398,7 @@ export default function CouponsPage() {
   )
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#FAFBFC]">
       <Header title="Coupons" onMenuClick={() => setDrawerOpen(true)} />
 
       <div className="p-6 space-y-6">
@@ -415,7 +415,7 @@ export default function CouponsPage() {
           </button>
         </div>
 
-        {/* KPI cards — fluid stretching with CSS Grid auto-fit */}
+        {/* KPI cards â€” fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
           <KpiCard
             title="Total Coupons"
@@ -590,7 +590,7 @@ export default function CouponsPage() {
                 <label className="text-sm font-semibold text-gray-900 mb-1.5 block">Description</label>
                 <input
                   {...register('description')}
-                  placeholder="₹100 off on orders above ₹500"
+                  placeholder="â‚¹100 off on orders above â‚¹500"
                   className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139]"
                 />
               </div>
@@ -601,13 +601,13 @@ export default function CouponsPage() {
                     {...register('discountType')}
                     className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139]"
                   >
-                    <option value="FLAT">Flat (₹)</option>
+                    <option value="FLAT">Flat (â‚¹)</option>
                     <option value="PERCENTAGE">Percentage (%)</option>
                   </select>
                 </div>
                 <div>
                   <label className="text-sm font-semibold text-gray-900 mb-1.5 block">
-                    {discountType === 'FLAT' ? 'Amount (₹)' : 'Percentage (%)'}
+                    {discountType === 'FLAT' ? 'Amount (â‚¹)' : 'Percentage (%)'}
                   </label>
                   <input
                     type="number"
@@ -620,7 +620,7 @@ export default function CouponsPage() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-semibold text-gray-900 mb-1.5 block">Min Order Value (₹)</label>
+                  <label className="text-sm font-semibold text-gray-900 mb-1.5 block">Min Order Value (â‚¹)</label>
                   <input
                     type="number"
                     step="any"
@@ -650,7 +650,7 @@ export default function CouponsPage() {
 
               {createCoupon.isError && (
                 <p className="text-xs text-red-500">
-                  Something went wrong — check that the code isn&apos;t already in use.
+                  Something went wrong â€” check that the code isn&apos;t already in use.
                 </p>
               )}
 

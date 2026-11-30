@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState, useMemo, useCallback } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -61,9 +61,9 @@ function useDashboardStats() {
 }
 
 const QUICK_PRODUCTS = [
-  { name: 'Air Filter', price: '₹399.00' },
-  { name: 'Wiper Blade Set', price: '₹549.00' },
-  { name: 'Spark Plug (Set of 4)', price: '₹699.00' },
+  { name: 'Air Filter', price: 'â‚¹399.00' },
+  { name: 'Wiper Blade Set', price: 'â‚¹549.00' },
+  { name: 'Spark Plug (Set of 4)', price: 'â‚¹699.00' },
 ]
 
 const STATIC_BARS = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
@@ -159,7 +159,7 @@ export default function DashboardPage() {
         minWidth: 95,
         cellRenderer: (props: CustomCellRendererProps) => (
           <div className="flex items-center justify-end w-full h-full font-bold text-gray-900 text-sm font-mono">
-            ₹{Number(props.value ?? 0).toLocaleString('en-IN')}
+            â‚¹{Number(props.value ?? 0).toLocaleString('en-IN')}
           </div>
         ),
         cellClass: 'flex items-center justify-end',
@@ -227,7 +227,7 @@ export default function DashboardPage() {
         minWidth: 90,
         cellRenderer: (props: CustomCellRendererProps) => (
           <div className="flex items-center justify-end w-full h-full text-sm font-bold text-gray-900 font-mono">
-            ₹{Number(props.value ?? 0).toLocaleString('en-IN')}
+            â‚¹{Number(props.value ?? 0).toLocaleString('en-IN')}
           </div>
         ),
         cellClass: 'flex items-center justify-end',
@@ -246,7 +246,7 @@ export default function DashboardPage() {
   )
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#FAFBFC]">
       <Header title="Dashboard" onMenuClick={() => setDrawerOpen(true)} />
 
       {/* Scoped CSS enforcing vertical Y-axis centering for dashboard AG Grids */}
@@ -282,11 +282,11 @@ export default function DashboardPage() {
 
       <div className="p-6 space-y-6">
 
-        {/* KPI Cards Row — fluid stretching with CSS Grid auto-fit */}
+        {/* KPI Cards Row â€” fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
           <KpiCard
             title="Total Sales"
-            value={`₹${(stats?.totalRevenue ?? 0).toLocaleString('en-IN')}`}
+            value={`â‚¹${(stats?.totalRevenue ?? 0).toLocaleString('en-IN')}`}
             icon={IndianRupee}
             subtitle="Last 7 days"
             action={
@@ -314,9 +314,9 @@ export default function DashboardPage() {
             title="Pending & Canceled"
             value={
               <span className="flex items-center gap-3 text-xl">
-                <span className="text-amber-700 font-mono">{isLoading ? '—' : stats?.pendingOrders ?? 0} Pnd</span>
+                <span className="text-amber-700 font-mono">{isLoading ? 'â€”' : stats?.pendingOrders ?? 0} Pnd</span>
                 <span className="text-gray-300">/</span>
-                <span className="text-rose-600 font-mono">{isLoading ? '—' : stats?.canceledOrders ?? 0} Can</span>
+                <span className="text-rose-600 font-mono">{isLoading ? 'â€”' : stats?.canceledOrders ?? 0} Can</span>
               </span>
             }
             icon={Clock}
@@ -343,7 +343,7 @@ export default function DashboardPage() {
               <p className="text-xs text-[#074139] font-bold uppercase tracking-wider font-michroma">Live user tracking</p>
               <MoreVertical className="h-4 w-4 text-gray-400" />
             </div>
-            <p className="text-3xl font-bold text-gray-300 mt-1 font-mono">—</p>
+            <p className="text-3xl font-bold text-gray-300 mt-1 font-mono">â€”</p>
             <p className="text-xs text-gray-400 mt-3 mb-2">Not enabled yet</p>
 
             <div className="flex items-end gap-0.5 h-12 mb-4">
@@ -370,7 +370,7 @@ export default function DashboardPage() {
                         {s.state.slice(0, 2).toUpperCase()}
                       </span>
                       <div className="flex-1">
-                        <p className="text-xs font-bold text-gray-800 font-mono">₹{s.total.toLocaleString('en-IN')}</p>
+                        <p className="text-xs font-bold text-gray-800 font-mono">â‚¹{s.total.toLocaleString('en-IN')}</p>
                         <p className="text-[0.625rem] text-gray-400">{s.state}</p>
                         <div className="h-1.5 bg-gradient-to-r from-[#074139] to-[#1A817F] rounded-full mt-1.5" style={{ width: `${widthPct}%` }} />
                       </div>
@@ -463,7 +463,7 @@ export default function DashboardPage() {
                       <p className="text-xs font-semibold text-gray-800 truncate">{p.name}</p>
                       <p className="text-[0.625rem] text-gray-400 font-mono">Item: #{p.sku}</p>
                     </div>
-                    <p className="text-xs font-bold font-mono text-gray-900">₹{Number(p.basePrice).toLocaleString('en-IN')}</p>
+                    <p className="text-xs font-bold font-mono text-gray-900">â‚¹{Number(p.basePrice).toLocaleString('en-IN')}</p>
                   </div>
                 ))
               ) : (

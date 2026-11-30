@@ -1,4 +1,4 @@
-// apps/web/app/admin/settings/page.tsx
+﻿// apps/web/app/admin/settings/page.tsx
 'use client'
 
 import { useState } from 'react'
@@ -10,7 +10,7 @@ export default function SettingsPage() {
   const [drawerOpen, setDrawerOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#FAFBFC]">
       <Header title="Settings" onMenuClick={() => setDrawerOpen(true)} />
       <div className="p-4 sm:p-6 w-full space-y-6">
         <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-12 text-center shadow-xs">

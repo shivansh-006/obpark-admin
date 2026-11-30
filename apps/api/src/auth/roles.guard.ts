@@ -18,11 +18,15 @@ export class RolesGuard implements CanActivate {
 
     const adminRoles = [
       'ADMIN',
+      'SUPER_ADMIN',
       'ADMIN_OBPARK',
       'SUPER_ADMIN_OBPARK',
-      'ADMIN_OBCREW',
-      'SUPER_ADMIN_OBCREW',
     ];
+
+    if (user.role === 'SUPER_ADMIN') {
+      return true;
+    }
+
     if (requiredRoles.includes('ADMIN') && adminRoles.includes(user.role)) {
       return true;
     }

@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -79,18 +79,18 @@ export default function AnalyticsPage() {
   const hasOrders = statusData.some((s) => s.value > 0)
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#FAFBFC]">
       <Header
         title="Analytics"
         onMenuClick={() => setDrawerOpen(true)}
       />
 
       <div className="p-6 space-y-6">
-        {/* Top-level KPI rollup — fluid stretching with CSS Grid auto-fit */}
+        {/* Top-level KPI rollup â€” fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
           <KpiCard
             title="Total Revenue"
-            value={`₹${(stats?.totalRevenue ?? 0).toLocaleString('en-IN')}`}
+            value={`â‚¹${(stats?.totalRevenue ?? 0).toLocaleString('en-IN')}`}
             icon={TrendingUp}
             isLoading={statsLoading}
             subtitle="All-time store volume"
@@ -121,7 +121,7 @@ export default function AnalyticsPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Revenue trend — real, from AnalyticsService.getRevenueTrend */}
+          {/* Revenue trend â€” real, from AnalyticsService.getRevenueTrend */}
           <div className="lg:col-span-2 bg-white border border-[#CAEDE6]/60 rounded-2xl p-6 shadow-xs hover:border-[#074139]/20 transition-all">
             <div className="flex items-center justify-between mb-4">
               <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#074139]`}>Revenue Trend</h2>
@@ -139,7 +139,7 @@ export default function AnalyticsPage() {
                 </defs>
                 <XAxis dataKey="day" axisLine={false} tickLine={false} fontSize={8} />
                 <YAxis axisLine={false} tickLine={false} fontSize={8} tickFormatter={(v) => `${v / 1000}k`} />
-                <Tooltip formatter={(v: any) => `₹${Number(v).toLocaleString('en-IN')}`} />
+                <Tooltip formatter={(v: any) => `â‚¹${Number(v).toLocaleString('en-IN')}`} />
                 <Area type="monotone" dataKey="value" stroke="#074139" fill="url(#analyticsRev)" strokeWidth={2} />
               </AreaChart>
             </ResponsiveContainer>
@@ -148,7 +148,7 @@ export default function AnalyticsPage() {
             )}
           </div>
 
-          {/* Order status breakdown — real, from AnalyticsService.getOrderStatusBreakdown */}
+          {/* Order status breakdown â€” real, from AnalyticsService.getOrderStatusBreakdown */}
           <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-6 shadow-xs hover:border-[#074139]/20 transition-all">
             <div className="flex items-center justify-between mb-2">
               <h2 className={`${microgrammaBold.className} font-bold text-[1rem] text-[#074139]`}>Order Status</h2>
@@ -207,7 +207,7 @@ export default function AnalyticsPage() {
                       <p className="text-sm font-semibold truncate text-[#074139]">{p.name}</p>
                       <p className="text-xs text-gray-400 font-mono">SKU: {p.sku}</p>
                     </div>
-                    <p className="text-sm font-bold text-[#074139]">₹{Number(p.basePrice).toLocaleString('en-IN')}</p>
+                    <p className="text-sm font-bold text-[#074139]">â‚¹{Number(p.basePrice).toLocaleString('en-IN')}</p>
                   </div>
                 ))
               )}

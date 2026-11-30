@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState, useMemo, useRef, useCallback } from 'react'
 import {
@@ -85,7 +85,7 @@ export default function TransactionsPage() {
   // Cell Renderers with strict Y-axis vertical centering
   const CustomerIdCellRenderer = useCallback((props: CustomCellRendererProps<TransactionItem>) => {
     const t = props.data
-    const id = t?.customerId?.slice(0, 8) ?? '—'
+    const id = t?.customerId?.slice(0, 8) ?? 'â€”'
     return (
       <div className="flex items-center w-full h-full">
         <span className="font-mono text-xs text-gray-700 bg-gray-100 px-2 py-0.5 rounded border border-gray-200 truncate">
@@ -96,7 +96,7 @@ export default function TransactionsPage() {
   }, [])
 
   const NameCellRenderer = useCallback((props: CustomCellRendererProps<TransactionItem>) => {
-    const name = props.value || '—'
+    const name = props.value || 'â€”'
     return (
       <div className="flex items-center w-full h-full font-semibold text-gray-800 text-sm truncate" title={name}>
         {name}
@@ -106,7 +106,7 @@ export default function TransactionsPage() {
 
   const DateCellRenderer = useCallback((props: CustomCellRendererProps<TransactionItem>) => {
     const val = props.value
-    const d = val ? new Date(val).toLocaleDateString('en-IN') : '—'
+    const d = val ? new Date(val).toLocaleDateString('en-IN') : 'â€”'
     return (
       <div className="flex items-center w-full h-full text-gray-600 font-mono text-sm">
         {d}
@@ -118,13 +118,13 @@ export default function TransactionsPage() {
     const num = Number(props.value ?? 0)
     return (
       <div className="flex items-center w-full h-full font-bold text-gray-800 font-mono text-sm">
-        ₹{num.toLocaleString('en-IN')}
+        â‚¹{num.toLocaleString('en-IN')}
       </div>
     )
   }, [])
 
   const MethodCellRenderer = useCallback((props: CustomCellRendererProps<TransactionItem>) => {
-    const m = props.value || '—'
+    const m = props.value || 'â€”'
     return (
       <div className="flex items-center w-full h-full text-gray-700 text-sm">
         {m}
@@ -263,37 +263,37 @@ export default function TransactionsPage() {
   )
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#FAFBFC]">
       <Header title="Transactions" onMenuClick={() => setDrawerOpen(true)} />
 
       <div className="p-6 space-y-6">
-        {/* KPI cards + Payment method — fluid stretching with CSS Grid auto-fit */}
+        {/* KPI cards + Payment method â€” fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
             <KpiCard
               title="Total Revenue"
-              value={summary ? `₹${summary.totalRevenue.toLocaleString('en-IN')}` : '—'}
+              value={summary ? `â‚¹${summary.totalRevenue.toLocaleString('en-IN')}` : 'â€”'}
               icon={TrendingUp}
               isLoading={isSummaryLoading}
               subtitle="All settled volume"
             />
             <KpiCard
               title="Completed Transactions"
-              value={summary?.completed ?? '—'}
+              value={summary?.completed ?? 'â€”'}
               icon={CheckCircle2}
               isLoading={isSummaryLoading}
               subtitle="Successful captures"
             />
             <KpiCard
               title="Pending Transactions"
-              value={summary?.pending ?? '—'}
+              value={summary?.pending ?? 'â€”'}
               icon={Clock}
               isLoading={isSummaryLoading}
               subtitle="Gateway processing"
             />
             <KpiCard
               title="Failed Transactions"
-              value={summary?.failed ?? '—'}
+              value={summary?.failed ?? 'â€”'}
               icon={AlertCircle}
               variant="rose"
               isLoading={isSummaryLoading}
@@ -309,7 +309,7 @@ export default function TransactionsPage() {
             </div>
             <div className="rounded-xl p-4 text-white mb-3" style={{ background: 'linear-gradient(135deg, #074139, #0f6b5c)' }}>
               <p className="text-xs opacity-80 mb-4">Razorpay / UPI Gateway</p>
-              <p className="text-lg tracking-widest mb-3 font-mono">•••• •••• •••• 2345</p>
+              <p className="text-lg tracking-widest mb-3 font-mono">â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ 2345</p>
               <div className="flex justify-between text-xs">
                 <span className="font-michroma">OBPark Merchant</span>
                 <span className="bg-[#E6F5F2] text-[#074139] px-2 py-0.5 rounded text-[10px] font-bold">Active</span>

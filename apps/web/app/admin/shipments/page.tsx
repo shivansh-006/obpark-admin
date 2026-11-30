@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -220,7 +220,7 @@ export default function ShipmentsPage() {
   const deliveredCount = shipments.filter((s) => s.status === 'DELIVERED').length
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#FAFBFC]">
       <Header title="Shipments" />
 
       <div className="p-4 sm:p-6 space-y-6">
@@ -237,7 +237,7 @@ export default function ShipmentsPage() {
           </div>
         </div>
 
-        {/* KPI Cards — fluid stretching with CSS Grid auto-fit */}
+        {/* KPI Cards â€” fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
           <KpiCard
             title="Total Shipments"
@@ -395,7 +395,7 @@ export default function ShipmentsPage() {
 
                       {/* Subtotal */}
                       <td className="py-3.5 px-4 font-semibold text-gray-900">
-                        ₹{s.grossSales.toFixed(2)}
+                        â‚¹{s.grossSales.toFixed(2)}
                       </td>
 
                       {/* Status Badge */}
@@ -523,7 +523,7 @@ export default function ShipmentsPage() {
                 Update Courier Dispatch Info
               </h3>
               <p className="text-xs text-gray-500 mt-1">
-                Order <span className="font-bold text-gray-800">#{activeShipment.orderNumber}</span> • Vendor:{' '}
+                Order <span className="font-bold text-gray-800">#{activeShipment.orderNumber}</span> â€¢ Vendor:{' '}
                 <span className="font-semibold text-gray-800">{activeShipment.vendorName}</span>
               </p>
             </div>

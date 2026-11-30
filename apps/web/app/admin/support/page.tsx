@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -234,7 +234,7 @@ export default function SupportDeskPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#FAFBFC]">
       <Header title="Support Desk" />
 
       <div className="p-4 sm:p-6 space-y-6">
@@ -263,7 +263,7 @@ export default function SupportDeskPage() {
           </div>
         )}
 
-        {/* KPI Cards — fluid stretching with CSS Grid auto-fit */}
+        {/* KPI Cards â€” fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
           <KpiCard
             title="Open Tickets"

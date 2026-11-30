@@ -21,6 +21,7 @@ function LoginForm() {
   const searchParams = useSearchParams()
 
   const isSessionExpired = searchParams.get('session_expired') === 'true'
+  const isUnauthorized = searchParams.get('unauthorized') === '1'
   const nextTarget = searchParams.get('next') || '/admin'
 
   const login = useLogin({
@@ -72,6 +73,14 @@ function LoginForm() {
       <p className="text-sm text-gray-400 mt-1 mb-8">
         Enter your credentials to access the admin panel.
       </p>
+
+      {isUnauthorized && (
+        <div className="mb-5 flex items-start gap-2 bg-red-50 border border-red-200 text-red-800 rounded-lg px-3 py-2.5">
+          <p className="text-xs">
+            Access Denied: Your account role is not authorized for the ObPark Admin Portal.
+          </p>
+        </div>
+      )}
 
       {isSessionExpired && (
         <div className="mb-5 flex items-start gap-2 bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-3 py-2.5">
@@ -158,7 +167,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex bg-white">
+    <div className="min-h-screen flex bg-[#FAFBFC]">
       <style>{`
         @keyframes OBPARK-dash {
           from { stroke-dashoffset: 0; }
@@ -272,7 +281,7 @@ export default function LoginPage() {
 
         <div className="space-y-3">
           <p className="text-sm text-[#05302a]/80 leading-relaxed max-w-xs">
-            Smart Vehicle Commerce and User Management.
+            Smart Vehicle, Commerce and User Management.
           </p>
           <div className="flex items-center gap-2 text-xs text-[#05302a]/70">
             <span className="relative flex h-2 w-2">

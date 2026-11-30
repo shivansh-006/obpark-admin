@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -177,7 +177,7 @@ export default function ReturnsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#FAFBFC]">
       <Header title="Returns & Claims" />
 
       <div className="p-4 sm:p-6 space-y-6">
@@ -194,7 +194,7 @@ export default function ReturnsPage() {
           </div>
         </div>
 
-        {/* KPI Cards — fluid stretching with CSS Grid auto-fit */}
+        {/* KPI Cards â€” fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
           <KpiCard
             title="Total Returns"
@@ -314,7 +314,7 @@ export default function ReturnsPage() {
                           #{r.order?.orderNumber}
                         </span>
                         <span className="text-[0.6875rem] text-gray-500">
-                          ₹{Number(r.order?.totalAmount || 0).toFixed(2)}
+                          â‚¹{Number(r.order?.totalAmount || 0).toFixed(2)}
                         </span>
                       </td>
 
@@ -416,7 +416,7 @@ export default function ReturnsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <h3 className={`${microgrammaBold.className} text-base font-bold text-gray-900`}>
-              Update Return Status — {activeReturn.returnNumber}
+              Update Return Status â€” {activeReturn.returnNumber}
             </h3>
             <form
               onSubmit={(e) => {
@@ -496,7 +496,7 @@ export default function ReturnsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <h3 className={`${microgrammaBold.className} text-base font-bold text-gray-900`}>
-              Warehouse Inspection — {activeReturn.returnNumber}
+              Warehouse Inspection â€” {activeReturn.returnNumber}
             </h3>
             <form
               onSubmit={(e) => {
@@ -532,7 +532,7 @@ export default function ReturnsPage() {
                   className="rounded text-[#074139]"
                 />
                 <label htmlFor="restock" className="text-xs font-medium text-gray-800">
-                  Item in good condition — restock into available warehouse inventory
+                  Item in good condition â€” restock into available warehouse inventory
                 </label>
               </div>
 
@@ -563,7 +563,7 @@ export default function ReturnsPage() {
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <h3 className={`${microgrammaBold.className} text-base font-bold text-gray-900 flex items-center gap-2`}>
               <DollarSign className="w-5 h-5 text-emerald-600" />
-              Issue Customer Refund — {activeReturn.returnNumber}
+              Issue Customer Refund â€” {activeReturn.returnNumber}
             </h3>
             <form
               onSubmit={(e) => {
@@ -579,7 +579,7 @@ export default function ReturnsPage() {
             >
               <div>
                 <label className="text-xs font-semibold text-gray-700 block mb-1">
-                  Refund Amount (₹) *
+                  Refund Amount (â‚¹) *
                 </label>
                 <input
                   type="number"
