@@ -7,6 +7,7 @@ import type { AdminProfile } from './types'
 import { microgrammaBold } from '@/lib/fonts'
 import { useAuthStore } from '@/store/auth.store'
 import { dialog } from '@/lib/dialog'
+import { getBaseUrl } from '@/lib/api'
 
 interface ProfileUpdateFormProps {
   profile?: AdminProfile
@@ -81,7 +82,7 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
       const token = useAuthStore.getState().accessToken
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3055'}/admin/media/upload?folder=profile`,
+        `${getBaseUrl()}/admin/media/upload?folder=profile`,
         {
           method: 'POST',
           credentials: 'include',

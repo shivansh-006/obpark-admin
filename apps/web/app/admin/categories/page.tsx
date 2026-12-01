@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useState, useRef, useMemo, useCallback, useEffect } from 'react'
 import Image from 'next/image'
@@ -29,7 +29,8 @@ import { AgGridReact, CustomCellRendererProps } from 'ag-grid-react'
 
 import { microgrammaBold } from '@/lib/fonts'
 import { Header } from '@/components/admin/layout/Header'
-import { getFullImageUrl } from '@/lib/utils'
+import { getBaseUrl } from '@/lib/api'
+import { getFullImageUrl, optimizeImageForUpload } from '@/lib/utils'
 import {
   useCategories,
   useCreateCategory,
@@ -133,10 +134,11 @@ function CategoryImageUploadSlot({
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
+    const rawFile = e.target.files?.[0]
+    if (!rawFile) return
     setUploading(true)
     try {
+      const file = await optimizeImageForUpload(rawFile)
       const formData = new FormData()
       formData.append('file', file)
       formData.append('type', 'category')
@@ -146,7 +148,7 @@ function CategoryImageUploadSlot({
 
       const token = useAuthStore.getState().accessToken
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3055'}/admin/media/upload`,
+        `${getBaseUrl()}/admin/media/upload`,
         {
           method: 'POST',
           credentials: 'include',

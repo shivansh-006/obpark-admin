@@ -345,7 +345,7 @@ export class AdminService {
   }
 
   async createProduct(dto: CreateProductDto) {
-    const productName = dto.productName || dto.name || dto.title;
+    const productName = (dto.productName || dto.name || dto.title || '').trim();
     if (!productName) {
       throw new BadRequestException('productName is required');
     }
@@ -377,7 +377,7 @@ export class AdminService {
     }
 
     // Tax calculation
-    const rawHsn = dto.hsnCode || dto.taxCode || null;
+    const rawHsn = (dto.hsnCode || dto.taxCode || '').trim() || null;
     let validTaxCode: string | null = null;
     let taxMasterGstRate: number | null = null;
 
@@ -409,16 +409,8 @@ export class AdminService {
       ? Number(dto.price)
       : Number((baseCost + gstAmount).toFixed(2));
 
-    // Parse features array
-    let features: string[] = [];
-    if (Array.isArray(dto.productFeatures)) {
-      features = dto.productFeatures;
-    } else if (typeof dto.productFeatures === 'string') {
-      features = dto.productFeatures
-        .split(';')
-        .map((s) => s.trim())
-        .filter(Boolean);
-    }
+    // Normalize 4-pill feature highlights (supports ;, newline, and single comma-joined strings)
+    const features = this.normalizeFeatures(dto.productFeatures);
 
     // Images
     const imageList =
@@ -430,22 +422,44 @@ export class AdminService {
     const primaryImage =
       dto.imagePath || (imageList.length > 0 ? imageList[0] : null);
 
-    const productId = dto.productId || `OB-${Date.now().toString().slice(-6)}`;
+    // Generate clean kebab-case slug productId matching seeded OBPARK products
+    const productId = await this.resolveUniqueProductId(
+      dto.productId,
+      productName,
+    );
+
+    const brand = (dto.brand || 'OBPARK').trim() || 'OBPARK';
+    const shortDesc = (dto.productDescription || dto.description || '').trim();
+    const longDesc = (dto.longDescription || '').trim();
+    const resolvedShortDesc =
+      shortDesc || (longDesc ? longDesc.slice(0, 220) : '');
+    const resolvedLongDesc = longDesc || shortDesc;
+    const resolvedHeading =
+      (dto.productHeading || '').trim() ||
+      (brand.toUpperCase() !== 'OBPARK'
+        ? `${brand} ${productName}`
+        : `Premium ${productName}`);
+    const rating =
+      dto.productRating !== undefined &&
+      dto.productRating !== null &&
+      !Number.isNaN(Number(dto.productRating))
+        ? Math.min(5, Math.max(0, Number(dto.productRating)))
+        : 4.5;
 
     const created = await this.prisma.product.create({
       data: {
         productId,
         productName,
-        title: dto.title || productName,
-        productHeading: dto.productHeading || null,
-        brand: dto.brand || 'OBPARK',
-        productDescription: dto.productDescription || dto.description || null,
-        longDescription: dto.longDescription || null,
+        title: (dto.title || productName).trim(),
+        productHeading: resolvedHeading,
+        brand,
+        productDescription: resolvedShortDesc || null,
+        longDescription: resolvedLongDesc || null,
         productFeatures: features,
         productCost: baseCost,
         price: finalPrice,
         platformCharges: dto.platformCharges ? Number(dto.platformCharges) : 0,
-        discountCoupon: dto.discountCoupon || null,
+        discountCoupon: dto.discountCoupon?.trim() || null,
         currencySymbol: dto.currencySymbol || '₹',
         taxCode: validTaxCode,
         hsnCode: rawHsn,
@@ -454,13 +468,15 @@ export class AdminService {
         imagePath: primaryImage,
         images: imageList,
         galleryImages: imageList,
-        discountText: dto.discountText || null,
-        productRating: dto.productRating ? Number(dto.productRating) : 0,
+        discountText: dto.discountText?.trim() || null,
+        productRating: rating,
+        averageRating: rating,
         totalReviewsCount: dto.totalReviewsCount ?? 0,
         boughtPastMonthText: dto.boughtPastMonthText || null,
         soldLastWeekText: dto.soldLastWeekText || null,
         categoryId: dto.categoryId,
-        shippingInformation: dto.shippingInformation || null,
+        shippingInformation:
+          dto.shippingInformation?.trim() || 'Free delivery, depends on PIN code',
         shippingBadges: dto.shippingBadges || [],
         attributes: dto.attributes || null,
         aboutSections: dto.aboutSections || null,
@@ -495,6 +511,52 @@ export class AdminService {
     };
   }
 
+  normalizeFeatures(raw?: string[] | string): string[] {
+    if (!raw) return [];
+    const initialList = Array.isArray(raw)
+      ? raw
+      : raw.split(/[;\n]+/);
+
+    const expanded: string[] = [];
+    for (const entry of initialList) {
+      const cleaned = String(entry || '').trim();
+      if (!cleaned) continue;
+      // Split comma-separated feature strings (e.g. when user entered "A, B, C, D")
+      if (cleaned.includes(',') && initialList.length <= 2) {
+        for (const part of cleaned.split(',')) {
+          const p = part.trim();
+          if (p) expanded.push(p);
+        }
+      } else {
+        expanded.push(cleaned);
+      }
+    }
+    return Array.from(new Set(expanded));
+  }
+
+  private async resolveUniqueProductId(
+    requestedId: string | undefined,
+    productName: string,
+  ): Promise<string> {
+    const raw = (requestedId || '').trim();
+    const baseSlug =
+      raw ||
+      productName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 64) ||
+      `ob-${Date.now().toString().slice(-6)}`;
+
+    const existing = await this.prisma.product.findUnique({
+      where: { productId: baseSlug },
+      select: { id: true },
+    });
+    if (!existing) return baseSlug;
+
+    return `${baseSlug}-${Date.now().toString().slice(-4)}`;
+  }
+
   async updateProduct(id: string, dto: UpdateProductDto) {
     const existing = await this.prisma.product.findFirst({
       where: { OR: [{ id }, { productId: id }] },
@@ -507,27 +569,32 @@ export class AdminService {
       data.productId = dto.productId.trim();
     }
     if (dto.productName || dto.name) {
-      data.productName = dto.productName || dto.name;
-      data.title = dto.title || data.productName;
+      data.productName = (dto.productName || dto.name || '').trim();
+      data.title = (dto.title || data.productName).trim();
     }
     if (dto.productHeading !== undefined)
-      data.productHeading = dto.productHeading;
-    if (dto.brand !== undefined) data.brand = dto.brand;
+      data.productHeading = dto.productHeading.trim() || null;
+    if (dto.brand !== undefined) data.brand = dto.brand.trim() || 'OBPARK';
     if (dto.productDescription !== undefined || dto.description !== undefined) {
-      data.productDescription = dto.productDescription ?? dto.description;
+      data.productDescription =
+        (dto.productDescription ?? dto.description ?? '').trim() || null;
     }
     if (dto.longDescription !== undefined)
-      data.longDescription = dto.longDescription;
+      data.longDescription = dto.longDescription.trim() || null;
 
     if (dto.productFeatures !== undefined) {
-      if (Array.isArray(dto.productFeatures)) {
-        data.productFeatures = dto.productFeatures;
-      } else if (typeof dto.productFeatures === 'string') {
-        data.productFeatures = dto.productFeatures
-          .split(';')
-          .map((s) => s.trim())
-          .filter(Boolean);
+      data.productFeatures = this.normalizeFeatures(dto.productFeatures);
+    }
+
+    if (dto.productRating !== undefined && dto.productRating !== null) {
+      const rating = Math.min(5, Math.max(0, Number(dto.productRating)));
+      if (!Number.isNaN(rating)) {
+        data.productRating = rating;
+        data.averageRating = rating;
       }
+    }
+    if (dto.totalReviewsCount !== undefined) {
+      data.totalReviewsCount = Number(dto.totalReviewsCount) || 0;
     }
 
     if (dto.categoryId) {
@@ -537,9 +604,9 @@ export class AdminService {
     // Pricing & Tax updates
     const rawHsn =
       dto.hsnCode !== undefined
-        ? dto.hsnCode
+        ? dto.hsnCode.trim() || null
         : dto.taxCode !== undefined
-          ? dto.taxCode
+          ? dto.taxCode.trim() || null
           : existing.hsnCode;
     data.hsnCode = rawHsn;
 

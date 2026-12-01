@@ -1,11 +1,13 @@
 'use client'
 
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react'
-import { X, Loader2, Plus, Trash2, Upload, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { X, Loader2, Plus, Trash2, Upload, AlertCircle, CheckCircle2, Sparkles } from 'lucide-react'
 import { AdminProduct, useUpdateProduct, TaxMasterItem } from '@/hooks/useAdminProducts'
 import { useCategories } from '@/hooks/useCategories'
 import { useVendors } from '@/hooks/useVendors'
 import { useAuthStore } from '@/store/auth.store'
+import { getBaseUrl } from '@/lib/api'
+import { getFullImageUrl, optimizeImageForUpload, slugifyProductId } from '@/lib/utils'
 import { microgrammaBold } from '@/lib/fonts'
 import { dialog } from '@/lib/dialog'
 import { HsnTaxSelect } from './HsnTaxSelect'
@@ -13,6 +15,24 @@ import { HsnTaxSelect } from './HsnTaxSelect'
 interface EditProductModalProps {
   product: AdminProduct
   onClose: () => void
+}
+
+function parseInitialFeatures(raw: string[] | string | undefined): [string, string, string, string] {
+  const list = Array.isArray(raw) ? raw : typeof raw === 'string' ? raw.split(/[;\n]+/) : []
+  const expanded: string[] = []
+  for (const item of list) {
+    const clean = String(item || '').trim()
+    if (!clean) continue
+    if (clean.includes(',') && list.length <= 2) {
+      for (const p of clean.split(',')) {
+        const trimmed = p.trim()
+        if (trimmed) expanded.push(trimmed)
+      }
+    } else {
+      expanded.push(clean)
+    }
+  }
+  return [expanded[0] || '', expanded[1] || '', expanded[2] || '', expanded[3] || '']
 }
 
 export function EditProductModal({ product, onClose }: EditProductModalProps) {
@@ -27,19 +47,21 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
     brand: product.brand || 'OBPARK',
     productDescription: product.productDescription || product.description || '',
     longDescription: product.longDescription || '',
-    productFeatures: Array.isArray(product.productFeatures)
-      ? product.productFeatures.join('; ')
-      : '',
     productCost: String(product.productCost ?? product.basePrice ?? 0),
     price: String(product.price ?? 0),
     hsnCode: product.hsnCode || product.taxCode || '',
     platformCharges: String(product.platformCharges ?? 0),
     discountCoupon: product.discountCoupon || '',
     discountText: product.discountText || '',
-    shippingInformation: product.shippingInformation || 'Standard shipping (3-5 business days)',
+    productRating: String(product.productRating ?? 4.5),
+    shippingInformation: product.shippingInformation || 'Free delivery, depends on PIN code',
     categoryId: product.categoryId || product.category?.id || '',
     vendorId: product.vendorId || '',
   })
+
+  const [features, setFeatures] = useState<[string, string, string, string]>(() =>
+    parseInitialFeatures(product.productFeatures)
+  )
 
   const [images, setImages] = useState<string[]>(
     product.images && product.images.length > 0
@@ -95,27 +117,29 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
     try {
       const uploaded: string[] = []
       const token = useAuthStore.getState().accessToken
+      const apiUrl = getBaseUrl()
 
       const fileList = Array.from(files)
       for (let i = 0; i < fileList.length; i++) {
-        const file = fileList[i]
+        const file = await optimizeImageForUpload(fileList[i])
         const formData = new FormData()
         formData.append('file', file)
-        const prodSlug = form.productId.trim() || product.productId || 'general'
+        const prodSlug =
+          form.productId.trim() ||
+          slugifyProductId(form.productName) ||
+          product.productId ||
+          'general'
         formData.append('type', 'product')
         formData.append('slug', prodSlug)
         formData.append('index', String(images.length + i + 1))
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3055'}/admin/media/upload`,
-          {
-            method: 'POST',
-            credentials: 'include',
-            headers: {
-              ...(token && { Authorization: `Bearer ${token}` }),
-            },
-            body: formData,
-          }
-        )
+        const res = await fetch(`${apiUrl}/admin/media/upload`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            ...(token && { Authorization: `Bearer ${token}` }),
+          },
+          body: formData,
+        })
         if (!res.ok) throw new Error('Upload failed')
         const data = await res.json()
         uploaded.push(data.url)
@@ -132,6 +156,21 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
       setUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
     }
+  }
+
+  const handleFeatureChange = (idx: number, value: string) => {
+    if (idx === 0 && (value.includes(';') || value.includes('\n') || (value.match(/,/g) || []).length >= 2)) {
+      const parts = value.split(/[;\n,]+/).map((s) => s.trim()).filter(Boolean)
+      if (parts.length > 1) {
+        setFeatures([parts[0] || '', parts[1] || '', parts[2] || '', parts[3] || ''])
+        return
+      }
+    }
+    setFeatures((prev) => {
+      const next: [string, string, string, string] = [...prev] as [string, string, string, string]
+      next[idx] = value
+      return next
+    })
   }
 
   const handleAddImageUrl = () => {
@@ -162,20 +201,22 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
     }
 
     try {
+      const parsedRating = parseFloat(form.productRating)
+      const cleanFeatures = features.map((f) => f.trim()).filter(Boolean)
+
       await updateProduct.mutateAsync({
         id: product.id,
         data: {
           productId: form.productId.trim() || undefined,
           productName: form.productName.trim(),
           name: form.productName.trim(),
-          title: form.productHeading.trim() || form.productName.trim(),
+          title: form.productName.trim(),
           productHeading: form.productHeading.trim() || undefined,
           brand: form.brand.trim() || 'OBPARK',
           productDescription: form.productDescription.trim() || undefined,
           longDescription: form.longDescription.trim() || undefined,
-          productFeatures: form.productFeatures
-            ? form.productFeatures.split(';').map((s) => s.trim()).filter(Boolean)
-            : [],
+          productFeatures: cleanFeatures,
+          productRating: Number.isNaN(parsedRating) ? 4.5 : Math.min(5, Math.max(0, parsedRating)),
           productCost: parseFloat(form.productCost),
           basePrice: parseFloat(form.productCost),
           price: parseFloat(form.price) || calculations.calculatedPrice,
@@ -275,9 +316,14 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="text-sm font-semibold text-gray-900 mb-1.5 block">Product Subtitle / Heading</label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-sm font-semibold text-gray-900 block">Display Heading</label>
+                  <span className={`text-[10px] font-mono ${form.productHeading.trim().length > 65 ? 'text-amber-600 font-bold' : 'text-gray-400'}`}>
+                    {form.productHeading.trim().length}/65
+                  </span>
+                </div>
                 <input
                   value={form.productHeading}
                   onChange={(e) => setForm({ ...form, productHeading: e.target.value })}
@@ -293,6 +339,20 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
                   onChange={(e) => setForm({ ...form, brand: e.target.value })}
                   className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139]"
                   placeholder="OBPARK"
+                />
+              </div>
+
+              <div>
+                <label className="text-sm font-semibold text-gray-900 mb-1.5 block">Rating (0–5)</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  max="5"
+                  value={form.productRating}
+                  onChange={(e) => setForm({ ...form, productRating: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139]"
+                  placeholder="4.5"
                 />
               </div>
             </div>
@@ -456,17 +516,28 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
             </div>
 
             <div>
-              <label className="text-sm font-semibold text-gray-900 mb-1.5 block">
-                Product Features (Semicolon ; separated)
-              </label>
-              <textarea
-                value={form.productFeatures}
-                onChange={(e) => setForm({ ...form, productFeatures: e.target.value })}
-                rows={2}
-                className="w-full px-3 py-2 rounded-lg border text-sm outline-none resize-none focus:border-[#074139]"
-                placeholder="Hydrophobic shine; UV resistance; Long lasting; Scratch resistant"
-              />
-              <p className="text-[0.6875rem] text-gray-400 mt-0.5">Separate bullet points with a semicolon (;)</p>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-sm font-semibold text-gray-900 flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 text-[#074139]" />
+                  4 Key Highlights (2×2 Feature Pills on Website)
+                </label>
+                <span className="text-[11px] font-semibold text-[#074139]">
+                  {features.filter((f) => f.trim()).length}/4 filled
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {features.map((feat, idx) => (
+                  <input
+                    key={idx}
+                    value={feat}
+                    onChange={(e) => handleFeatureChange(idx, e.target.value)}
+                    placeholder={`Pill ${idx + 1}`}
+                    maxLength={45}
+                    className="w-full px-3 py-2 rounded-lg border text-xs outline-none focus:border-[#074139] bg-[#F8FCFA]"
+                  />
+                ))}
+              </div>
+              <p className="text-[0.6875rem] text-gray-400 mt-1">Matches the 4 white feature pills on OBPARK product pages.</p>
             </div>
 
             <div>
@@ -510,8 +581,8 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
             {/* Existing images list */}
             <div className="grid grid-cols-4 sm:grid-cols-6 gap-3">
               {images.map((url, idx) => (
-                <div key={idx} className="relative group aspect-square rounded-lg border bg-gray-50 overflow-hidden">
-                  <img src={url} alt="" className="w-full h-full object-cover" />
+                <div key={idx} className="relative group aspect-square rounded-lg border bg-white overflow-hidden flex items-center justify-center p-1">
+                  <img src={getFullImageUrl(url)} alt="" className="max-w-full max-h-full object-contain" />
                   <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[0.5625rem] px-1 rounded">
                     #{idx + 1}
                   </span>

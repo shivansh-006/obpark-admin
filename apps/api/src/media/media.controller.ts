@@ -33,13 +33,14 @@ export class MediaController {
           'image/jpeg',
           'image/png',
           'image/webp',
+          'image/avif',
           'image/gif',
           'image/svg+xml',
         ];
         if (!allowed.includes(file.mimetype)) {
           return cb(
             new BadRequestException(
-              'Invalid file type. Only JPEG, PNG, WebP, GIF, and SVG images are permitted.',
+              'Invalid file type. Only JPEG, PNG, WebP, AVIF, GIF, and SVG images are permitted.',
             ),
             false,
           );
