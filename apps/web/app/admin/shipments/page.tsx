@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -237,7 +237,7 @@ export default function ShipmentsPage() {
           </div>
         </div>
 
-        {/* KPI Cards â€” fluid stretching with CSS Grid auto-fit */}
+        {/* KPI Cards — fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
           <KpiCard
             title="Total Shipments"
@@ -395,7 +395,7 @@ export default function ShipmentsPage() {
 
                       {/* Subtotal */}
                       <td className="py-3.5 px-4 font-semibold text-gray-900">
-                        â‚¹{s.grossSales.toFixed(2)}
+                        ₹{s.grossSales.toFixed(2)}
                       </td>
 
                       {/* Status Badge */}
@@ -523,7 +523,7 @@ export default function ShipmentsPage() {
                 Update Courier Dispatch Info
               </h3>
               <p className="text-xs text-gray-500 mt-1">
-                Order <span className="font-bold text-gray-800">#{activeShipment.orderNumber}</span> â€¢ Vendor:{' '}
+                Order <span className="font-bold text-gray-800">#{activeShipment.orderNumber}</span> • Vendor:{' '}
                 <span className="font-semibold text-gray-800">{activeShipment.vendorName}</span>
               </p>
             </div>

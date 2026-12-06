@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useState, useRef, useMemo, useCallback, useEffect } from 'react'
 import Image from 'next/image'
@@ -660,7 +660,7 @@ export default function CategoriesPage() {
   }, [])
 
   const SlugCellRenderer = useCallback((props: CustomCellRendererProps<Category>) => {
-    const slug = props.value || 'â€”'
+    const slug = props.value || '—'
     return (
       <div className="flex items-center w-full h-full">
         <span className="inline-flex items-center font-mono text-xs font-semibold text-gray-800 bg-gray-100 px-2.5 py-1 rounded-md border border-gray-200/90 truncate">
@@ -671,7 +671,7 @@ export default function CategoriesPage() {
   }, [])
 
   const DescriptionCellRenderer = useCallback((props: CustomCellRendererProps<Category>) => {
-    const desc = props.value || 'â€”'
+    const desc = props.value || '—'
     return (
       <div className="flex items-center w-full h-full text-sm text-gray-700 truncate" title={desc}>
         {desc}
@@ -756,7 +756,7 @@ export default function CategoriesPage() {
         flex: 2,
         minWidth: 180,
         valueGetter: (params) =>
-          params.data?.shortDescription || params.data?.description || 'â€”',
+          params.data?.shortDescription || params.data?.description || '—',
         cellRenderer: DescriptionCellRenderer,
         cellClass: 'flex items-center',
         filter: 'agTextColumnFilter',

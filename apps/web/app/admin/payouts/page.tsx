@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -249,11 +249,11 @@ export default function PayoutsPage() {
           </button>
         </div>
 
-        {/* KPI Cards â€” fluid stretching with CSS Grid auto-fit */}
+        {/* KPI Cards — fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
           <KpiCard
             title="Total Gross Sales"
-            value={`â‚¹${kpis.totalGrossSales.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
+            value={`₹${kpis.totalGrossSales.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
             icon={TrendingUp}
             isLoading={isLoading}
             subtitle="Total value processed"
@@ -261,7 +261,7 @@ export default function PayoutsPage() {
 
           <KpiCard
             title="OBPark Commission"
-            value={`â‚¹${kpis.totalPlatformFee.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
+            value={`₹${kpis.totalPlatformFee.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
             icon={DollarSign}
             variant="emerald"
             isLoading={isLoading}
@@ -270,7 +270,7 @@ export default function PayoutsPage() {
 
           <KpiCard
             title="Net Vendor Payable"
-            value={`â‚¹${kpis.totalNetPayable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
+            value={`₹${kpis.totalNetPayable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
             icon={Building}
             isLoading={isLoading}
             subtitle="Total vendor share"
@@ -278,7 +278,7 @@ export default function PayoutsPage() {
 
           <KpiCard
             title="Settled"
-            value={`â‚¹${kpis.totalSettledAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
+            value={`₹${kpis.totalSettledAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
             icon={CheckCircle2}
             variant="emerald"
             isLoading={isLoading}
@@ -287,7 +287,7 @@ export default function PayoutsPage() {
 
           <KpiCard
             title="Eligible"
-            value={`â‚¹${kpis.totalEligibleAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
+            value={`₹${kpis.totalEligibleAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
             icon={CreditCard}
             isLoading={isLoading}
             subtitle="Ready for payout"
@@ -295,7 +295,7 @@ export default function PayoutsPage() {
 
           <KpiCard
             title="In-Transit"
-            value={`â‚¹${kpis.totalPendingAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
+            value={`₹${kpis.totalPendingAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
             icon={Clock}
             variant="amber"
             isLoading={isLoading}
@@ -352,7 +352,7 @@ export default function PayoutsPage() {
                     {/* Vendor */}
                     <td className="py-3.5 px-4 font-medium text-gray-900">
                       <div className="font-semibold text-gray-900">{v.businessName}</div>
-                      <div className="text-[0.6875rem] text-gray-500">{v.contactPerson} â€¢ {v.phone}</div>
+                      <div className="text-[0.6875rem] text-gray-500">{v.contactPerson} • {v.phone}</div>
                     </td>
 
                     {/* Shipments */}
@@ -368,38 +368,38 @@ export default function PayoutsPage() {
 
                     {/* Gross */}
                     <td className="py-3.5 px-4 font-semibold text-gray-900">
-                      â‚¹{v.grossSales.toFixed(2)}
+                      ₹{v.grossSales.toFixed(2)}
                     </td>
 
                     {/* Platform Fee */}
                     <td className="py-3.5 px-4 font-semibold text-emerald-700">
-                      â‚¹{v.platformFee.toFixed(2)}
+                      ₹{v.platformFee.toFixed(2)}
                     </td>
 
                     {/* Net Payable */}
                     <td className="py-3.5 px-4 font-bold text-gray-900">
-                      â‚¹{v.netPayable.toFixed(2)}
+                      ₹{v.netPayable.toFixed(2)}
                     </td>
 
                     {/* Settled */}
                     <td className="py-3.5 px-4 text-emerald-800 font-semibold">
-                      â‚¹{v.settledAmount.toFixed(2)}
+                      ₹{v.settledAmount.toFixed(2)}
                     </td>
 
                     {/* Eligible */}
                     <td className="py-3.5 px-4">
                       {v.eligibleAmount > 0 ? (
                         <span className="px-2 py-0.5 rounded-full text-[0.6875rem] font-bold bg-blue-100 text-blue-800">
-                          â‚¹{v.eligibleAmount.toFixed(2)}
+                          ₹{v.eligibleAmount.toFixed(2)}
                         </span>
                       ) : (
-                        <span className="text-gray-400">â‚¹0.00</span>
+                        <span className="text-gray-400">₹0.00</span>
                       )}
                     </td>
 
                     {/* Pending */}
                     <td className="py-3.5 px-4 text-amber-700">
-                      â‚¹{v.pendingAmount.toFixed(2)}
+                      ₹{v.pendingAmount.toFixed(2)}
                     </td>
 
                     {/* Action */}
@@ -431,7 +431,7 @@ export default function PayoutsPage() {
                   {vendorDetails?.vendor.businessName || 'Vendor Payout Ledger'}
                 </h3>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  Contact: {vendorDetails?.vendor.contactPerson} ({vendorDetails?.vendor.phone}) â€¢ Comm. Rate:{' '}
+                  Contact: {vendorDetails?.vendor.contactPerson} ({vendorDetails?.vendor.phone}) • Comm. Rate:{' '}
                   {vendorDetails?.vendor.commissionRate}%
                 </p>
               </div>
@@ -509,13 +509,13 @@ export default function PayoutsPage() {
                             <span className="text-gray-700 font-medium">{s.status}</span>
                           </td>
                           <td className="py-2.5 px-3 font-semibold text-gray-800">
-                            â‚¹{s.subtotal.toFixed(2)}
+                            ₹{s.subtotal.toFixed(2)}
                           </td>
                           <td className="py-2.5 px-3 text-emerald-700">
-                            â‚¹{s.platformFee.toFixed(2)}
+                            ₹{s.platformFee.toFixed(2)}
                           </td>
                           <td className="py-2.5 px-3 font-bold text-gray-900">
-                            â‚¹{s.netPayable.toFixed(2)}
+                            ₹{s.netPayable.toFixed(2)}
                           </td>
                           <td className="py-2.5 px-3">
                             {s.payoutStatus === 'SETTLED' && (
