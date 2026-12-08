@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import Image from 'next/image'
 import { microgrammaBold } from '@/lib/fonts'
+import { getBaseUrl } from '@/lib/api'
 import {
   Package,
   Truck,
@@ -70,7 +71,7 @@ export default function DispatchPortalPage() {
   const [submitting, setSubmitting] = useState(false)
   const [submitSuccess, setSubmitSuccess] = useState(false)
 
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://admin-api.obpark.in'
+  const apiUrl = getBaseUrl()
 
   useEffect(() => {
     if (!token) return

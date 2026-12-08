@@ -7,13 +7,16 @@ import {
   Req,
   UseGuards,
   UnauthorizedException,
+  ForbiddenException,
 } from '@nestjs/common';
+import * as crypto from 'crypto';
 import type { Response, Request } from 'express';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { RolesGuard } from './roles.guard';
 import { Roles } from './roles.decorator';
 import { CurrentUser } from './current-user.decorator';
+import { env } from '../config/env';
 
 @Controller('auth')
 export class AuthController {
@@ -39,7 +42,12 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const result = await this.authService.login(dto.email, dto.password);
-    this.setRefreshCookie(res, result.refreshToken);
+    this.setSessionCookies(
+      res,
+      result.refreshToken,
+      result.user.id,
+      result.user.role,
+    );
     return { user: result.user, accessToken: result.accessToken };
   }
 
@@ -48,21 +56,29 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
+    this.assertRequestedWithHeader(req);
     const refreshToken = req.cookies?.refreshToken;
     if (!refreshToken) {
       throw new UnauthorizedException('No refresh token provided');
     }
     const result = await this.authService.refresh(refreshToken);
-    this.setRefreshCookie(res, result.refreshToken);
+    this.setSessionCookies(
+      res,
+      result.refreshToken,
+      result.user.id,
+      result.user.role,
+    );
     return { user: result.user, accessToken: result.accessToken };
   }
 
   @Post('logout')
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    this.assertRequestedWithHeader(req);
     const refreshToken = req.cookies?.refreshToken;
     if (refreshToken) await this.authService.logout(refreshToken);
-    res.clearCookie('refreshToken', { path: '/' });
-    res.clearCookie('admin_session', { path: '/' });
+    const cookieOptions = this.getCookieOptions();
+    res.clearCookie('refreshToken', cookieOptions);
+    res.clearCookie('admin_session', cookieOptions);
     return { success: true };
   }
 
@@ -79,21 +95,53 @@ export class AuthController {
     );
   }
 
-  private setRefreshCookie(res: Response, token: string) {
-    const isProd = process.env.NODE_ENV === 'production';
-    res.cookie('refreshToken', token, {
+  private assertRequestedWithHeader(req: Request) {
+    const header = req.headers['x-requested-with'];
+    const value = Array.isArray(header) ? header[0] : header;
+    if (value?.toLowerCase() !== 'xmlhttprequest') {
+      throw new ForbiddenException('Missing required X-Requested-With header');
+    }
+  }
+
+  private getCookieOptions() {
+    const isProd = env.NODE_ENV === 'production';
+    return {
       httpOnly: true,
-      sameSite: 'lax',
+      sameSite: 'lax' as const,
       secure: isProd,
-      maxAge: 7 * 24 * 60 * 60 * 1000,
+      domain: isProd ? '.obpark.in' : undefined,
       path: '/',
+    };
+  }
+
+  private createSignedAdminSession(userId: string, role: string): string {
+    const secret = env.ADMIN_SESSION_SECRET || env.JWT_SECRET;
+    const exp = Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60;
+    const payloadB64 = Buffer.from(
+      JSON.stringify({ sub: userId, role, exp }),
+    ).toString('base64url');
+    const sigB64 = crypto
+      .createHmac('sha256', secret)
+      .update(payloadB64)
+      .digest('base64url');
+    return `${payloadB64}.${sigB64}`;
+  }
+
+  private setSessionCookies(
+    res: Response,
+    refreshToken: string,
+    userId: string,
+    role: string,
+  ) {
+    const cookieOptions = this.getCookieOptions();
+    const maxAge = 7 * 24 * 60 * 60 * 1000;
+    res.cookie('refreshToken', refreshToken, {
+      ...cookieOptions,
+      maxAge,
     });
-    res.cookie('admin_session', 'true', {
-      httpOnly: false,
-      sameSite: 'lax',
-      secure: isProd,
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-      path: '/',
+    res.cookie('admin_session', this.createSignedAdminSession(userId, role), {
+      ...cookieOptions,
+      maxAge,
     });
   }
 }

@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import { useLogin } from '@/hooks/useAuth'
 import { microgrammaBold } from '@/lib/fonts'
+import { sanitizeRedirectTarget } from '@/lib/session-middleware'
 
 const WAYPOINTS = [
   { label: 'Commerce', offset: '78%' },
@@ -22,12 +23,11 @@ function LoginForm() {
 
   const isSessionExpired = searchParams.get('session_expired') === 'true'
   const isUnauthorized = searchParams.get('unauthorized') === '1'
-  const nextTarget = searchParams.get('next') || '/admin'
+  const nextTarget = sanitizeRedirectTarget(searchParams.get('next'))
 
   const login = useLogin({
     onSuccess: () => {
-      const destination = nextTarget.startsWith('/') ? nextTarget : '/admin'
-      router.push(destination)
+      router.push(nextTarget)
     },
   })
 

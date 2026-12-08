@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
+const isTestEnv = process.env.NODE_ENV === 'test';
+
 const envSchema = z.object({
   // Database
   DATABASE_URL: z
@@ -12,14 +14,22 @@ const envSchema = z.object({
   REDIS_URL: z.string().default('redis://127.0.0.1:6379'),
 
   // JWT
-  JWT_SECRET: z
+  JWT_SECRET: isTestEnv
+    ? z
+        .string()
+        .min(32, 'JWT_SECRET must be at least 32 characters')
+        .default('test-only-jwt-secret-must-be-at-least-32-chars')
+    : z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+  JWT_REFRESH_SECRET: isTestEnv
+    ? z
+        .string()
+        .min(32, 'JWT_REFRESH_SECRET must be at least 32 characters')
+        .default('test-only-jwt-refresh-secret-at-least-32-chars')
+    : z.string().min(32, 'JWT_REFRESH_SECRET must be at least 32 characters'),
+  ADMIN_SESSION_SECRET: z
     .string()
-    .min(32, 'JWT_SECRET must be at least 32 characters')
-    .default('ObPark2026SuperSecureAdminSecretKey!#123'),
-  JWT_REFRESH_SECRET: z
-    .string()
-    .min(32, 'JWT_REFRESH_SECRET must be at least 32 characters')
-    .default('ObPark2026SuperSecureAdminRefreshSecretKey!#123'),
+    .min(32, 'ADMIN_SESSION_SECRET must be at least 32 characters')
+    .optional(),
 
   // App
   PORT: z.coerce.number().default(3001),

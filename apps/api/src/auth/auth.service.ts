@@ -1,12 +1,20 @@
 import {
   Injectable,
   UnauthorizedException,
+  ForbiddenException,
   ConflictException,
   BadRequestException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
+import { env } from '../config/env';
+
+export const ALLOWED_OBPARK_ROLES: readonly string[] = [
+  'ADMIN_OBPARK',
+  'SUPER_ADMIN_OBPARK',
+  'SUPER_ADMIN',
+];
 
 @Injectable()
 export class AuthService {
@@ -38,6 +46,12 @@ export class AuthService {
     const valid = await bcrypt.compare(password, user.passwordHash);
     if (!valid) throw new UnauthorizedException('Invalid email or password');
 
+    if (!ALLOWED_OBPARK_ROLES.includes(user.role)) {
+      throw new ForbiddenException(
+        'Access denied: account role is not authorized for ObPark Admin',
+      );
+    }
+
     return this.issueTokens(user.id, user.email, user.role);
   }
 
@@ -57,6 +71,13 @@ export class AuthService {
     await this.prisma.session.deleteMany({
       where: { id: session.id },
     });
+
+    if (!ALLOWED_OBPARK_ROLES.includes(user.role)) {
+      throw new ForbiddenException(
+        'Access denied: account role is not authorized for ObPark Admin',
+      );
+    }
+
     return this.issueTokens(user.id, user.email, user.role);
   }
 
@@ -104,7 +125,7 @@ export class AuthService {
     );
     const refreshToken = this.jwt.sign(
       { sub: userId },
-      { secret: process.env.JWT_REFRESH_SECRET, expiresIn: '7d' },
+      { secret: env.JWT_REFRESH_SECRET, expiresIn: '7d' },
     );
 
     const expiresAt = new Date();
