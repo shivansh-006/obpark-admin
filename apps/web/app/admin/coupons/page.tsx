@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { Header } from '@/components/admin/layout/Header'
 import { microgrammaBold } from '@/lib/fonts'
-import { Plus, MoreVertical, Search, Filter, X, Trash2, Loader2, Download, Ticket, CheckCircle2, Clock, TrendingUp } from 'lucide-react'
+import { Plus, Search, Filter, X, Trash2, Loader2, Download, Ticket, CheckCircle2, Clock, TrendingUp } from 'lucide-react'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { useForm } from 'react-hook-form'
 import { dialog } from '@/lib/dialog'
@@ -13,27 +13,17 @@ import {
   ColDef,
   ModuleRegistry,
   AllCommunityModule,
-  themeQuartz,
-  GridReadyEvent,
 } from 'ag-grid-community'
 import { AgGridReact, CustomCellRendererProps } from 'ag-grid-react'
+import { createObparkGridTheme } from '@/lib/theme'
 
 // Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule])
 
-// Custom AG Grid theme matching OBPARK branding
-const obparkGridTheme = themeQuartz.withParams({
-  accentColor: '#074139',
-  headerBackgroundColor: '#E6F5F2',
-  headerTextColor: '#074139',
-  headerFontWeight: 700,
+// Custom AG Grid theme matching OBPARK INC board palette
+const obparkGridTheme = createObparkGridTheme({
   headerFontSize: 12,
   fontSize: 12,
-  borderColor: '#CAEDE6',
-  borderRadius: 12,
-  browserColorScheme: 'light',
-  rowHoverColor: '#F0FAF5',
-  selectedRowBackgroundColor: '#E6F5F2',
   rowHeight: 48,
   headerHeight: 40,
 })
@@ -173,10 +163,10 @@ export default function CouponsPage() {
 
   // Cell Renderers with strict Y-axis vertical centering
   const CodeCellRenderer = useCallback((props: CustomCellRendererProps<Coupon>) => {
-    const code = props.value || 'â€”'
+    const code = props.value || '—'
     return (
       <div className="flex items-center w-full h-full">
-        <span className="inline-flex items-center font-mono font-bold text-gray-900 text-sm bg-gray-100 px-2.5 py-0.5 rounded border border-gray-200 truncate">
+        <span className="inline-flex items-center font-mono font-bold text-[#2A2720] text-sm bg-[#EAF2EF] px-2.5 py-0.5 rounded border border-[#A3B197]/60 truncate">
           {code}
         </span>
       </div>
@@ -184,9 +174,9 @@ export default function CouponsPage() {
   }, [])
 
   const DescriptionCellRenderer = useCallback((props: CustomCellRendererProps<Coupon>) => {
-    const desc = props.value || 'â€”'
+    const desc = props.value || '—'
     return (
-      <div className="flex items-center w-full h-full text-sm text-gray-600 truncate" title={desc}>
+      <div className="flex items-center w-full h-full text-sm text-[#263431] truncate" title={desc}>
         {desc}
       </div>
     )
@@ -197,10 +187,10 @@ export default function CouponsPage() {
     if (!c) return null
     const text =
       c.discountType === 'FLAT'
-        ? `â‚¹${Number(c.discountValue).toLocaleString('en-IN')} off`
+        ? `₹${Number(c.discountValue).toLocaleString('en-IN')} off`
         : `${c.discountValue}% off`
     return (
-      <div className="flex items-center w-full h-full font-semibold text-gray-900 text-sm">
+      <div className="flex items-center w-full h-full font-semibold text-[#263431] text-sm">
         {text}
       </div>
     )
@@ -209,9 +199,9 @@ export default function CouponsPage() {
   const MinOrderCellRenderer = useCallback((props: CustomCellRendererProps<Coupon>) => {
     const c = props.data
     if (!c) return null
-    const text = c.minOrderValue ? `â‚¹${Number(c.minOrderValue).toLocaleString('en-IN')}` : 'â€”'
+    const text = c.minOrderValue ? `₹${Number(c.minOrderValue).toLocaleString('en-IN')}` : '—'
     return (
-      <div className="flex items-center w-full h-full text-gray-600 font-mono text-sm">
+      <div className="flex items-center w-full h-full text-[#78857F] font-mono text-sm">
         {text}
       </div>
     )
@@ -222,7 +212,7 @@ export default function CouponsPage() {
     if (!c) return null
     const text = `${c.usedCount}${c.maxUses ? `/${c.maxUses}` : ''}`
     return (
-      <div className="flex items-center w-full h-full text-gray-800 text-sm font-mono">
+      <div className="flex items-center w-full h-full text-[#263431] text-sm font-mono">
         {text}
       </div>
     )
@@ -233,7 +223,7 @@ export default function CouponsPage() {
     if (!c) return null
     const text = c.expiresAt ? new Date(c.expiresAt).toLocaleDateString('en-IN') : 'Never'
     return (
-      <div className="flex items-center w-full h-full text-gray-500 text-xs font-mono">
+      <div className="flex items-center w-full h-full text-[#78857F] text-xs font-mono">
         {text}
       </div>
     )
@@ -243,12 +233,12 @@ export default function CouponsPage() {
     const c = props.data
     if (!c) return null
     const expired = isExpired(c)
-    const dotColor = expired ? 'bg-gray-400' : c.isActive ? 'bg-emerald-500' : 'bg-rose-500'
+    const dotColor = expired ? 'bg-[#78857F]' : c.isActive ? 'bg-[#23865A]' : 'bg-[#D94B45]'
     const badgeStyle = expired
-      ? 'bg-gray-100 text-gray-600 border-gray-200'
+      ? 'bg-[#EAF2EF] text-[#78857F] border-[#A3B197]/60'
       : c.isActive
-      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-      : 'bg-rose-50 text-rose-600 border-rose-200'
+      ? 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30'
+      : 'bg-[#D94B45]/12 text-[#D94B45] border-[#D94B45]/30'
     const statusText = expired ? 'Expired' : c.isActive ? 'Active' : 'Disabled'
 
     return (
@@ -274,8 +264,8 @@ export default function CouponsPage() {
             disabled={expired || toggleCoupon.isPending}
             className={`text-xs px-3 py-1 rounded-full border transition-colors font-medium disabled:opacity-40 ${
               c.isActive
-                ? 'border-red-200 text-red-500 hover:bg-red-50'
-                : 'border-green-200 text-green-600 hover:bg-green-50'
+                ? 'border-[#D94B45]/40 text-[#D94B45] hover:bg-[#D94B45]/10'
+                : 'border-[#23865A]/40 text-[#23865A] hover:bg-[#23865A]/10'
             }`}
             type="button"
           >
@@ -287,7 +277,7 @@ export default function CouponsPage() {
             disabled={deleteCoupon.isPending}
             title="Delete coupon"
             aria-label={`Delete coupon ${c.code}`}
-            className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-40"
+            className="p-1.5 text-[#78857F] hover:text-[#D94B45] hover:bg-[#D94B45]/10 rounded-lg transition-colors disabled:opacity-40"
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -313,7 +303,7 @@ export default function CouponsPage() {
         field: 'description',
         flex: 1.8,
         minWidth: 150,
-        valueGetter: (params) => params.data?.description || 'â€”',
+        valueGetter: (params) => params.data?.description || '—',
         cellRenderer: DescriptionCellRenderer,
         cellClass: 'flex items-center',
         filter: 'agTextColumnFilter',
@@ -398,24 +388,24 @@ export default function CouponsPage() {
   )
 
   return (
-    <div className="min-h-screen bg-[#FAFBFC]">
+    <div className="min-h-screen bg-[#D0DDD4]">
       <Header title="Coupons" onMenuClick={() => setDrawerOpen(true)} />
 
       <div className="p-6 space-y-6">
         <div className="flex items-center justify-between flex-wrap gap-3">
-          <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#074139]`}>
+          <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#2A2720]`}>
             Coupon List
           </h2>
           <button
             onClick={() => setShowForm(true)}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#074139] hover:bg-[#06332d] transition-all shadow-xs"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] transition-all shadow-xs"
           >
             <Plus className="h-4 w-4" />
             <span>Add Coupon</span>
           </button>
         </div>
 
-        {/* KPI cards â€” fluid stretching with CSS Grid auto-fit */}
+        {/* KPI cards — fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
           <KpiCard
             title="Total Coupons"
@@ -450,7 +440,7 @@ export default function CouponsPage() {
         </div>
 
         {/* Filter tabs + table */}
-        <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs space-y-4">
+        <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-5 shadow-xs space-y-4">
           {/* Scoped CSS enforcing vertical Y-axis centering */}
           <style>{`
             .ag-grid-coupons .ag-cell {
@@ -483,13 +473,13 @@ export default function CouponsPage() {
           `}</style>
 
           <div className="flex items-center justify-between flex-wrap gap-3">
-            <div className="flex bg-[#E6F5F2]/80 border border-[#CAEDE6] rounded-2xl p-1.5 text-xs font-semibold overflow-x-auto gap-1">
+            <div className="flex bg-[#EAF2EF] border border-[#A3B197]/60 rounded-2xl p-1.5 text-xs font-semibold overflow-x-auto gap-1">
               {TABS.map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-                    activeTab === tab ? 'bg-[#074139] text-white shadow-xs' : 'text-[#074139]/70 hover:text-[#074139] hover:bg-white/60'
+                    activeTab === tab ? 'bg-[#101817] text-[#D5E24A] shadow-xs' : 'text-[#263431]/80 hover:text-[#2A2720] hover:bg-white/70'
                   }`}
                 >
                   {tab === 'All Coupons' ? `All Coupons (${total})` : tab}
@@ -498,12 +488,12 @@ export default function CouponsPage() {
             </div>
             <div className="flex items-center gap-2">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#78857F]" />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search coupon code..."
-                  className="pl-9 pr-3 py-2 rounded-xl bg-white border border-[#CAEDE6] text-xs outline-none w-48 focus:border-[#074139] focus:ring-2 focus:ring-[#074139]/10"
+                  className="pl-9 pr-3 py-2 rounded-xl bg-white border border-[#A3B197] text-xs text-[#263431] placeholder:text-[#78857F] outline-none w-48 focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50"
                 />
               </div>
 
@@ -511,8 +501,8 @@ export default function CouponsPage() {
                 onClick={() => setShowFloatingFilters((prev) => !prev)}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors ${
                   showFloatingFilters
-                    ? 'bg-[#E6F5F2] border-[#CAEDE6] text-[#074139]'
-                    : 'text-[#074139]/70 hover:bg-[#E6F5F2]/50 border-[#CAEDE6]'
+                    ? 'bg-[#D5E24A]/40 border-[#2A2720] text-[#2A2720]'
+                    : 'text-[#2A2720] hover:bg-[#EAF2EF] border-[#A3B197]'
                 }`}
                 title="Toggle column filters"
                 type="button"
@@ -523,7 +513,7 @@ export default function CouponsPage() {
               <button
                 onClick={handleExportCsv}
                 disabled={!coupons?.length}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#CAEDE6] text-xs font-semibold text-[#074139] hover:bg-[#E6F5F2]/50 disabled:opacity-50 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#A3B197] text-xs font-semibold text-[#2A2720] hover:bg-[#EAF2EF] disabled:opacity-50 transition-colors"
                 title="Export coupons to CSV"
                 type="button"
               >
@@ -534,7 +524,7 @@ export default function CouponsPage() {
           </div>
 
           <div
-            className="ag-grid-coupons w-full rounded-xl overflow-hidden border border-gray-200"
+            className="ag-grid-coupons w-full rounded-xl overflow-hidden border border-[#A3B197]/60"
             style={{ height: '520px' }}
           >
             <AgGridReact<Coupon>
@@ -552,8 +542,8 @@ export default function CouponsPage() {
               loading={isLoading}
               animateRows={true}
               enableCellTextSelection={true}
-              overlayNoRowsTemplate="<div class='p-8 text-center text-gray-400 text-sm'>No coupons found</div>"
-              overlayLoadingTemplate="<div class='p-8 text-center text-emerald-800 text-sm font-medium'>Loading coupons...</div>"
+              overlayNoRowsTemplate="<div class='p-8 text-center text-[#78857F] text-sm'>No coupons found</div>"
+              overlayLoadingTemplate="<div class='p-8 text-center text-[#2A2720] text-sm font-medium'>Loading coupons...</div>"
             />
           </div>
         </div>
@@ -562,16 +552,16 @@ export default function CouponsPage() {
       {/* Create coupon modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-xs" onClick={() => setShowForm(false)} />
-          <div className="relative w-full max-w-md bg-white rounded-xl p-6 space-y-5 shadow-xl z-10 animate-in zoom-in-95 duration-200">
+          <div className="absolute inset-0 bg-[#101817]/60 backdrop-blur-xs" onClick={() => setShowForm(false)} />
+          <div className="relative w-full max-w-md bg-white border border-[#A3B197]/60 rounded-2xl p-6 space-y-5 shadow-xl z-10 animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between">
-              <h2 className={`${microgrammaBold.className} font-bold text-lg`} style={{ color: '#074139' }}>
+              <h2 className={`${microgrammaBold.className} font-bold text-lg text-[#2A2720]`}>
                 Create Coupon
               </h2>
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100"
+                className="p-1 text-[#78857F] hover:text-[#2A2720] rounded-lg hover:bg-[#EAF2EF]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -579,78 +569,78 @@ export default function CouponsPage() {
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div>
-                <label className="text-sm font-semibold text-gray-900 mb-1.5 block">Coupon Code</label>
+                <label className="text-sm font-semibold text-[#263431] mb-1.5 block">Coupon Code</label>
                 <input
                   {...register('code', { required: true })}
                   placeholder="OBRIVE100"
-                  className="w-full px-3 py-2 rounded-lg border text-sm outline-none uppercase font-mono tracking-wider focus:border-[#074139]"
+                  className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none uppercase font-mono tracking-wider focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]"
                 />
               </div>
               <div>
-                <label className="text-sm font-semibold text-gray-900 mb-1.5 block">Description</label>
+                <label className="text-sm font-semibold text-[#263431] mb-1.5 block">Description</label>
                 <input
                   {...register('description')}
-                  placeholder="â‚¹100 off on orders above â‚¹500"
-                  className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139]"
+                  placeholder="₹100 off on orders above ₹500"
+                  className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-semibold text-gray-900 mb-1.5 block">Discount Type</label>
+                  <label className="text-sm font-semibold text-[#263431] mb-1.5 block">Discount Type</label>
                   <select
                     {...register('discountType')}
-                    className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]"
                   >
-                    <option value="FLAT">Flat (â‚¹)</option>
+                    <option value="FLAT">Flat (₹)</option>
                     <option value="PERCENTAGE">Percentage (%)</option>
                   </select>
                 </div>
                 <div>
-                  <label className="text-sm font-semibold text-gray-900 mb-1.5 block">
-                    {discountType === 'FLAT' ? 'Amount (â‚¹)' : 'Percentage (%)'}
+                  <label className="text-sm font-semibold text-[#263431] mb-1.5 block">
+                    {discountType === 'FLAT' ? 'Amount (₹)' : 'Percentage (%)'}
                   </label>
                   <input
                     type="number"
                     step="any"
                     {...register('discountValue', { required: true })}
                     placeholder={discountType === 'FLAT' ? '100' : '10'}
-                    className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]"
                   />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-semibold text-gray-900 mb-1.5 block">Min Order Value (â‚¹)</label>
+                  <label className="text-sm font-semibold text-[#263431] mb-1.5 block">Min Order Value (₹)</label>
                   <input
                     type="number"
                     step="any"
                     {...register('minOrderValue')}
                     placeholder="500"
-                    className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]"
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-semibold text-gray-900 mb-1.5 block">Max Uses</label>
+                  <label className="text-sm font-semibold text-[#263431] mb-1.5 block">Max Uses</label>
                   <input
                     type="number"
                     {...register('maxUses')}
                     placeholder="Unlimited"
-                    className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]"
                   />
                 </div>
               </div>
               <div>
-                <label className="text-sm font-semibold text-gray-900 mb-1.5 block">Expiry Date</label>
+                <label className="text-sm font-semibold text-[#263431] mb-1.5 block">Expiry Date</label>
                 <input
                   type="date"
                   {...register('expiresAt')}
-                  className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139]"
+                  className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]"
                 />
               </div>
 
               {createCoupon.isError && (
-                <p className="text-xs text-red-500">
-                  Something went wrong â€” check that the code isn&apos;t already in use.
+                <p className="text-xs text-[#D94B45]">
+                  Something went wrong — check that the code isn&apos;t already in use.
                 </p>
               )}
 
@@ -658,8 +648,7 @@ export default function CouponsPage() {
                 <button
                   type="submit"
                   disabled={createCoupon.isPending}
-                  className="flex-1 py-2.5 rounded-lg text-sm text-white font-medium flex items-center justify-center gap-2 disabled:opacity-60 transition-colors shadow-xs"
-                  style={{ backgroundColor: '#074139' }}
+                  className="flex-1 py-2.5 rounded-lg text-sm text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] font-bold flex items-center justify-center gap-2 disabled:opacity-60 transition-colors shadow-xs"
                 >
                   {createCoupon.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
                   {createCoupon.isPending ? 'Creating...' : 'Create Coupon'}
@@ -667,7 +656,7 @@ export default function CouponsPage() {
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="px-4 py-2.5 rounded-lg text-sm border font-medium text-gray-600 hover:bg-gray-50 transition-colors"
+                  className="px-4 py-2.5 rounded-lg text-sm border border-[#A3B197] font-medium text-[#263431] hover:bg-[#EAF2EF] transition-colors"
                 >
                   Cancel
                 </button>

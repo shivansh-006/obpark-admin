@@ -18,11 +18,10 @@ import {
   ColDef,
   ModuleRegistry,
   AllCommunityModule,
-  themeQuartz,
-  GridReadyEvent,
 } from 'ag-grid-community'
 import { AgGridReact, CustomCellRendererProps } from 'ag-grid-react'
 import { microgrammaBold } from '@/lib/fonts'
+import { createObparkGridTheme } from '@/lib/theme'
 import { Header } from '@/components/admin/layout/Header'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { useTransactions, useTransactionSummary } from '@/hooks/useTransactions'
@@ -30,19 +29,10 @@ import { useTransactions, useTransactionSummary } from '@/hooks/useTransactions'
 // Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule])
 
-// Custom AG Grid theme matching OBPARK branding
-const obparkGridTheme = themeQuartz.withParams({
-  accentColor: '#074139',
-  headerBackgroundColor: '#E6F5F2',
-  headerTextColor: '#074139',
-  headerFontWeight: 700,
+// Custom AG Grid theme matching OBPARK INC board palette
+const obparkGridTheme = createObparkGridTheme({
   headerFontSize: 12,
   fontSize: 12,
-  borderColor: '#CAEDE6',
-  borderRadius: 12,
-  browserColorScheme: 'light',
-  rowHoverColor: '#F0FAF5',
-  selectedRowBackgroundColor: '#E6F5F2',
   rowHeight: 48,
   headerHeight: 40,
 })
@@ -85,10 +75,10 @@ export default function TransactionsPage() {
   // Cell Renderers with strict Y-axis vertical centering
   const CustomerIdCellRenderer = useCallback((props: CustomCellRendererProps<TransactionItem>) => {
     const t = props.data
-    const id = t?.customerId?.slice(0, 8) ?? 'â€”'
+    const id = t?.customerId?.slice(0, 8) ?? '—'
     return (
       <div className="flex items-center w-full h-full">
-        <span className="font-mono text-xs text-gray-700 bg-gray-100 px-2 py-0.5 rounded border border-gray-200 truncate">
+        <span className="font-mono text-xs text-[#263431] bg-[#EAF2EF] px-2 py-0.5 rounded border border-[#A3B197]/60 truncate">
           {id}
         </span>
       </div>
@@ -96,9 +86,9 @@ export default function TransactionsPage() {
   }, [])
 
   const NameCellRenderer = useCallback((props: CustomCellRendererProps<TransactionItem>) => {
-    const name = props.value || 'â€”'
+    const name = props.value || '—'
     return (
-      <div className="flex items-center w-full h-full font-semibold text-gray-800 text-sm truncate" title={name}>
+      <div className="flex items-center w-full h-full font-semibold text-[#263431] text-sm truncate" title={name}>
         {name}
       </div>
     )
@@ -106,9 +96,9 @@ export default function TransactionsPage() {
 
   const DateCellRenderer = useCallback((props: CustomCellRendererProps<TransactionItem>) => {
     const val = props.value
-    const d = val ? new Date(val).toLocaleDateString('en-IN') : 'â€”'
+    const d = val ? new Date(val).toLocaleDateString('en-IN') : '—'
     return (
-      <div className="flex items-center w-full h-full text-gray-600 font-mono text-sm">
+      <div className="flex items-center w-full h-full text-[#78857F] font-mono text-sm">
         {d}
       </div>
     )
@@ -117,16 +107,16 @@ export default function TransactionsPage() {
   const TotalCellRenderer = useCallback((props: CustomCellRendererProps<TransactionItem>) => {
     const num = Number(props.value ?? 0)
     return (
-      <div className="flex items-center w-full h-full font-bold text-gray-800 font-mono text-sm">
-        â‚¹{num.toLocaleString('en-IN')}
+      <div className="flex items-center w-full h-full font-bold text-[#263431] font-mono text-sm">
+        ₹{num.toLocaleString('en-IN')}
       </div>
     )
   }, [])
 
   const MethodCellRenderer = useCallback((props: CustomCellRendererProps<TransactionItem>) => {
-    const m = props.value || 'â€”'
+    const m = props.value || '—'
     return (
-      <div className="flex items-center w-full h-full text-gray-700 text-sm">
+      <div className="flex items-center w-full h-full text-[#263431] text-sm">
         {m}
       </div>
     )
@@ -138,16 +128,16 @@ export default function TransactionsPage() {
     const isPending = status === 'Pending'
 
     const dotColor = isComplete
-      ? 'bg-emerald-500'
+      ? 'bg-[#23865A]'
       : isPending
-      ? 'bg-amber-500'
-      : 'bg-rose-500'
+      ? 'bg-[#E99A35]'
+      : 'bg-[#D94B45]'
 
     const badgeStyle = isComplete
-      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      ? 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30'
       : isPending
-      ? 'bg-amber-50 text-amber-700 border-amber-200'
-      : 'bg-rose-50 text-rose-700 border-rose-200'
+      ? 'bg-[#E99A35]/12 text-[#E99A35] border-[#E99A35]/30'
+      : 'bg-[#D94B45]/12 text-[#D94B45] border-[#D94B45]/30'
 
     return (
       <div className="flex items-center w-full h-full">
@@ -159,12 +149,12 @@ export default function TransactionsPage() {
     )
   }, [])
 
-  const ActionCellRenderer = useCallback((props: CustomCellRendererProps<TransactionItem>) => {
+  const ActionCellRenderer = useCallback(() => {
     return (
       <div className="flex items-center justify-center w-full h-full">
         <button
           onClick={() => {}}
-          className="text-[#074139] hover:text-[#052e28] text-xs font-semibold hover:underline"
+          className="text-[#2A2720] hover:text-[#101817] text-xs font-semibold hover:underline"
           type="button"
         >
           View Details
@@ -263,37 +253,38 @@ export default function TransactionsPage() {
   )
 
   return (
-    <div className="min-h-screen bg-[#FAFBFC]">
+    <div className="min-h-screen bg-[#D0DDD4]">
       <Header title="Transactions" onMenuClick={() => setDrawerOpen(true)} />
 
       <div className="p-6 space-y-6">
-        {/* KPI cards + Payment method â€” fluid stretching with CSS Grid auto-fit */}
+        {/* KPI cards + Payment method — fluid stretching with CSS Grid auto-fit */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
             <KpiCard
               title="Total Revenue"
-              value={summary ? `â‚¹${summary.totalRevenue.toLocaleString('en-IN')}` : 'â€”'}
+              value={summary ? `₹${summary.totalRevenue.toLocaleString('en-IN')}` : '—'}
               icon={TrendingUp}
               isLoading={isSummaryLoading}
               subtitle="All settled volume"
             />
             <KpiCard
               title="Completed Transactions"
-              value={summary?.completed ?? 'â€”'}
+              value={summary?.completed ?? '—'}
               icon={CheckCircle2}
               isLoading={isSummaryLoading}
               subtitle="Successful captures"
             />
             <KpiCard
               title="Pending Transactions"
-              value={summary?.pending ?? 'â€”'}
+              value={summary?.pending ?? '—'}
               icon={Clock}
+              variant="amber"
               isLoading={isSummaryLoading}
               subtitle="Gateway processing"
             />
             <KpiCard
               title="Failed Transactions"
-              value={summary?.failed ?? 'â€”'}
+              value={summary?.failed ?? '—'}
               icon={AlertCircle}
               variant="rose"
               isLoading={isSummaryLoading}
@@ -302,27 +293,27 @@ export default function TransactionsPage() {
           </div>
 
           {/* Payment Method card */}
-          <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs hover:border-[#074139]/20 transition-all">
+          <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-5 shadow-xs hover:border-[#2A2720]/30 transition-all">
             <div className="flex items-center justify-between mb-3">
-              <p className={`${microgrammaBold.className} font-bold text-[#074139] text-[1rem]`}>Payment Method</p>
-              <MoreVertical className="h-4 w-4 text-gray-300" />
+              <p className={`${microgrammaBold.className} font-bold text-[#2A2720] text-[1rem]`}>Payment Method</p>
+              <MoreVertical className="h-4 w-4 text-[#78857F]" />
             </div>
-            <div className="rounded-xl p-4 text-white mb-3" style={{ background: 'linear-gradient(135deg, #074139, #0f6b5c)' }}>
-              <p className="text-xs opacity-80 mb-4">Razorpay / UPI Gateway</p>
-              <p className="text-lg tracking-widest mb-3 font-mono">â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ 2345</p>
+            <div className="rounded-xl p-4 text-white mb-3 border border-[#2A2720]" style={{ background: 'linear-gradient(135deg, #101817 0%, #2A2720 100%)' }}>
+              <p className="text-xs text-[#D5E24A] font-semibold mb-4">Razorpay / UPI Gateway</p>
+              <p className="text-lg tracking-widest mb-3 font-mono text-white">•••• •••• •••• 2345</p>
               <div className="flex justify-between text-xs">
-                <span className="font-michroma">OBPark Merchant</span>
-                <span className="bg-[#E6F5F2] text-[#074139] px-2 py-0.5 rounded text-[10px] font-bold">Active</span>
+                <span className="font-michroma text-white/90">OBPARK Merchant</span>
+                <span className="bg-[#D5E24A] text-[#2A2720] px-2 py-0.5 rounded text-[10px] font-bold">Active</span>
               </div>
             </div>
-            <button className="w-full py-2.5 rounded-xl border border-[#CAEDE6] bg-[#E6F5F2] hover:bg-[#d6f0ea] text-xs font-semibold text-[#074139] transition-colors flex items-center justify-center gap-1.5 shadow-2xs">
+            <button className="w-full py-2.5 rounded-xl border border-[#A3B197] bg-[#D5E24A] hover:bg-[#C6D43B] text-xs font-bold text-[#2A2720] transition-colors flex items-center justify-center gap-1.5 shadow-2xs">
               <Plus className="h-4 w-4" /> Add Payment Method
             </button>
           </div>
         </div>
 
         {/* Filter tabs + table */}
-        <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs space-y-4">
+        <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-5 shadow-xs space-y-4">
           {/* Scoped CSS enforcing vertical Y-axis centering */}
           <style>{`
             .ag-grid-transactions .ag-cell {
@@ -355,13 +346,13 @@ export default function TransactionsPage() {
           `}</style>
 
           <div className="flex items-center justify-between flex-wrap gap-3">
-            <div className="flex bg-[#E6F5F2]/80 border border-[#CAEDE6] rounded-2xl p-1.5 text-xs font-semibold overflow-x-auto gap-1">
+            <div className="flex bg-[#EAF2EF] border border-[#A3B197]/60 rounded-2xl p-1.5 text-xs font-semibold overflow-x-auto gap-1">
               {TABS.map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-                    activeTab === tab ? 'bg-[#074139] text-white shadow-xs' : 'text-[#074139]/70 hover:text-[#074139] hover:bg-white/60'
+                    activeTab === tab ? 'bg-[#101817] text-[#D5E24A] shadow-xs' : 'text-[#263431]/80 hover:text-[#2A2720] hover:bg-white/70'
                   }`}
                 >
                   {tab}
@@ -370,19 +361,19 @@ export default function TransactionsPage() {
             </div>
             <div className="flex items-center gap-2">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#78857F]" />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search payment history..."
-                  className="pl-9 pr-3 py-2 rounded-xl bg-white border border-[#CAEDE6] text-xs outline-none w-48 focus:border-[#074139] focus:ring-2 focus:ring-[#074139]/10"
+                  className="pl-9 pr-3 py-2 rounded-xl bg-white border border-[#A3B197] text-xs text-[#263431] placeholder:text-[#78857F] outline-none w-48 focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50"
                 />
               </div>
 
               <button
                 onClick={() => setShowFloatingFilters((prev) => !prev)}
-                className={`p-2 rounded-xl border border-[#CAEDE6] text-[#074139] hover:bg-[#E6F5F2] transition-colors ${
-                  showFloatingFilters ? 'bg-[#E6F5F2] border-[#074139] text-[#074139]' : 'bg-white'
+                className={`p-2 rounded-xl border border-[#A3B197] text-[#2A2720] hover:bg-[#EAF2EF] transition-colors ${
+                  showFloatingFilters ? 'bg-[#D5E24A]/40 border-[#2A2720] text-[#2A2720]' : 'bg-white'
                 }`}
                 title="Toggle column filters"
                 type="button"
@@ -393,7 +384,7 @@ export default function TransactionsPage() {
               <button
                 onClick={handleExportCsv}
                 disabled={!filtered.length}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#A3B197] text-xs font-medium text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-50 transition-colors"
                 title="Export transactions to CSV"
                 type="button"
               >
@@ -404,7 +395,7 @@ export default function TransactionsPage() {
           </div>
 
           <div
-            className="ag-grid-transactions w-full rounded-xl overflow-hidden border border-gray-200"
+            className="ag-grid-transactions w-full rounded-xl overflow-hidden border border-[#A3B197]/60"
             style={{ height: '520px' }}
           >
             <style jsx global>{`
@@ -433,8 +424,8 @@ export default function TransactionsPage() {
               loading={isLoading}
               animateRows={true}
               enableCellTextSelection={true}
-              overlayNoRowsTemplate="<div class='p-8 text-center text-gray-400 text-sm'>No transactions found</div>"
-              overlayLoadingTemplate="<div class='p-8 text-center text-emerald-800 text-sm font-medium'>Loading transactions...</div>"
+              overlayNoRowsTemplate="<div class='p-8 text-center text-[#78857F] text-sm'>No transactions found</div>"
+              overlayLoadingTemplate="<div class='p-8 text-center text-[#2A2720] text-sm font-medium'>Loading transactions...</div>"
             />
           </div>
         </div>

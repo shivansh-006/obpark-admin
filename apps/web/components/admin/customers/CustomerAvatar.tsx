@@ -43,16 +43,16 @@ export function CustomerAvatar({
   if (!cleanSrc || cleanSrc === 'null' || cleanSrc === 'undefined' || hasError) {
     return (
       <div
-        className={`${sizeClasses} rounded-full bg-emerald-50 border border-emerald-200/80 text-[#074139] flex items-center justify-center shrink-0 shadow-xs ${className}`}
+        className={`${sizeClasses} rounded-full bg-[#EAF2EF] border border-[#A3B197]/80 text-[#2A2720] flex items-center justify-center shrink-0 shadow-xs ${className}`}
         title={name || 'Customer'}
       >
-        <User className={`${iconClasses} text-[#074139] stroke-[2.2]`} />
+        <User className={`${iconClasses} text-[#2A2720] stroke-[2.2]`} />
       </div>
     )
   }
 
   return (
-    <div className={`relative ${sizeClasses} rounded-full overflow-hidden bg-gray-100 border border-gray-200 shrink-0 ${className}`}>
+    <div className={`relative ${sizeClasses} rounded-full overflow-hidden bg-[#EAF2EF] border border-[#A3B197]/70 shrink-0 ${className}`}>
       <Image
         src={cleanSrc}
         alt={name ? `${name}'s avatar` : 'Customer avatar'}

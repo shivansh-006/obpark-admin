@@ -15,7 +15,7 @@ export default function AdminRolePage() {
   const { data: profile, isLoading } = useProfile()
 
   return (
-    <div className="min-h-screen bg-[#FAFBFC]">
+    <div className="min-h-screen bg-[#D0DDD4]">
       <Header
         title="Admin Profile"
         onMenuClick={() => setDrawerOpen(true)}
@@ -23,10 +23,10 @@ export default function AdminRolePage() {
 
       <div className="p-4 sm:p-6 space-y-6 w-full">
         <div>
-          <h2 className={`font-bold text-xl text-[#074139] tracking-tight ${microgrammaBold.className}`}>
+          <h2 className={`font-bold text-xl text-[#2A2720] tracking-tight ${microgrammaBold.className}`}>
             Account Profile & Settings
           </h2>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-[#78857F] mt-1">
             Manage your personal profile, contact information, and account security.
           </p>
         </div>

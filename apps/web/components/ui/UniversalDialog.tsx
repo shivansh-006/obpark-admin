@@ -72,39 +72,39 @@ export function UniversalDialog() {
     switch (v) {
       case 'danger':
         return {
-          icon: <AlertTriangle className="w-6 h-6 text-red-600" />,
-          iconBg: 'bg-red-50 ring-8 ring-red-50/50',
-          confirmBtn: 'bg-red-600 hover:bg-red-700 text-white shadow-xs focus:ring-red-500',
-          titleColor: 'text-red-950',
+          icon: <AlertTriangle className="w-6 h-6 text-[#D94B45]" />,
+          iconBg: 'bg-[#D94B45]/10 ring-8 ring-[#D94B45]/5',
+          confirmBtn: 'bg-[#D94B45] hover:bg-[#C03D37] text-white shadow-xs focus:ring-[#D94B45]',
+          titleColor: 'text-[#263431]',
         }
       case 'error':
         return {
-          icon: <AlertCircle className="w-6 h-6 text-rose-600" />,
-          iconBg: 'bg-rose-50 ring-8 ring-rose-50/50',
-          confirmBtn: 'bg-[#074139] hover:bg-[#052e28] text-white shadow-xs focus:ring-[#074139]',
-          titleColor: 'text-gray-900',
+          icon: <AlertCircle className="w-6 h-6 text-[#D94B45]" />,
+          iconBg: 'bg-[#D94B45]/10 ring-8 ring-[#D94B45]/5',
+          confirmBtn: 'bg-[#2A2720] hover:bg-[#101817] text-[#D5E24A] shadow-xs focus:ring-[#2A2720]',
+          titleColor: 'text-[#263431]',
         }
       case 'warning':
         return {
-          icon: <AlertTriangle className="w-6 h-6 text-amber-600" />,
-          iconBg: 'bg-amber-50 ring-8 ring-amber-50/50',
-          confirmBtn: 'bg-amber-600 hover:bg-amber-700 text-white shadow-xs focus:ring-amber-500',
-          titleColor: 'text-amber-950',
+          icon: <AlertTriangle className="w-6 h-6 text-[#E99A35]" />,
+          iconBg: 'bg-[#E99A35]/12 ring-8 ring-[#E99A35]/5',
+          confirmBtn: 'bg-[#E99A35] hover:bg-[#D48828] text-white shadow-xs focus:ring-[#E99A35]',
+          titleColor: 'text-[#263431]',
         }
       case 'success':
         return {
-          icon: <CheckCircle2 className="w-6 h-6 text-emerald-600" />,
-          iconBg: 'bg-emerald-50 ring-8 ring-emerald-50/50',
-          confirmBtn: 'bg-[#074139] hover:bg-[#052e28] text-white shadow-xs focus:ring-[#074139]',
-          titleColor: 'text-emerald-950',
+          icon: <CheckCircle2 className="w-6 h-6 text-[#23865A]" />,
+          iconBg: 'bg-[#23865A]/12 ring-8 ring-[#23865A]/5',
+          confirmBtn: 'bg-[#D5E24A] hover:bg-[#C6D43B] text-[#2A2720] shadow-xs focus:ring-[#2A2720]',
+          titleColor: 'text-[#263431]',
         }
       case 'info':
       default:
         return {
-          icon: <Info className="w-6 h-6 text-[#074139]" />,
-          iconBg: 'bg-emerald-50 ring-8 ring-emerald-50/50',
-          confirmBtn: 'bg-[#074139] hover:bg-[#052e28] text-white shadow-xs focus:ring-[#074139]',
-          titleColor: 'text-gray-900',
+          icon: <Info className="w-6 h-6 text-[#2A2720]" />,
+          iconBg: 'bg-[#EAF2EF] ring-8 ring-[#EAF2EF]/60',
+          confirmBtn: 'bg-[#D5E24A] hover:bg-[#C6D43B] text-[#2A2720] shadow-xs focus:ring-[#2A2720]',
+          titleColor: 'text-[#263431]',
         }
     }
   }
@@ -122,16 +122,16 @@ export function UniversalDialog() {
       {/* Backdrop */}
       <div
         onClick={cancel}
-        className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-[#101817]/65 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
       />
 
       {/* Dialog Box Panel */}
-      <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-10 transition-all animate-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#A3B197]/60 overflow-hidden z-10 transition-all animate-in zoom-in-95 duration-200">
         {/* Close Button */}
         <button
           type="button"
           onClick={cancel}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+          className="absolute top-4 right-4 text-[#78857F] hover:text-[#263431] p-1.5 rounded-lg hover:bg-[#EAF2EF] transition-colors"
           aria-label="Close dialog"
         >
           <X className="w-4 h-4" />
@@ -158,7 +158,7 @@ export function UniversalDialog() {
               )}
               <div
                 id="universal-dialog-description"
-                className={`text-sm text-gray-600 leading-relaxed break-words whitespace-pre-line ${
+                className={`text-sm text-[#78857F] leading-relaxed break-words whitespace-pre-line ${
                   title ? 'mt-2' : 'mt-0'
                 }`}
               >
@@ -169,14 +169,14 @@ export function UniversalDialog() {
         </div>
 
         {/* Action Buttons Footer */}
-        <div className="flex items-center justify-end gap-3 px-6 py-4 bg-gray-50/80 border-t border-gray-100">
+        <div className="flex items-center justify-end gap-3 px-6 py-4 bg-[#EAF2EF]/70 border-t border-[#A3B197]/40">
           {showCancel && (
             <button
               type="button"
               data-dialog-cancel="true"
               onClick={cancel}
               disabled={isLoading}
-              className="px-4 py-2.5 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-200/60 border border-gray-200 bg-white transition-colors disabled:opacity-50"
+              className="px-4 py-2.5 rounded-xl text-sm font-medium text-[#263431] hover:bg-[#EAF2EF] border border-[#A3B197]/60 bg-white transition-colors disabled:opacity-50"
             >
               {cancelText}
             </button>

@@ -19,31 +19,22 @@ import {
   ColDef,
   ModuleRegistry,
   AllCommunityModule,
-  themeQuartz,
   GridReadyEvent,
 } from 'ag-grid-community'
 import { AgGridReact, CustomCellRendererProps } from 'ag-grid-react'
 import { useAdminProducts, useDeleteProduct, AdminProduct } from '@/hooks/useAdminProducts'
 import { getFullImageUrl } from '@/lib/utils'
 import { dialog } from '@/lib/dialog'
+import { createObparkGridTheme } from '@/lib/theme'
 import { EditProductModal } from './EditProductModal'
 
 // Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule])
 
-// Custom AG Grid theme matching OBPARK branding
-const obparkGridTheme = themeQuartz.withParams({
-  accentColor: '#074139',
-  headerBackgroundColor: '#E6F5F2',
-  headerTextColor: '#074139',
-  headerFontWeight: 700,
+// Custom AG Grid theme matching OBPARK INC board palette
+const obparkGridTheme = createObparkGridTheme({
   headerFontSize: 12,
   fontSize: 12,
-  borderColor: '#CAEDE6',
-  borderRadius: 12,
-  browserColorScheme: 'light',
-  rowHoverColor: '#F0FAF5',
-  selectedRowBackgroundColor: '#E6F5F2',
   rowHeight: 52,
   headerHeight: 40,
 })
@@ -115,7 +106,7 @@ export function ProductListTable() {
       return (
         <div className="flex items-center gap-2.5 w-full h-full py-1">
           {primaryImage ? (
-            <div className="relative w-7 h-7 rounded-md overflow-hidden bg-gray-100 border border-gray-200 shrink-0">
+            <div className="relative w-7 h-7 rounded-md overflow-hidden bg-[#EAF2EF] border border-[#A3B197]/60 shrink-0">
               <Image
                 src={getFullImageUrl(primaryImage)}
                 alt=""
@@ -126,20 +117,20 @@ export function ProductListTable() {
               />
             </div>
           ) : (
-            <div className="w-7 h-7 rounded-md bg-gray-100 border border-gray-200 flex items-center justify-center text-xs text-gray-400 shrink-0">
-              <Package className="h-3.5 w-3.5 text-gray-400" />
+            <div className="w-7 h-7 rounded-md bg-[#EAF2EF] border border-[#A3B197]/60 flex items-center justify-center text-xs text-[#78857F] shrink-0">
+              <Package className="h-3.5 w-3.5 text-[#78857F]" />
             </div>
           )}
           <div className="min-w-0 flex-1 flex flex-col justify-center leading-tight">
-            <p className="font-semibold text-gray-900 truncate text-sm" title={displayName}>
+            <p className="font-semibold text-[#263431] truncate text-sm" title={displayName}>
               {displayName}
             </p>
             {p.productHeading ? (
-              <p className="text-xs text-gray-400 truncate mt-0.5" title={p.productHeading}>
+              <p className="text-xs text-[#78857F] truncate mt-0.5" title={p.productHeading}>
                 {p.productHeading}
               </p>
             ) : p.brand ? (
-              <p className="text-xs text-gray-400 truncate mt-0.5">{p.brand}</p>
+              <p className="text-xs text-[#78857F] truncate mt-0.5">{p.brand}</p>
             ) : null}
           </div>
         </div>
@@ -153,7 +144,7 @@ export function ProductListTable() {
       const val = props.value || '—'
       return (
         <div className="flex items-center w-full h-full">
-          <span className="inline-flex items-center font-mono text-xs font-medium text-gray-700 bg-gray-100 px-2 py-0.5 rounded border border-gray-200 truncate">
+          <span className="inline-flex items-center font-mono text-xs font-medium text-[#263431] bg-[#EAF2EF] px-2 py-0.5 rounded border border-[#A3B197]/60 truncate">
             {val}
           </span>
         </div>
@@ -167,7 +158,7 @@ export function ProductListTable() {
       const val = props.value || '—'
       return (
         <div className="flex items-center w-full h-full">
-          <span className="inline-flex items-center text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-medium border border-emerald-100 truncate">
+          <span className="inline-flex items-center text-xs px-2.5 py-0.5 rounded-full bg-[#EAF2EF] text-[#2A2720] font-medium border border-[#A3B197]/60 truncate">
             {val}
           </span>
         </div>
@@ -180,7 +171,7 @@ export function ProductListTable() {
     (props: CustomCellRendererProps<AdminProduct>) => {
       const num = Number(props.value ?? 0)
       return (
-        <div className="flex items-center w-full h-full text-gray-700 font-medium font-mono text-sm">
+        <div className="flex items-center w-full h-full text-[#263431] font-medium font-mono text-sm">
           ₹{num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </div>
       )
@@ -196,7 +187,7 @@ export function ProductListTable() {
       const rate = p.gstRate !== undefined ? `${p.gstRate}%` : '18%'
       return (
         <div className="flex items-center w-full h-full">
-          <span className="inline-flex items-center text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-mono">
+          <span className="inline-flex items-center text-xs px-2 py-0.5 rounded bg-[#EAF2EF] text-[#263431] border border-[#A3B197]/40 font-mono">
             {hsn} ({rate})
           </span>
         </div>
@@ -209,7 +200,7 @@ export function ProductListTable() {
     (props: CustomCellRendererProps<AdminProduct>) => {
       const num = Number(props.value ?? 0)
       return (
-        <div className="flex items-center w-full h-full font-bold text-emerald-800 font-mono text-sm">
+        <div className="flex items-center w-full h-full font-bold text-[#23865A] font-mono text-sm">
           ₹{num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </div>
       )
@@ -227,7 +218,7 @@ export function ProductListTable() {
         <div className="flex items-center justify-center gap-1.5 w-full h-full">
           <button
             onClick={() => setEditingProduct(p)}
-            className="text-gray-400 hover:text-emerald-700 p-1.5 rounded-lg hover:bg-emerald-50 transition-colors"
+            className="text-[#78857F] hover:text-[#2A2720] p-1.5 rounded-lg hover:bg-[#EAF2EF] transition-colors"
             title="Edit Product"
             type="button"
           >
@@ -236,7 +227,7 @@ export function ProductListTable() {
           <button
             onClick={() => handleDelete(p.id, displayName)}
             disabled={deleteProduct.isPending}
-            className="text-gray-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors disabled:opacity-50"
+            className="text-[#78857F] hover:text-[#D94B45] p-1.5 rounded-lg hover:bg-[#D94B45]/10 transition-colors disabled:opacity-50"
             title="Delete Product"
             type="button"
           >
@@ -299,11 +290,11 @@ export function ProductListTable() {
           return (
             <div className="flex items-center gap-1.5 truncate">
               {v ? (
-                <span className="px-2 py-0.5 rounded-md text-[0.6875rem] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 truncate">
+                <span className="px-2 py-0.5 rounded-md text-[0.6875rem] font-semibold bg-[#D5E24A]/35 text-[#2A2720] border border-[#A3B197] truncate">
                   {v.businessName || v.contactPerson}
                 </span>
               ) : (
-                <span className="px-2 py-0.5 rounded-md text-[0.6875rem] font-medium bg-gray-100 text-gray-600 truncate">
+                <span className="px-2 py-0.5 rounded-md text-[0.6875rem] font-medium bg-[#EAF2EF] text-[#78857F] truncate">
                   OBPARK Direct
                 </span>
               )}
@@ -384,7 +375,7 @@ export function ProductListTable() {
   const totalProducts = data?.total ?? products.length
 
   return (
-    <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs space-y-4">
+    <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-5 shadow-xs space-y-4">
       {/* Scoped CSS to enforce exact vertical Y-axis centering across all AG Grid cells & wrappers */}
       <style>{`
         .ag-grid-obpark .ag-cell {
@@ -418,14 +409,14 @@ export function ProductListTable() {
 
       {/* Error alert banner */}
       {isError && (
-        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-xl bg-[#D94B45]/10 border border-[#D94B45]/30 text-[#D94B45] text-xs flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="font-bold">Error loading products:</span>
             <span>{error instanceof Error ? error.message : 'Failed to fetch products from server'}</span>
           </div>
           <button
             onClick={() => refetch()}
-            className="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold transition-colors shrink-0"
+            className="px-3 py-1 bg-[#D94B45] hover:bg-[#C03D37] text-white rounded-lg text-xs font-semibold transition-colors shrink-0"
             type="button"
           >
             Retry
@@ -438,17 +429,17 @@ export function ProductListTable() {
         <div className="flex items-center gap-3 flex-wrap">
           {/* Quick Filter Search Input */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#78857F]" />
             <input
               value={quickFilterText}
               onChange={(e) => setQuickFilterText(e.target.value)}
               placeholder="Search products across all columns..."
-              className="pl-9 pr-7 py-2 rounded-xl bg-white border border-[#CAEDE6] text-xs outline-none w-72 focus:border-[#074139] focus:ring-2 focus:ring-[#074139]/10 transition-all shadow-2xs"
+              className="pl-9 pr-7 py-2 rounded-xl bg-white border border-[#A3B197] text-xs text-[#263431] placeholder:text-[#78857F] outline-none w-72 focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50 transition-all shadow-2xs"
             />
             {quickFilterText && (
               <button
                 onClick={() => setQuickFilterText('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#78857F] hover:text-[#2A2720]"
                 type="button"
               >
                 <X className="h-3.5 w-3.5" />
@@ -461,8 +452,8 @@ export function ProductListTable() {
             onClick={() => setShowFloatingFilters((prev) => !prev)}
             className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors ${
               showFloatingFilters
-                ? 'bg-[#E6F5F2] border-[#CAEDE6] text-[#074139]'
-                : 'text-[#074139]/80 hover:bg-[#E6F5F2]/50 border-[#CAEDE6]'
+                ? 'bg-[#D5E24A]/40 border-[#2A2720] text-[#2A2720]'
+                : 'text-[#2A2720] hover:bg-[#EAF2EF] border-[#A3B197]'
             }`}
             title="Toggle column filter inputs"
             type="button"
@@ -475,7 +466,7 @@ export function ProductListTable() {
           <button
             onClick={handleExportCsv}
             disabled={!products.length}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#CAEDE6] text-xs font-semibold text-[#074139] hover:bg-[#E6F5F2]/50 disabled:opacity-50 transition-colors"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#A3B197] text-xs font-semibold text-[#2A2720] hover:bg-[#EAF2EF] disabled:opacity-50 transition-colors"
             title="Export products to CSV"
             type="button"
           >
@@ -487,32 +478,32 @@ export function ProductListTable() {
           <button
             onClick={handleRefresh}
             disabled={isFetching}
-            className="p-2.5 rounded-xl border border-[#CAEDE6] text-[#074139] hover:bg-[#E6F5F2]/50 transition-colors disabled:opacity-50"
+            className="p-2.5 rounded-xl border border-[#A3B197] text-[#2A2720] hover:bg-[#EAF2EF] transition-colors disabled:opacity-50"
             title="Refresh product list"
             type="button"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin text-[#074139]' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin text-[#2A2720]' : ''}`} />
           </button>
         </div>
 
         <div className="flex items-center gap-3">
           {/* Badge count */}
-          <div className="text-xs text-gray-500 font-medium">
+          <div className="text-xs text-[#78857F] font-medium">
             {filteredCount !== null && filteredCount !== products.length ? (
               <span>
-                Filtered: <strong className="text-[#074139]">{filteredCount}</strong> of{' '}
-                <strong className="text-[#074139]">{products.length}</strong>
+                Filtered: <strong className="text-[#2A2720]">{filteredCount}</strong> of{' '}
+                <strong className="text-[#2A2720]">{products.length}</strong>
               </span>
             ) : (
               <span>
-                Total: <strong className="text-[#074139]">{totalProducts}</strong> products
+                Total: <strong className="text-[#2A2720]">{totalProducts}</strong> products
               </span>
             )}
           </div>
 
           <Link
             href="/admin/products/add"
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#074139] hover:bg-[#06332d] transition-all shadow-xs"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] transition-all shadow-xs"
           >
             <Plus className="h-4 w-4" /> Add Product
           </Link>
@@ -521,7 +512,7 @@ export function ProductListTable() {
 
       {/* AG Grid Container */}
       <div
-        className="ag-grid-obpark w-full min-w-0 rounded-2xl overflow-hidden border border-[#CAEDE6]"
+        className="ag-grid-obpark w-full min-w-0 rounded-2xl overflow-hidden border border-[#A3B197]/60"
         style={{ height: 'calc(100vh - 168px)', minHeight: '364px' }}
       >
         <AgGridReact<AdminProduct>
@@ -542,8 +533,8 @@ export function ProductListTable() {
           onFilterChanged={onFilterChanged}
           animateRows={true}
           enableCellTextSelection={true}
-          overlayNoRowsTemplate="<div class='p-8 text-center text-gray-400 text-sm'>No products found</div>"
-          overlayLoadingTemplate="<div class='p-8 text-center text-emerald-800 text-sm font-medium'>Loading products...</div>"
+          overlayNoRowsTemplate="<div class='p-8 text-center text-[#78857F] text-sm'>No products found</div>"
+          overlayLoadingTemplate="<div class='p-8 text-center text-[#2A2720] text-sm font-medium'>Loading products...</div>"
         />
       </div>
 

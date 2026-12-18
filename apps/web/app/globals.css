@@ -22,17 +22,34 @@ html {
 }
 
 :root {
-  --background: 0 0% 100%;
-  --foreground: 174 81% 14%;
-  --primary: 174 81% 14%; /* #074139 Deep Forest Teal */
-  --primary-foreground: 0 0% 100%;
-  --secondary: 168 47% 93%; /* #E6F5F2 Mint Light */
-  --secondary-foreground: 174 81% 14%;
-  --accent: #A2F1DF;
-  --muted: 160 20% 96%;
-  --muted-foreground: 215.4 16.3% 46.9%;
-  --border: 168 25% 90%;
+  /* OBPARK INC Board-Approved Tokens */
+  --brand-primary: #D5E24A;
+  --brand-contrast: #2A2720;
+  --app-bg: #D0DDD4;
+  --surface: #FFFFFF;
+  --surface-secondary: #EAF2EF;
+  --surface-sage: #839D92;
+  --text-primary: #263431;
+  --text-secondary: #78857F;
+  --border-brand: #A3B197;
+  --status-success: #23865A;
+  --status-warning: #E99A35;
+  --status-error: #D94B45;
+  --dark-bg: #101817;
+
+  /* Shadcn / Tailwind Semantic Mappings */
+  --background: 139 17% 84%;       /* #D0DDD4 App Background */
+  --foreground: 167 16% 17%;       /* #263431 Primary Text */
+  --primary: 65 73% 59%;           /* #D5E24A Main Brand Identity */
+  --primary-foreground: 43 14% 15%;/* #2A2720 Contrast Text */
+  --secondary: 158 29% 93%;        /* #EAF2EF Secondary Surface */
+  --secondary-foreground: 167 16% 17%;
+  --accent: #D5E24A;
+  --muted: 154 14% 56%;            /* #839D92 */
+  --muted-foreground: 153 5% 50%;  /* #78857F Secondary Text */
+  --border: 92 15% 64%;            /* #A3B197 Border */
   --radius: 0.75rem;
+
   --font-geist-sans: 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-michroma: 'Microgramma Bold', 'Michroma', sans-serif;
   --font-microgamma: 'Microgramma Bold', var(--font-microgramma), 'Michroma', sans-serif;
@@ -42,27 +59,27 @@ html {
 }
 
 .dark {
-  --background: 174 50% 6%;
-  --foreground: 168 40% 98%;
-  --primary: 168 76% 79%; /* #A2F1DF */
-  --primary-foreground: 174 81% 14%;
-  --secondary: 174 40% 12%;
-  --secondary-foreground: 168 40% 98%;
-  --muted: 174 30% 15%;
-  --muted-foreground: 168 20% 65%;
-  --border: 174 30% 18%;
+  --background: 170 20% 8%;        /* #101817 Dark Background */
+  --foreground: 158 29% 93%;       /* #EAF2EF */
+  --primary: 65 73% 59%;           /* #D5E24A */
+  --primary-foreground: 43 14% 15%;/* #2A2720 */
+  --secondary: 167 16% 17%;        /* #263431 */
+  --secondary-foreground: 158 29% 93%;
+  --muted: 154 14% 56%;
+  --muted-foreground: 139 17% 84%;
+  --border: 92 15% 40%;
 }
 
 * {
-  border-color: hsl(var(--border));
+  border-color: rgba(163, 177, 151, 0.45);
 }
 
 body {
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 1.05rem;
   line-height: 1.5;
-  background-color: #FAFBFC;
-  color: hsl(var(--foreground));
+  background-color: #D0DDD4;
+  color: #263431;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -74,13 +91,16 @@ body {
   --font-microgramma: 'Microgramma Bold', var(--font-microgramma), var(--font-michroma), 'Michroma', sans-serif;
   --font-microgramma-bold: 'Microgramma Bold', var(--font-microgramma), var(--font-michroma), 'Michroma', sans-serif;
 
-  /* Rich high-contrast grays so secondary and helper texts are never washed out or bleached */
-  --color-gray-300: #94a3b8;
-  --color-gray-400: #64748b;
-  --color-gray-500: #475569;
+  /* Align Tailwind neutral grays with OBPARK INC Secondary/Primary Text hierarchy */
+  --color-gray-300: #A3B197;
+  --color-gray-400: #78857F;
+  --color-gray-500: #5E6B65;
+  --color-gray-700: #263431;
+  --color-gray-800: #263431;
+  --color-gray-900: #101817;
 }
 
-/* Explicit Obrive / OBPark Typography Classes */
+/* Explicit OBPARK Typography Classes */
 .font-michroma {
   font-family: 'Microgramma Bold', 'Microgramma', var(--font-microgramma), var(--font-michroma), 'Michroma', sans-serif !important;
   font-weight: 700;
@@ -99,76 +119,75 @@ body {
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
-
-/* Form Input Labels - Darker (#111827) and slightly larger (0.875rem / text-sm) for enhanced readability */
+/* Form Input Labels */
 label:not(.cursor-pointer):not([class*="badge"]),
 .form-label {
   font-size: 0.875rem !important;
   font-weight: 600 !important;
-  color: #111827 !important;
+  color: #263431 !important;
   line-height: 1.35;
 }
 
-/* OBPark Design System Components & Helpers */
+/* OBPARK INC Design System Components & Helpers */
 .bg-obpark-primary,
 .bg-obrive-primary {
-  background-color: #074139 !important;
+  background-color: #D5E24A !important;
 }
 .text-obpark-primary,
 .text-obrive-primary {
-  color: #074139 !important;
+  color: #2A2720 !important;
 }
 .border-obpark-primary,
 .border-obrive-primary {
-  border-color: #074139 !important;
+  border-color: #A3B197 !important;
 }
 .bg-obpark-mint,
 .bg-obrive-mint {
-  background-color: #E6F5F2 !important;
+  background-color: #EAF2EF !important;
 }
 .border-obpark-mint,
 .border-obrive-mint {
-  border-color: #CAEDE6 !important;
+  border-color: #A3B197 !important;
 }
 .text-obpark-mint,
 .text-obrive-mint {
-  color: #074139 !important;
+  color: #263431 !important;
 }
 
 .obpark-btn-primary,
 .obrive-btn-primary {
-  background-color: #074139;
-  color: #ffffff;
-  font-weight: 600;
+  background-color: #D5E24A;
+  color: #2A2720;
+  font-weight: 700;
   border-radius: 0.75rem;
-  transition: all 0.2s ease;
-  box-shadow: 0 1px 2px 0 rgba(7, 65, 57, 0.15);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 1px 2px 0 rgba(16, 24, 23, 0.12);
 }
 .obpark-btn-primary:hover,
 .obrive-btn-primary:hover {
-  background-color: #0a4a42;
+  background-color: #C6D43B;
 }
 
 .obpark-btn-secondary,
 .obrive-btn-secondary {
-  background-color: #E6F5F2;
-  color: #074139;
+  background-color: #2A2720;
+  color: #FFFFFF;
   font-weight: 600;
   border-radius: 0.75rem;
-  border: 1px solid rgba(7, 65, 57, 0.15);
-  transition: all 0.2s ease;
+  border: 1px solid #2A2720;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .obpark-btn-secondary:hover,
 .obrive-btn-secondary:hover {
-  background-color: #caede5;
+  background-color: #101817;
 }
 
 .obpark-card,
 .obrive-card {
-  background-color: #ffffff;
-  border: 1px solid rgba(226, 237, 232, 0.9);
+  background-color: #FFFFFF;
+  border: 1px solid rgba(163, 177, 151, 0.5);
   border-radius: 1rem;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
+  box-shadow: 0 1px 3px 0 rgba(16, 24, 23, 0.05);
 }
 
 /* Custom slim scrollbar */
@@ -180,16 +199,29 @@ label:not(.cursor-pointer):not([class*="badge"]),
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(7, 65, 57, 0.2);
+  background: rgba(131, 157, 146, 0.4);
   border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(7, 65, 57, 0.4);
+  background: rgba(42, 39, 32, 0.55);
+}
+
+/* Accessible focus outlines across interactive controls */
+:focus-visible {
+  outline: 2px solid #2A2720;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* ==========================================================================
-   AG Grid Global Theme & Typography Overrides
-   Ensures table headers and pagination footer match row data text size
+   AG Grid Global Theme & Typography Overrides (Board-Approved Tokens)
    ========================================================================== */
 .ag-theme-quartz,
 .ag-root-wrapper {
@@ -197,7 +229,7 @@ label:not(.cursor-pointer):not([class*="badge"]),
   --ag-header-font-size: 0.875rem;
   font-size: 0.875rem !important;
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-  color: #1f2937 !important;
+  color: #263431 !important;
 }
 
 /* Column Header text styling */
@@ -206,7 +238,7 @@ label:not(.cursor-pointer):not([class*="badge"]),
 .ag-header-cell-label {
   font-size: 0.875rem !important;
   font-weight: 700 !important;
-  color: #111827 !important;
+  color: #263431 !important;
   letter-spacing: 0.01em;
   line-height: normal !important;
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
@@ -222,8 +254,8 @@ label:not(.cursor-pointer):not([class*="badge"]),
   font-size: 0.875rem !important;
   height: 40px !important;
   min-height: 40px !important;
-  color: #374151 !important;
-  border-top: 1px solid #e5e7eb !important;
+  color: #263431 !important;
+  border-top: 1px solid rgba(163, 177, 151, 0.45) !important;
   padding: 0 12px !important;
 }
 
@@ -234,7 +266,7 @@ label:not(.cursor-pointer):not([class*="badge"]),
 .ag-paging-panel span,
 .ag-paging-panel div {
   font-size: 0.875rem !important;
-  color: #374151 !important;
+  color: #263431 !important;
   font-weight: 500;
 }
 
@@ -274,7 +306,7 @@ label:not(.cursor-pointer):not([class*="badge"]),
 .ag-cell {
   font-size: 0.875rem !important;
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-  color: #1f2937 !important;
+  color: #263431 !important;
   display: flex !important;
   align-items: center !important;
 }

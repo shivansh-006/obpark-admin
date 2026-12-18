@@ -127,32 +127,32 @@ export function MonthlyReportCard({ stats, statsLoading }: MonthlyReportCardProp
   const hasAnyRevenue = trendData.some((d) => d.value > 0)
 
   return (
-    <div className="bg-white border border-gray-200/80 rounded-2xl p-5 sm:p-6 shadow-md space-y-4">
+    <div className="bg-white border border-[#A3B197]/50 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
       {/* Header with Title and Month Picker */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-gray-100">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[#A3B197]/25">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-gray-800`}>
+            <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#2A2720]`}>
               Report for {selectedMonthLabel}
             </h2>
             {isSelectedCurrent && (
-              <span className="text-[0.625rem] px-2 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-800">
+              <span className="text-[0.625rem] px-2 py-0.5 rounded-full font-semibold bg-[#D5E24A]/35 text-[#2A2720] border border-[#A3B197]/50">
                 This Month
               </span>
             )}
           </div>
-          <p className="text-xs text-gray-400 mt-0.5">
+          <p className="text-xs text-[#78857F] mt-0.5">
             Daily revenue performance, order volume, and platform activity
           </p>
         </div>
 
         {/* Calendar Picker Controls */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center bg-gray-50 border border-gray-200 rounded-xl p-1 shadow-2xs">
+          <div className="flex items-center bg-[#EAF2EF] border border-[#A3B197]/50 rounded-xl p-1 shadow-2xs">
             <button
               onClick={handlePrevMonth}
               aria-label="Previous month"
-              className="p-1.5 rounded-lg text-gray-600 hover:text-[#074139] hover:bg-white transition-colors"
+              className="p-1.5 rounded-lg text-[#263431] hover:text-[#2A2720] hover:bg-white transition-colors"
               title="Previous Month"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -167,8 +167,8 @@ export function MonthlyReportCard({ stats, statsLoading }: MonthlyReportCardProp
                 className="opacity-0 absolute inset-0 w-full h-full cursor-pointer z-10"
                 title="Select month from calendar"
               />
-              <div className="px-3 py-1 bg-white border border-gray-200/90 rounded-lg text-xs font-semibold text-gray-700 shadow-2xs flex items-center gap-1.5 cursor-pointer hover:border-[#074139] transition-colors">
-                <CalendarIcon className="h-3.5 w-3.5 text-[#074139]" />
+              <div className="px-3 py-1 bg-white border border-[#A3B197]/50 rounded-lg text-xs font-semibold text-[#263431] shadow-2xs flex items-center gap-1.5 cursor-pointer hover:border-[#2A2720] transition-colors">
+                <CalendarIcon className="h-3.5 w-3.5 text-[#2A2720]" />
                 <span>Pick Month</span>
               </div>
             </div>
@@ -176,7 +176,7 @@ export function MonthlyReportCard({ stats, statsLoading }: MonthlyReportCardProp
             <button
               onClick={handleNextMonth}
               aria-label="Next month"
-              className="p-1.5 rounded-lg text-gray-600 hover:text-[#074139] hover:bg-white transition-colors"
+              className="p-1.5 rounded-lg text-[#263431] hover:text-[#2A2720] hover:bg-white transition-colors"
               title="Next Month"
             >
               <ChevronRight className="h-4 w-4" />
@@ -186,7 +186,7 @@ export function MonthlyReportCard({ stats, statsLoading }: MonthlyReportCardProp
           {!isSelectedCurrent && (
             <button
               onClick={handleResetToCurrentMonth}
-              className="px-3 py-1.5 text-xs font-medium text-[#074139] bg-emerald-50 hover:bg-emerald-100/70 border border-emerald-200 rounded-xl transition-colors shadow-2xs"
+              className="px-3 py-1.5 text-xs font-semibold text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] border border-[#A3B197]/60 rounded-xl transition-colors shadow-2xs"
             >
               Today
             </button>
@@ -195,52 +195,52 @@ export function MonthlyReportCard({ stats, statsLoading }: MonthlyReportCardProp
       </div>
 
       {/* Metrics Row */}
-      <div className="flex gap-4 sm:gap-6 pb-3 border-b border-gray-100 overflow-x-auto custom-scrollbar">
+      <div className="flex gap-4 sm:gap-6 pb-3 border-b border-[#A3B197]/25 overflow-x-auto custom-scrollbar">
         {/* Month Revenue */}
-        <div className="shrink-0 border-b-2 border-[#074139] pb-1">
-          <p className="text-[1rem] font-bold text-gray-900">
+        <div className="shrink-0 border-b-2 border-[#D5E24A] pb-1">
+          <p className="text-[1rem] font-bold text-[#263431]">
             {trendLoading ? '—' : `₹${totalMonthRevenue.toLocaleString('en-IN')}`}
           </p>
-          <p className="text-xs text-gray-600 font-medium">Month Revenue</p>
+          <p className="text-xs text-[#78857F] font-medium">Month Revenue</p>
         </div>
 
         {/* Month Orders */}
         <div className="shrink-0 pb-1">
-          <p className="text-[1rem] font-bold text-gray-800">
+          <p className="text-[1rem] font-bold text-[#263431]">
             {trendLoading ? '—' : totalMonthOrders.toLocaleString()}
           </p>
-          <p className="text-xs text-gray-600 font-medium">Month Orders</p>
+          <p className="text-xs text-[#78857F] font-medium">Month Orders</p>
         </div>
 
         {/* Total Customers */}
         <div className="shrink-0 pb-1">
-          <p className="text-[1rem] font-bold text-gray-800">
+          <p className="text-[1rem] font-bold text-[#263431]">
             {statsLoading ? '—' : (stats?.totalUsers ?? 0).toLocaleString()}
           </p>
-          <p className="text-xs text-gray-600 font-medium">Total Customers</p>
+          <p className="text-xs text-[#78857F] font-medium">Total Customers</p>
         </div>
 
         {/* Total Catalog Products */}
         <div className="shrink-0 pb-1">
-          <p className="text-[1rem] font-bold text-gray-800">
+          <p className="text-[1rem] font-bold text-[#263431]">
             {statsLoading ? '—' : (stats?.totalProducts ?? 0).toLocaleString()}
           </p>
-          <p className="text-xs text-gray-600 font-medium">Catalog Products</p>
+          <p className="text-xs text-[#78857F] font-medium">Catalog Products</p>
         </div>
 
         {/* In-Stock vs Out of Stock */}
         <div className="shrink-0 pb-1">
-          <p className="text-[1rem] font-bold text-emerald-700">
+          <p className="text-[1rem] font-bold text-[#23865A]">
             {statsLoading ? '—' : (stats?.stockProducts ?? 0).toLocaleString()}
           </p>
-          <p className="text-xs text-gray-600 font-medium">In Stock</p>
+          <p className="text-xs text-[#78857F] font-medium">In Stock</p>
         </div>
       </div>
 
       {/* Daily Revenue Trend Area Chart across the Month */}
       <div className="pt-2">
         {trendLoading ? (
-          <div className="h-44 flex items-center justify-center text-xs text-gray-600 font-medium">
+          <div className="h-44 flex items-center justify-center text-xs text-[#78857F] font-medium">
             Loading {selectedMonthLabel} revenue curve...
           </div>
         ) : (
@@ -249,17 +249,17 @@ export function MonthlyReportCard({ stats, statsLoading }: MonthlyReportCardProp
               <AreaChart data={trendData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
                 <defs>
                   <linearGradient id="dashboardMonthRev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#074139" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#A2F1DF" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#D5E24A" stopOpacity={0.55} />
+                    <stop offset="95%" stopColor="#EAF2EF" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EAF2EF" />
                 <XAxis
                   dataKey="day"
                   axisLine={false}
                   tickLine={false}
                   fontSize={9}
-                  stroke="#94A3B8"
+                  stroke="#78857F"
                   interval={Math.floor(daysInMonth / 10)}
                   tickFormatter={(val) => `D${val}`}
                 />
@@ -267,7 +267,7 @@ export function MonthlyReportCard({ stats, statsLoading }: MonthlyReportCardProp
                   axisLine={false}
                   tickLine={false}
                   fontSize={9}
-                  stroke="#94A3B8"
+                  stroke="#78857F"
                   tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(0)}k` : `${v}`)}
                 />
                 <Tooltip
@@ -275,17 +275,17 @@ export function MonthlyReportCard({ stats, statsLoading }: MonthlyReportCardProp
                     if (active && payload && payload.length) {
                       const d = payload[0].payload as MonthlyTrendItem
                       return (
-                        <div className="bg-white/95 backdrop-blur-xs border border-gray-200 p-2.5 rounded-xl shadow-lg text-xs">
-                          <p className="font-bold text-gray-800">
+                        <div className="bg-white/95 backdrop-blur-xs border border-[#A3B197]/60 p-2.5 rounded-xl shadow-lg text-xs">
+                          <p className="font-bold text-[#263431]">
                             {d.dateLabel || `Day ${d.day}`}, {selectedYear}
                           </p>
                           <div className="mt-1 space-y-0.5">
-                            <p className="text-emerald-800 font-semibold flex items-center justify-between gap-4">
+                            <p className="text-[#23865A] font-semibold flex items-center justify-between gap-4">
                               <span>Revenue:</span>
                               <span>₹{Number(d.value).toLocaleString('en-IN')}</span>
                             </p>
                             {d.ordersCount !== undefined && (
-                              <p className="text-gray-500 flex items-center justify-between gap-4">
+                              <p className="text-[#78857F] flex items-center justify-between gap-4">
                                 <span>Paid Orders:</span>
                                 <span>{d.ordersCount}</span>
                               </p>
@@ -300,7 +300,7 @@ export function MonthlyReportCard({ stats, statsLoading }: MonthlyReportCardProp
                 <Area
                   type="monotone"
                   dataKey="value"
-                  stroke="#074139"
+                  stroke="#2A2720"
                   strokeWidth={2}
                   fillOpacity={1}
                   fill="url(#dashboardMonthRev)"
@@ -311,7 +311,7 @@ export function MonthlyReportCard({ stats, statsLoading }: MonthlyReportCardProp
         )}
 
         {!trendLoading && !hasAnyRevenue && (
-          <p className="text-xs text-gray-400 text-center mt-2">
+          <p className="text-xs text-[#78857F] text-center mt-2">
             No paid orders recorded in {selectedMonthLabel} yet
           </p>
         )}
