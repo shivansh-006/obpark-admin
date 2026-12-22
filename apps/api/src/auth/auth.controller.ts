@@ -12,6 +12,7 @@ import {
 import * as crypto from 'crypto';
 import type { Response, Request } from 'express';
 import { AuthService } from './auth.service';
+import { ChangePasswordDto, LoginDto, RegisterDto } from './auth.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { RolesGuard } from './roles.guard';
 import { Roles } from './roles.decorator';
@@ -25,9 +26,7 @@ export class AuthController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
   @Post('register')
-  async register(
-    @Body() dto: { email: string; password: string; name: string },
-  ) {
+  async register(@Body() dto: RegisterDto) {
     const result = await this.authService.register(
       dto.email,
       dto.password,
@@ -38,7 +37,7 @@ export class AuthController {
 
   @Post('login')
   async login(
-    @Body() dto: { email: string; password: string },
+    @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
   ) {
     const result = await this.authService.login(dto.email, dto.password);
@@ -86,7 +85,7 @@ export class AuthController {
   @Patch('password')
   async changePassword(
     @CurrentUser() user: { userId: string },
-    @Body() dto: { currentPassword: string; newPassword: string },
+    @Body() dto: ChangePasswordDto,
   ) {
     return this.authService.changePassword(
       user.userId,

@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -50,22 +50,23 @@ function useDashboardStats() {
   })
 }
 
-const QUICK_PRODUCTS = [
-  { name: 'Air Filter', price: '₹399.00' },
-  { name: 'Wiper Blade Set', price: '₹549.00' },
-  { name: 'Spark Plug (Set of 4)', price: '₹699.00' },
-]
-
-const STATIC_BARS = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+const MOCK_LIVE_USERS_BARS = [3, 5, 4, 7, 6, 8, 5, 9, 7, 6, 8, 10, 7, 6, 5, 7, 9, 8, 6, 7, 8, 5, 6, 7, 9, 8, 6, 7]
 
 export default function DashboardPage() {
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [productSearch, setProductSearch] = useState('')
   const { data: stats, isLoading } = useDashboardStats()
   const { data: categories = [] } = useCategories()
 
   const { data: productsData, isLoading: productsLoading } = useQuery({
-    queryKey: ['admin', 'products', 'top'],
-    queryFn: () => api.get<{ products: any[] }>('/admin/products?limit=4'),
+    queryKey: ['admin', 'products', 'top', productSearch.trim()],
+    queryFn: () => {
+      const q = productSearch.trim()
+      const url = q
+        ? `/admin/products?limit=4&search=${encodeURIComponent(q)}`
+        : '/admin/products?limit=4'
+      return api.get<{ products: any[] }>(url)
+    },
   })
 
   // Recent Orders AG Grid Column Definitions
@@ -333,12 +334,12 @@ export default function DashboardPage() {
               <p className="text-xs text-[#2A2720] font-bold uppercase tracking-wider font-michroma">Live user tracking</p>
               <MoreVertical className="h-4 w-4 text-[#78857F]" />
             </div>
-            <p className="text-3xl font-bold text-[#78857F]/60 mt-1 font-mono">—</p>
-            <p className="text-xs text-[#78857F] mt-3 mb-2">Not enabled yet</p>
+            <p className="text-3xl font-bold text-[#2A2720] mt-1 font-mono">42</p>
+            <p className="text-xs text-[#23865A] font-medium mt-3 mb-2">Active sessions (Demo)</p>
 
             <div className="flex items-end gap-0.5 h-12 mb-4">
-              {STATIC_BARS.map((h, i) => (
-                <div key={i} className="flex-1 rounded-sm bg-[#EAF2EF]" style={{ height: `${h * 10}%` }} />
+              {MOCK_LIVE_USERS_BARS.map((h, i) => (
+                <div key={i} className="flex-1 rounded-sm bg-[#2A2720]/75 hover:bg-[#D5E24A] transition-colors" style={{ height: `${h * 10}%` }} />
               ))}
             </div>
 
@@ -437,7 +438,12 @@ export default function DashboardPage() {
             </div>
             <div className="relative mb-3">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#78857F]" />
-              <input placeholder="Search products..." className="w-full pl-8 pr-2 py-1.5 rounded-xl bg-[#EAF2EF]/70 border border-[#A3B197]/70 text-xs text-[#263431] placeholder:text-[#78857F] outline-none focus:border-[#2A2720] focus:ring-1 focus:ring-[#D5E24A]" />
+              <input
+                value={productSearch}
+                onChange={(e) => setProductSearch(e.target.value)}
+                placeholder="Search products..."
+                className="w-full pl-8 pr-2 py-1.5 rounded-xl bg-[#EAF2EF]/70 border border-[#A3B197]/70 text-xs text-[#263431] placeholder:text-[#78857F] outline-none focus:border-[#2A2720] focus:ring-1 focus:ring-[#D5E24A]"
+              />
             </div>
             <div className="space-y-3">
               {productsLoading ? (
@@ -519,7 +525,7 @@ export default function DashboardPage() {
               {categories.slice(0, 3).map((cat) => (
                 <Link
                   key={cat.id}
-                  href={`/admin/products`}
+                  href={`/admin/products?category=${encodeURIComponent(cat.name)}`}
                   className="flex items-center justify-between p-2.5 rounded-xl border border-[#A3B197]/40 hover:border-[#A3B197] hover:bg-[#EAF2EF]/60 cursor-pointer transition-colors"
                 >
                   <div className="flex items-center gap-2">
@@ -537,14 +543,16 @@ export default function DashboardPage() {
 
             <p className="text-xs text-[#78857F] mb-3">Product</p>
             <div className="space-y-3">
-              {QUICK_PRODUCTS.map((p) => (
-                <div key={p.name} className="flex items-center gap-2">
+              {(productsData?.products?.slice(0, 3) ?? []).map((p: any) => (
+                <div key={p.id} className="flex items-center gap-2">
                   <div className="w-9 h-9 rounded-lg bg-[#EAF2EF] border border-[#A3B197]/60 shrink-0 flex items-center justify-center text-xs font-bold text-[#2A2720]">
-                    {p.name.slice(0, 2).toUpperCase()}
+                    {p.name ? String(p.name).slice(0, 2).toUpperCase() : 'PR'}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-[#263431] truncate">{p.name}</p>
-                    <p className="text-[0.625rem] text-[#2A2720] font-mono font-bold">{p.price}</p>
+                    <p className="text-[0.625rem] text-[#2A2720] font-mono font-bold">
+                      ₹{Number(p.basePrice || 0).toLocaleString('en-IN')}
+                    </p>
                   </div>
                   <Link
                     href="/admin/products/add"

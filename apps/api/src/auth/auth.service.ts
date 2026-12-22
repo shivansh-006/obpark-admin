@@ -24,15 +24,24 @@ export class AuthService {
   ) {}
 
   async register(email: string, password: string, name: string) {
-    const existing = await this.prisma.user.findUnique({ where: { email } });
+    const cleanEmail = email.trim().toLowerCase();
+    const existing = await this.prisma.user.findUnique({
+      where: { email: cleanEmail },
+    });
     if (existing) throw new ConflictException('Email already registered');
 
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await this.prisma.user.create({
-      data: { email, name, passwordHash },
+      data: {
+        email: cleanEmail,
+        name: name.trim(),
+        passwordHash,
+        role: 'ADMIN_OBPARK',
+      },
+      select: { id: true, email: true, name: true, role: true },
     });
 
-    return this.issueTokens(user.id, user.email, user.role);
+    return { user };
   }
 
   async login(email: string, password: string) {

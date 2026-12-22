@@ -6,6 +6,7 @@ import { OrderStatus } from '@prisma/client';
 const COMPLETED_STATUSES: OrderStatus[] = [
   OrderStatus.CONFIRMED,
   OrderStatus.PROCESSING,
+  OrderStatus.PARTIALLY_SHIPPED,
   OrderStatus.SHIPPED,
   OrderStatus.DELIVERED,
 ];

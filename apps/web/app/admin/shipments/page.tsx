@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -394,7 +394,7 @@ export default function ShipmentsPage() {
 
                       {/* Subtotal */}
                       <td className="py-3.5 px-4 font-semibold text-[#263431] font-mono">
-                        ₹{s.grossSales.toFixed(2)}
+                        ₹{Number(s.grossSales ?? 0).toFixed(2)}
                       </td>
 
                       {/* Status Badge */}

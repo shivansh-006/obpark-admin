@@ -1,4 +1,4 @@
-﻿// apps/web/app/admin/adminrole/page.tsx
+// apps/web/app/admin/adminrole/page.tsx
 'use client'
 
 import { useState } from 'react'
@@ -6,6 +6,7 @@ import { Header } from '@/components/admin/layout/Header'
 import { ProfileCard } from '@/components/admin/adminrole/ProfileCard'
 import { ChangePasswordCard } from '@/components/admin/adminrole/ChangePasswordCard'
 import { ProfileUpdateForm } from '@/components/admin/adminrole/ProfileUpdateForm'
+import { AddAdminCard } from '@/components/admin/adminrole/AddAdminCard'
 import { useProfile } from '@/hooks/useProfile'
 import { microgrammaBold } from '@/lib/fonts'
 
@@ -40,12 +41,13 @@ export default function AdminRolePage() {
             />
             <ChangePasswordCard />
           </div>
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-2 space-y-6">
             <ProfileUpdateForm
               profile={profile}
               isEditing={isEditing}
               setIsEditing={setIsEditing}
             />
+            <AddAdminCard />
           </div>
         </div>
       </div>

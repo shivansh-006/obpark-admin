@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useState } from 'react'
 import {
@@ -125,11 +125,11 @@ export default function CustomersPage() {
 
               <KpiCard
                 title="Live Visitors"
-                value="—"
+                value={28}
                 icon={Radio}
-                variant="gray"
+                variant="emerald"
                 isLoading={isLoading}
-                subtitle="Telemetry not connected"
+                subtitle="Active now (Demo)"
               />
             </div>
 

@@ -9,6 +9,12 @@ interface CustomerStats {
 export function useCustomerStats() {
   return useQuery({
     queryKey: ['admin', 'customers', 'stats'],
-    queryFn: () => api.get<CustomerStats>('/admin/customers/stats'),
+    queryFn: async (): Promise<CustomerStats> => {
+      const count = await api.get<number>('/admin/customers/count')
+      return {
+        totalCustomers: typeof count === 'number' ? count : 0,
+        newCustomers: 0,
+      }
+    },
   })
 }

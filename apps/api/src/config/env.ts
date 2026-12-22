@@ -32,7 +32,7 @@ const envSchema = z.object({
     .optional(),
 
   // App
-  PORT: z.coerce.number().default(3001),
+  PORT: z.coerce.number().default(3055),
   NODE_ENV: z
     .enum(['development', 'production', 'test'])
     .default('development'),

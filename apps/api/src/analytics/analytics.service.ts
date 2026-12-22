@@ -12,6 +12,7 @@ const COUNT_STATUSES: OrderStatus[] = [
 const REVENUE_STATUSES: OrderStatus[] = [
   OrderStatus.CONFIRMED,
   OrderStatus.PROCESSING,
+  OrderStatus.PARTIALLY_SHIPPED,
   OrderStatus.SHIPPED,
   OrderStatus.DELIVERED,
 ];

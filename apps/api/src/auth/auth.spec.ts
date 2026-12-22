@@ -10,7 +10,11 @@ import { env } from '../config/env';
 describe('AuthService & AuthController security', () => {
   let prisma: {
     user: { findFirst: jest.Mock; findUnique: jest.Mock };
-    session: { create: jest.Mock; findUnique: jest.Mock; deleteMany: jest.Mock };
+    session: {
+      create: jest.Mock;
+      findUnique: jest.Mock;
+      deleteMany: jest.Mock;
+    };
   };
   let jwtService: JwtService;
   let authService: AuthService;
@@ -79,7 +83,9 @@ describe('AuthService & AuthController security', () => {
       role: 'CUSTOMER',
     });
 
-    await expect(authService.refresh('rt-1')).rejects.toThrow(ForbiddenException);
+    await expect(authService.refresh('rt-1')).rejects.toThrow(
+      ForbiddenException,
+    );
     expect(prisma.session.deleteMany).toHaveBeenCalledWith({
       where: { id: 'sess-1' },
     });
@@ -120,10 +126,21 @@ describe('AuthService & AuthController security', () => {
     prisma.user.findFirst.mockResolvedValueOnce(adminUser);
     prisma.user.findUnique.mockResolvedValueOnce(adminUser);
 
-    const cookieCalls: Array<{ name: string; value: string; options: Record<string, unknown> }> = [];
-    const clearCalls: Array<{ name: string; options: Record<string, unknown> }> = [];
+    const cookieCalls: Array<{
+      name: string;
+      value: string;
+      options: Record<string, unknown>;
+    }> = [];
+    const clearCalls: Array<{
+      name: string;
+      options: Record<string, unknown>;
+    }> = [];
     const res = {
-      cookie: (name: string, value: string, options: Record<string, unknown>) => {
+      cookie: (
+        name: string,
+        value: string,
+        options: Record<string, unknown>,
+      ) => {
         cookieCalls.push({ name, value, options });
       },
       clearCookie: (name: string, options: Record<string, unknown>) => {
@@ -137,7 +154,9 @@ describe('AuthService & AuthController security', () => {
     );
 
     const refreshCookie = cookieCalls.find((c) => c.name === 'refreshToken');
-    const adminSessionCookie = cookieCalls.find((c) => c.name === 'admin_session');
+    const adminSessionCookie = cookieCalls.find(
+      (c) => c.name === 'admin_session',
+    );
     expect(refreshCookie?.options.httpOnly).toBe(true);
     expect(adminSessionCookie?.options.httpOnly).toBe(true);
     expect(adminSessionCookie?.value).not.toBe('true');
@@ -157,13 +176,19 @@ describe('AuthService & AuthController security', () => {
       res,
     );
 
-    expect(clearCalls.map((c) => c.name)).toEqual(['refreshToken', 'admin_session']);
+    expect(clearCalls.map((c) => c.name)).toEqual([
+      'refreshToken',
+      'admin_session',
+    ]);
     expect(clearCalls[0].options.httpOnly).toBe(true);
     expect(clearCalls[1].options.path).toBe('/');
   });
 
   it('rejects refresh without refreshToken cookie even with X-Requested-With header', async () => {
-    const res = { cookie: jest.fn(), clearCookie: jest.fn() } as unknown as Response;
+    const res = {
+      cookie: jest.fn(),
+      clearCookie: jest.fn(),
+    } as unknown as Response;
     await expect(
       authController.refresh(
         {

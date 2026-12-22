@@ -26,7 +26,11 @@ describe('AdminService (Product Storefront Format Parity)', () => {
         create: jest.fn().mockImplementation(async ({ data }) => ({
           id: 'prod-uuid-1',
           ...data,
-          category: { id: 'cat-1', categoryName: 'Bike Shop', slug: 'bike-shop' },
+          category: {
+            id: 'cat-1',
+            categoryName: 'Bike Shop',
+            slug: 'bike-shop',
+          },
           tax: null,
           vendor: null,
         })),
@@ -37,7 +41,11 @@ describe('AdminService (Product Storefront Format Parity)', () => {
           productCost: 110,
           price: 129.8,
           ...data,
-          category: { id: 'cat-1', categoryName: 'Bike Shop', slug: 'bike-shop' },
+          category: {
+            id: 'cat-1',
+            categoryName: 'Bike Shop',
+            slug: 'bike-shop',
+          },
           tax: null,
           vendor: null,
         })),

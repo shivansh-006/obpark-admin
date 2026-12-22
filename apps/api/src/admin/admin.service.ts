@@ -10,6 +10,7 @@ import { OrderStatus } from '@prisma/client';
 const PAID_STATUSES: OrderStatus[] = [
   OrderStatus.CONFIRMED,
   OrderStatus.PROCESSING,
+  OrderStatus.PARTIALLY_SHIPPED,
   OrderStatus.SHIPPED,
   OrderStatus.DELIVERED,
 ];
@@ -75,7 +76,8 @@ export class AdminService {
       totalUsers,
       totalProducts,
       recentOrdersRaw,
-      productsWithOrders,
+      paidOrdersForStates,
+      topOrderItems,
     ] = await Promise.all([
       this.prisma.order.aggregate({
         where: { createdAt: { gte: since }, status: { in: PAID_STATUSES } },
@@ -97,26 +99,60 @@ export class AdminService {
           orderNumber: true,
         },
       }),
-      this.prisma.product.findMany({
+      this.prisma.order.findMany({
+        where: { createdAt: { gte: since }, status: { in: PAID_STATUSES } },
+        select: { shippingAddress: true, totalAmount: true },
+      }),
+      this.prisma.orderItem.groupBy({
+        by: ['productId', 'productName'],
+        _sum: { quantity: true },
+        _avg: { unitPrice: true },
+        orderBy: { _sum: { quantity: 'desc' } },
+        take: 4,
+      }),
+    ]);
+
+    let bestSelling = topOrderItems.map((item) => ({
+      id: item.productId,
+      name: item.productName,
+      orders: item._sum?.quantity ?? 0,
+      inStock: true,
+      price: Number(item._avg?.unitPrice ?? 0),
+    }));
+
+    if (bestSelling.length === 0) {
+      const fallbackProducts = await this.prisma.product.findMany({
         take: 4,
         orderBy: { createdAt: 'desc' },
         select: {
           id: true,
-          productId: true,
           productName: true,
-          productCost: true,
           price: true,
         },
-      }),
-    ]);
+      });
+      bestSelling = fallbackProducts.map((p) => ({
+        id: p.id,
+        name: p.productName,
+        orders: 0,
+        inStock: true,
+        price: Number(p.price),
+      }));
+    }
 
-    const bestSelling = productsWithOrders.map((p) => ({
-      id: p.id,
-      name: p.productName,
-      orders: 0,
-      inStock: true,
-      price: Number(p.price),
-    }));
+    const stateTotals = new Map<string, number>();
+    for (const order of paidOrdersForStates) {
+      const addr = order.shippingAddress as Record<string, unknown> | null;
+      const rawState =
+        addr && typeof addr.state === 'string' ? addr.state.trim() : '';
+      if (!rawState) continue;
+      stateTotals.set(
+        rawState,
+        (stateTotals.get(rawState) ?? 0) + Number(order.totalAmount),
+      );
+    }
+    const salesByState = Array.from(stateTotals.entries())
+      .map(([state, total]) => ({ state, total }))
+      .sort((a, b) => b.total - a.total);
 
     return {
       totalRevenue: Number(revenueAgg._sum?.totalAmount ?? 0),
@@ -134,7 +170,7 @@ export class AdminService {
         status: o.status,
         createdAt: o.createdAt,
       })),
-      salesByState: [],
+      salesByState,
       bestSelling,
     };
   }
@@ -476,7 +512,8 @@ export class AdminService {
         soldLastWeekText: dto.soldLastWeekText || null,
         categoryId: dto.categoryId,
         shippingInformation:
-          dto.shippingInformation?.trim() || 'Free delivery, depends on PIN code',
+          dto.shippingInformation?.trim() ||
+          'Free delivery, depends on PIN code',
         shippingBadges: dto.shippingBadges || [],
         attributes: dto.attributes || null,
         aboutSections: dto.aboutSections || null,
@@ -513,9 +550,7 @@ export class AdminService {
 
   normalizeFeatures(raw?: string[] | string): string[] {
     if (!raw) return [];
-    const initialList = Array.isArray(raw)
-      ? raw
-      : raw.split(/[;\n]+/);
+    const initialList = Array.isArray(raw) ? raw : raw.split(/[;\n]+/);
 
     const expanded: string[] = [];
     for (const entry of initialList) {

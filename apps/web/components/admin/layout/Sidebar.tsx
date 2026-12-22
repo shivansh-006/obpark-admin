@@ -51,13 +51,13 @@ const NAV_GROUPS = [
       { href: '/admin/products/reviews', label: 'Product Reviews', icon: MessageSquareText },
     ],
   },
-  // {
-  //   label: 'Administration',
-  //   items: [
-  //     { href: '/admin/adminrole', label: 'Admin Role', icon: ShieldCheck },
-  //     { href: '/admin/settings', label: 'Settings', icon: Settings },
-  //   ],
-  // },
+  {
+    label: 'Administration',
+    items: [
+      { href: '/admin/adminrole', label: 'Admin Role', icon: ShieldCheck },
+      { href: '/admin/settings', label: 'Settings', icon: Settings },
+    ],
+  },
 ]
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {

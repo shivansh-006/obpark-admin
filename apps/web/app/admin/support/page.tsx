@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -20,6 +20,7 @@ import {
   Check,
   HelpCircle,
   Inbox,
+  Plus,
 } from 'lucide-react'
 
 interface TicketMessage {
@@ -106,6 +107,44 @@ export default function SupportDeskPage() {
   const [replyMessage, setReplyMessage] = useState('')
   const [isInternalNote, setIsInternalNote] = useState(false)
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [newTicketForm, setNewTicketForm] = useState({
+    customerId: '',
+    orderId: '',
+    subject: '',
+    category: 'ORDER_ISSUE',
+    priority: 'MEDIUM',
+    initialMessage: '',
+  })
+
+  const createTicketMutation = useMutation({
+    mutationFn: (payload: {
+      customerId: string
+      orderId?: string
+      subject: string
+      category: string
+      priority: string
+      initialMessage: string
+    }) => api.post<SupportTicket>('/admin/tickets', payload),
+    onSuccess: (created) => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'tickets'] })
+      setShowCreateModal(false)
+      setNewTicketForm({
+        customerId: '',
+        orderId: '',
+        subject: '',
+        category: 'ORDER_ISSUE',
+        priority: 'MEDIUM',
+        initialMessage: '',
+      })
+      if (created?.id) setSelectedTicketId(created.id)
+      setFeedbackMsg({ type: 'success', text: 'Support ticket created successfully.' })
+      setTimeout(() => setFeedbackMsg(null), 3000)
+    },
+    onError: (err: any) => {
+      setFeedbackMsg({ type: 'error', text: err?.message || 'Failed to create ticket.' })
+    },
+  })
 
   // Fetch KPI Stats
   const { data: stats, isLoading: statsLoading } = useQuery<TicketStats>({
@@ -152,12 +191,12 @@ export default function SupportDeskPage() {
         senderType: isInternal ? 'ADMIN' : 'SUPPORT_AGENT',
         senderName: 'Support Team',
       }),
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       setReplyMessage('')
       queryClient.invalidateQueries({ queryKey: ['admin', 'tickets'] })
       setFeedbackMsg({
         type: 'success',
-        text: isInternalNote ? 'Internal note recorded.' : 'Reply sent to customer.',
+        text: variables.isInternal ? 'Internal note recorded.' : 'Reply sent to customer.',
       })
       setTimeout(() => setFeedbackMsg(null), 3000)
     },
@@ -244,6 +283,14 @@ export default function SupportDeskPage() {
               Resolve customer inquiries, order disputes, vendor fitment questions, and team notes.
             </p>
           </div>
+          <button
+            type="button"
+            onClick={() => setShowCreateModal(true)}
+            className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-[#101817] text-[#D5E24A] rounded-xl hover:bg-[#2A2720] transition-colors shrink-0"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            New Ticket
+          </button>
         </div>
 
         {feedbackMsg && (
@@ -632,6 +679,118 @@ export default function SupportDeskPage() {
           )}
         </div>
       </div>
+
+      {/* Create Ticket Modal */}
+      {showCreateModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xl w-full max-w-md p-6 space-y-4">
+            <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
+              Create Support Ticket
+            </h3>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                createTicketMutation.mutate({
+                  customerId: newTicketForm.customerId.trim(),
+                  orderId: newTicketForm.orderId.trim() || undefined,
+                  subject: newTicketForm.subject.trim(),
+                  category: newTicketForm.category,
+                  priority: newTicketForm.priority,
+                  initialMessage: newTicketForm.initialMessage.trim(),
+                })
+              }}
+              className="space-y-3"
+            >
+              <div>
+                <label className="block text-xs font-semibold text-[#263431] mb-1">Customer ID *</label>
+                <input
+                  required
+                  value={newTicketForm.customerId}
+                  onChange={(e) => setNewTicketForm((p) => ({ ...p, customerId: e.target.value }))}
+                  placeholder="Customer UUID"
+                  className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-lg font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#263431] mb-1">Order ID (Optional)</label>
+                <input
+                  value={newTicketForm.orderId}
+                  onChange={(e) => setNewTicketForm((p) => ({ ...p, orderId: e.target.value }))}
+                  placeholder="Order UUID"
+                  className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-lg font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#263431] mb-1">Subject *</label>
+                <input
+                  required
+                  value={newTicketForm.subject}
+                  onChange={(e) => setNewTicketForm((p) => ({ ...p, subject: e.target.value }))}
+                  placeholder="Short issue summary"
+                  className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-lg"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#263431] mb-1">Category</label>
+                  <select
+                    value={newTicketForm.category}
+                    onChange={(e) => setNewTicketForm((p) => ({ ...p, category: e.target.value }))}
+                    className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-lg"
+                  >
+                    <option value="ORDER_ISSUE">Order Issue</option>
+                    <option value="PAYMENT_ISSUE">Payment Issue</option>
+                    <option value="DELIVERY_DELAY">Delivery Delay</option>
+                    <option value="PRODUCT_INQUIRY">Product Inquiry</option>
+                    <option value="RETURN_WARRANTY">Return / Warranty</option>
+                    <option value="OTHER">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#263431] mb-1">Priority</label>
+                  <select
+                    value={newTicketForm.priority}
+                    onChange={(e) => setNewTicketForm((p) => ({ ...p, priority: e.target.value }))}
+                    className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-lg"
+                  >
+                    <option value="LOW">Low</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="HIGH">High</option>
+                    <option value="URGENT">Urgent</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#263431] mb-1">Initial Message *</label>
+                <textarea
+                  required
+                  rows={3}
+                  value={newTicketForm.initialMessage}
+                  onChange={(e) => setNewTicketForm((p) => ({ ...p, initialMessage: e.target.value }))}
+                  placeholder="Describe the customer issue..."
+                  className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-lg"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#A3B197]/40">
+                <button
+                  type="button"
+                  onClick={() => setShowCreateModal(false)}
+                  className="px-3 py-1.5 text-xs text-[#263431] hover:bg-[#EAF2EF] rounded-lg"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={createTicketMutation.isPending}
+                  className="px-4 py-1.5 text-xs font-bold bg-[#101817] text-[#D5E24A] rounded-lg hover:bg-[#2A2720]"
+                >
+                  {createTicketMutation.isPending ? 'Creating...' : 'Create Ticket'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   </div>
 )

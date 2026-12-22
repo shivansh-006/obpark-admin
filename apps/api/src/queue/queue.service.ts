@@ -20,6 +20,7 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
   constructor(private prisma: PrismaService) {}
 
   onModuleInit() {
+    this.registerDefaultHandlers();
     // Start automated outbox processor (every 5 seconds)
     this.pollingTimer = setInterval(() => {
       this.processOutboxBatch().catch((err) => {
@@ -31,6 +32,23 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     this.logger.log(
       'QueueService initialized with transactional outbox processor.',
     );
+  }
+
+  private registerDefaultHandlers() {
+    const trackedEvents = [
+      'RETURN_REQUESTED',
+      'RETURN_STATUS_UPDATED',
+      'REFUND_PROCESSED',
+      'TICKET_CREATED',
+      'TICKET_REPLIED',
+    ];
+    for (const eventType of trackedEvents) {
+      this.registerHandler(eventType, async (payload, event) => {
+        this.logger.log(
+          `Processed outbox event [${eventType}] ID: ${event.id} Entity: ${event.entityId} Payload: ${JSON.stringify(payload)}`,
+        );
+      });
+    }
   }
 
   onModuleDestroy() {

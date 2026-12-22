@@ -8,6 +8,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { OrderService } from './order.service';
+import { UpdateOrderStatusDto } from './order.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -34,8 +35,8 @@ export class OrderController {
   @Patch(':orderId/status')
   updateStatus(
     @Param('orderId') orderId: string,
-    @Body('status') status: string,
+    @Body() dto: UpdateOrderStatusDto,
   ) {
-    return this.orderService.updateStatus(orderId, status);
+    return this.orderService.updateStatus(orderId, dto.status);
   }
 }

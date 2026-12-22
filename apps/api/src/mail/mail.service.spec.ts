@@ -64,16 +64,18 @@ describe('MailService', () => {
     let capturedUrl = '';
     let capturedOptions: any = null;
 
-    global.fetch = jest.fn().mockImplementation(async (url: string, options: any) => {
-      capturedUrl = url;
-      capturedOptions = options;
-      return {
-        ok: true,
-        status: 201,
-        json: async () => ({ messageId: 'brevo-msg-123' }),
-        text: async () => JSON.stringify({ messageId: 'brevo-msg-123' }),
-      };
-    }) as any;
+    global.fetch = jest
+      .fn()
+      .mockImplementation(async (url: string, options: any) => {
+        capturedUrl = url;
+        capturedOptions = options;
+        return {
+          ok: true,
+          status: 201,
+          json: async () => ({ messageId: 'brevo-msg-123' }),
+          text: async () => JSON.stringify({ messageId: 'brevo-msg-123' }),
+        };
+      }) as any;
 
     const result = await mailService.sendVendorDispatchAlert({
       vendorEmail: 'vendor@example.com',
@@ -116,7 +118,8 @@ describe('MailService', () => {
       return {
         ok: false,
         status: 401,
-        text: async () => JSON.stringify({ code: 'unauthorized', message: 'Invalid API key' }),
+        text: async () =>
+          JSON.stringify({ code: 'unauthorized', message: 'Invalid API key' }),
       };
     }) as any;
 

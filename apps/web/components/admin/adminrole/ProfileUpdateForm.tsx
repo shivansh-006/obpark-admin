@@ -7,7 +7,7 @@ import type { AdminProfile } from './types'
 import { microgrammaBold } from '@/lib/fonts'
 import { useAuthStore } from '@/store/auth.store'
 import { dialog } from '@/lib/dialog'
-import { getBaseUrl } from '@/lib/api'
+import { api } from '@/lib/api'
 
 interface ProfileUpdateFormProps {
   profile?: AdminProfile
@@ -79,26 +79,10 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
     try {
       const formData = new FormData()
       formData.append('file', file)
-      const token = useAuthStore.getState().accessToken
-
-      const res = await fetch(
-        `${getBaseUrl()}/admin/media/upload?folder=profile`,
-        {
-          method: 'POST',
-          credentials: 'include',
-          headers: {
-            ...(token && { Authorization: `Bearer ${token}` }),
-          },
-          body: formData,
-        }
+      const data = await api.post<{ url: string }>(
+        '/admin/media/upload?folder=profile',
+        formData,
       )
-
-      if (!res.ok) {
-        const errJson = await res.json().catch(() => null)
-        throw new Error(errJson?.message || 'Failed to upload image')
-      }
-
-      const data = await res.json()
       setProfileImage(data.url)
       dialog.alert({
         title: 'Image Uploaded',

@@ -12,6 +12,7 @@ import {
   Loader2,
   ImageIcon,
   CheckCircle2,
+  Eye,
 } from 'lucide-react'
 
 import {
@@ -24,7 +25,7 @@ import { AgGridReact, CustomCellRendererProps } from 'ag-grid-react'
 import { microgrammaBold } from '@/lib/fonts'
 import { createObparkGridTheme } from '@/lib/theme'
 import { Header } from '@/components/admin/layout/Header'
-import { getBaseUrl } from '@/lib/api'
+import { api } from '@/lib/api'
 import { getFullImageUrl, optimizeImageForUpload } from '@/lib/utils'
 import {
   useCategories,
@@ -33,7 +34,6 @@ import {
   useDeleteCategory,
   Category,
 } from '@/hooks/useCategories'
-import { useAuthStore } from '@/store/auth.store'
 import { dialog } from '@/lib/dialog'
 
 // Register all Community features
@@ -132,20 +132,7 @@ function CategoryImageUploadSlot({
       formData.append('slug', categorySlug || 'general')
       formData.append('imageType', imageType)
 
-      const token = useAuthStore.getState().accessToken
-      const res = await fetch(
-        `${getBaseUrl()}/admin/media/upload`,
-        {
-          method: 'POST',
-          credentials: 'include',
-          headers: {
-            ...(token && { Authorization: `Bearer ${token}` }),
-          },
-          body: formData,
-        }
-      )
-      if (!res.ok) throw new Error('Upload failed')
-      const data = await res.json()
+      const data = await api.post<{ url: string }>('/admin/media/upload', formData)
       onChange(data.url)
     } catch {
       dialog.alert({
@@ -537,7 +524,38 @@ export default function CategoriesPage() {
   const [activeTab, setActiveTab] = useState('All Product')
   const [modalOpen, setModalOpen] = useState(false)
   const [editingCategory, setEditingCategory] = useState<Category | null>(null)
+  const [previewSlug, setPreviewSlug] = useState<string | null>(null)
+  const [previewData, setPreviewData] = useState<{
+    categoryName?: string
+    name?: string
+    slug?: string
+    description?: string
+    products?: { id: string; productName?: string; name?: string; price?: number }[]
+  } | null>(null)
+  const [previewLoading, setPreviewLoading] = useState(false)
+  const [previewError, setPreviewError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
+
+  const handlePreview = useCallback(async (slug: string) => {
+    setPreviewSlug(slug)
+    setPreviewLoading(true)
+    setPreviewError(null)
+    setPreviewData(null)
+    try {
+      const res = await api.get<{
+        categoryName?: string
+        name?: string
+        slug?: string
+        description?: string
+        products?: { id: string; productName?: string; name?: string; price?: number }[]
+      }>(`/categories/${encodeURIComponent(slug)}`)
+      setPreviewData(res)
+    } catch (err: any) {
+      setPreviewError(err?.message || 'Failed to load category preview.')
+    } finally {
+      setPreviewLoading(false)
+    }
+  }, [])
 
   const { data: categories = [], isLoading, isError } = useCategories()
   const deleteCategory = useDeleteCategory()
@@ -674,6 +692,15 @@ export default function CategoriesPage() {
       return (
         <div className="flex items-center justify-center gap-1.5 w-full h-full">
           <button
+            onClick={() => handlePreview(c.slug)}
+            className="text-[#78857F] hover:text-[#2A2720] p-1.5 rounded-lg hover:bg-[#EAF2EF] transition-colors"
+            title="Preview category & products"
+            type="button"
+          >
+            <Eye className="h-4 w-4" />
+          </button>
+
+          <button
             onClick={() => setEditingCategory(c)}
             className="text-[#78857F] hover:text-[#2A2720] p-1.5 rounded-lg hover:bg-[#EAF2EF] transition-colors"
             title="Edit category"
@@ -694,7 +721,7 @@ export default function CategoriesPage() {
         </div>
       )
     },
-    [handleDelete, deleteCategory.isPending]
+    [handleDelete, handlePreview, deleteCategory.isPending]
   )
 
   const colDefs = useMemo<ColDef<Category>[]>(() => {
@@ -890,6 +917,68 @@ export default function CategoriesPage() {
           category={editingCategory}
           onClose={() => setEditingCategory(null)}
         />
+      )}
+
+      {previewSlug && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xl w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
+                Category Preview
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPreviewSlug(null)}
+                className="text-[#78857F] hover:text-[#2A2720]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {previewLoading ? (
+              <div className="py-8 flex items-center justify-center gap-2 text-xs text-[#78857F]">
+                <Loader2 className="w-4 h-4 animate-spin" /> Loading /{previewSlug}...
+              </div>
+            ) : previewError ? (
+              <p className="text-xs text-[#D94B45] bg-[#D94B45]/10 p-3 rounded-lg">{previewError}</p>
+            ) : previewData ? (
+              <div className="space-y-3 text-xs text-[#263431]">
+                <div>
+                  <p className="font-bold text-sm text-[#2A2720]">
+                    {previewData.categoryName || previewData.name}
+                  </p>
+                  <p className="font-mono text-[#78857F]">/{previewData.slug}</p>
+                  {previewData.description && (
+                    <p className="mt-1 text-[#78857F]">{previewData.description}</p>
+                  )}
+                </div>
+                <div className="border-t border-[#A3B197]/40 pt-3">
+                  <p className="font-semibold mb-2">
+                    Products ({previewData.products?.length ?? 0})
+                  </p>
+                  {previewData.products && previewData.products.length > 0 ? (
+                    <ul className="space-y-1.5 max-h-48 overflow-y-auto">
+                      {previewData.products.map((pr) => (
+                        <li
+                          key={pr.id}
+                          className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#EAF2EF]/60"
+                        >
+                          <span className="truncate font-medium">
+                            {pr.productName || pr.name}
+                          </span>
+                          <span className="font-mono font-bold text-[#2A2720] shrink-0 ml-2">
+                            ₹{Number(pr.price || 0).toLocaleString('en-IN')}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-[#78857F]">No products in this category yet.</p>
+                  )}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
       )}
     </div>
   )

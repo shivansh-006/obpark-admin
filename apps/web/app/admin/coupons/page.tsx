@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useState, useMemo, useRef, useCallback } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -52,6 +52,15 @@ export default function CouponsPage() {
   const [search, setSearch] = useState('')
   const [showFloatingFilters, setShowFloatingFilters] = useState(false)
   const [showForm, setShowForm] = useState(false)
+  const [showValidator, setShowValidator] = useState(false)
+  const [testCode, setTestCode] = useState('')
+  const [testSubtotal, setTestSubtotal] = useState('1500')
+  const [validationResult, setValidationResult] = useState<{
+    discount: number
+    finalTotal: number
+    code: string
+  } | null>(null)
+  const [validationError, setValidationError] = useState<string | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const gridRef = useRef<AgGridReact<Coupon>>(null)
   const qc = useQueryClient()
@@ -78,6 +87,26 @@ export default function CouponsPage() {
   const deleteCoupon = useMutation({
     mutationFn: (id: string) => api.delete<{ success: boolean }>(`/coupons/${id}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'coupons'] }),
+  })
+
+  const validateCoupon = useMutation({
+    mutationFn: (payload: { code: string; subtotal: number }) =>
+      api.post<{ coupon: Coupon; discount: number; finalTotal: number }>(
+        '/coupons/validate',
+        payload,
+      ),
+    onSuccess: (res) => {
+      setValidationError(null)
+      setValidationResult({
+        code: res.coupon?.code || testCode.toUpperCase(),
+        discount: res.discount,
+        finalTotal: res.finalTotal,
+      })
+    },
+    onError: (err: any) => {
+      setValidationResult(null)
+      setValidationError(err?.message || 'Coupon is invalid or expired.')
+    },
   })
 
   const handleDeleteCoupon = async (id: string, code: string) => {
@@ -396,13 +425,27 @@ export default function CouponsPage() {
           <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#2A2720]`}>
             Coupon List
           </h2>
-          <button
-            onClick={() => setShowForm(true)}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] transition-all shadow-xs"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Add Coupon</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setValidationResult(null)
+                setValidationError(null)
+                setShowValidator(true)
+              }}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#D5E24A] bg-[#101817] hover:bg-[#2A2720] transition-all shadow-xs"
+            >
+              <CheckCircle2 className="h-4 w-4" />
+              <span>Test Coupon</span>
+            </button>
+            <button
+              onClick={() => setShowForm(true)}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] transition-all shadow-xs"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Add Coupon</span>
+            </button>
+          </div>
         </div>
 
         {/* KPI cards — fluid stretching with CSS Grid auto-fit */}
@@ -659,6 +702,93 @@ export default function CouponsPage() {
                   className="px-4 py-2.5 rounded-lg text-sm border border-[#A3B197] font-medium text-[#263431] hover:bg-[#EAF2EF] transition-colors"
                 >
                   Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {showValidator && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xl w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
+                Test Coupon Code
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowValidator(false)}
+                className="text-xs text-[#78857F] hover:text-[#2A2720]"
+              >
+                Close
+              </button>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                validateCoupon.mutate({
+                  code: testCode.trim().toUpperCase(),
+                  subtotal: Number(testSubtotal) || 0,
+                })
+              }}
+              className="space-y-3"
+            >
+              <div>
+                <label className="block text-xs font-semibold text-[#263431] mb-1">Coupon Code</label>
+                <input
+                  required
+                  value={testCode}
+                  onChange={(e) => setTestCode(e.target.value.toUpperCase())}
+                  placeholder="WELCOME10"
+                  className="w-full px-3 py-2 text-xs font-mono text-[#263431] border border-[#A3B197] rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#263431] mb-1">
+                  Order Subtotal (₹)
+                </label>
+                <input
+                  required
+                  type="number"
+                  min={0}
+                  value={testSubtotal}
+                  onChange={(e) => setTestSubtotal(e.target.value)}
+                  className="w-full px-3 py-2 text-xs font-mono text-[#263431] border border-[#A3B197] rounded-lg"
+                />
+              </div>
+              {validationError && (
+                <p className="text-xs text-[#D94B45] bg-[#D94B45]/10 border border-[#D94B45]/30 rounded-lg p-2.5">
+                  {validationError}
+                </p>
+              )}
+              {validationResult && (
+                <div className="bg-[#23865A]/10 border border-[#23865A]/30 rounded-lg p-3 space-y-1 text-xs text-[#263431]">
+                  <p className="font-bold text-[#23865A]">
+                    Coupon {validationResult.code} is valid!
+                  </p>
+                  <p>
+                    Discount: <span className="font-mono font-bold">-₹{validationResult.discount}</span>
+                  </p>
+                  <p>
+                    Final Total: <span className="font-mono font-bold">₹{validationResult.finalTotal}</span>
+                  </p>
+                </div>
+              )}
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowValidator(false)}
+                  className="px-3 py-1.5 text-xs text-[#263431] hover:bg-[#EAF2EF] rounded-lg"
+                >
+                  Close
+                </button>
+                <button
+                  type="submit"
+                  disabled={validateCoupon.isPending}
+                  className="px-4 py-1.5 text-xs font-bold bg-[#101817] text-[#D5E24A] rounded-lg hover:bg-[#2A2720]"
+                >
+                  {validateCoupon.isPending ? 'Checking...' : 'Validate'}
                 </button>
               </div>
             </form>

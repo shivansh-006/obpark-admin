@@ -69,7 +69,7 @@ export function useProducts(filters: Record<string, string | number | undefined>
 export function useFeaturedProducts() {
   return useQuery({
     queryKey: ['products', 'featured'],
-    queryFn: () => api.get<Product[]>('/admin/products?limit=6'),
+    queryFn: () => api.get<ProductsResponse>('/admin/products?limit=6'),
     staleTime: 1000 * 60 * 5,
   })
 }

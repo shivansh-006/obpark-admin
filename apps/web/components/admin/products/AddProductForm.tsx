@@ -17,8 +17,7 @@ import { useCategories } from '@/hooks/useCategories'
 import { useVendors } from '@/hooks/useVendors'
 import { TaxMasterItem } from '@/hooks/useAdminProducts'
 import { HsnTaxSelect } from './HsnTaxSelect'
-import { useAuthStore } from '@/store/auth.store'
-import { getBaseUrl } from '@/lib/api'
+import { api } from '@/lib/api'
 import { getFullImageUrl, optimizeImageForUpload, slugifyProductId } from '@/lib/utils'
 import { microgrammaBold } from '@/lib/fonts'
 import { dialog } from '@/lib/dialog'
@@ -131,9 +130,6 @@ export function AddProductForm() {
 
     try {
       const uploaded: string[] = []
-      const token = useAuthStore.getState().accessToken
-      const apiUrl = getBaseUrl()
-
       const fileList = Array.from(files)
       for (let i = 0; i < fileList.length; i++) {
         const optimizedFile = await optimizeImageForUpload(fileList[i])
@@ -147,16 +143,7 @@ export function AddProductForm() {
         formData.append('slug', prodSlug)
         formData.append('index', String(images.length + i + 1))
 
-        const res = await fetch(`${apiUrl}/admin/media/upload`, {
-          method: 'POST',
-          credentials: 'include',
-          headers: {
-            ...(token && { Authorization: `Bearer ${token}` }),
-          },
-          body: formData,
-        })
-        if (!res.ok) throw new Error('Upload failed')
-        const data = await res.json()
+        const data = await api.post<{ url: string }>('/admin/media/upload', formData)
         uploaded.push(data.url)
       }
       setImages((prev) => [...prev, ...uploaded])
@@ -182,6 +169,11 @@ export function AddProductForm() {
 
   function removeImage(url: string) {
     setImages((prev) => prev.filter((i) => i !== url))
+    const uploadsIdx = url ? url.indexOf('/uploads/') : -1
+    if (uploadsIdx !== -1) {
+      const relativePath = url.slice(uploadsIdx)
+      api.delete(`/admin/media?path=${encodeURIComponent(relativePath)}`).catch(() => {})
+    }
   }
 
   const handlePublish = () => {

@@ -7,7 +7,8 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { PayoutsService, SettleShipmentDto } from './payouts.service';
+import { PayoutsService } from './payouts.service';
+import { SettleShipmentDto } from './payouts.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';

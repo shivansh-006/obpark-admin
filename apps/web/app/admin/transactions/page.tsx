@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useState, useMemo, useRef, useCallback } from 'react'
 import {
@@ -54,6 +54,14 @@ export default function TransactionsPage() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [showFloatingFilters, setShowFloatingFilters] = useState(false)
+  const [selectedTx, setSelectedTx] = useState<TransactionItem | null>(null)
+  const [showAddMethod, setShowAddMethod] = useState(false)
+  const [paymentMethod, setPaymentMethod] = useState({
+    label: 'Razorpay / UPI Gateway',
+    last4: '2345',
+    holder: 'OBPARK Merchant',
+  })
+  const [methodForm, setMethodForm] = useState({ label: '', last4: '', holder: '' })
   const gridRef = useRef<AgGridReact<TransactionItem>>(null)
 
   const { data: summary, isLoading: isSummaryLoading } = useTransactionSummary()
@@ -149,11 +157,11 @@ export default function TransactionsPage() {
     )
   }, [])
 
-  const ActionCellRenderer = useCallback(() => {
+  const ActionCellRenderer = useCallback((props: CustomCellRendererProps<TransactionItem>) => {
     return (
       <div className="flex items-center justify-center w-full h-full">
         <button
-          onClick={() => {}}
+          onClick={() => props.data && setSelectedTx(props.data)}
           className="text-[#2A2720] hover:text-[#101817] text-xs font-semibold hover:underline"
           type="button"
         >
@@ -299,14 +307,21 @@ export default function TransactionsPage() {
               <MoreVertical className="h-4 w-4 text-[#78857F]" />
             </div>
             <div className="rounded-xl p-4 text-white mb-3 border border-[#2A2720]" style={{ background: 'linear-gradient(135deg, #101817 0%, #2A2720 100%)' }}>
-              <p className="text-xs text-[#D5E24A] font-semibold mb-4">Razorpay / UPI Gateway</p>
-              <p className="text-lg tracking-widest mb-3 font-mono text-white">•••• •••• •••• 2345</p>
+              <p className="text-xs text-[#D5E24A] font-semibold mb-4">{paymentMethod.label}</p>
+              <p className="text-lg tracking-widest mb-3 font-mono text-white">•••• •••• •••• {paymentMethod.last4}</p>
               <div className="flex justify-between text-xs">
-                <span className="font-michroma text-white/90">OBPARK Merchant</span>
-                <span className="bg-[#D5E24A] text-[#2A2720] px-2 py-0.5 rounded text-[10px] font-bold">Active</span>
+                <span className="font-michroma text-white/90">{paymentMethod.holder}</span>
+                <span className="bg-[#D5E24A] text-[#2A2720] px-2 py-0.5 rounded text-[10px] font-bold">Active (Demo)</span>
               </div>
             </div>
-            <button className="w-full py-2.5 rounded-xl border border-[#A3B197] bg-[#D5E24A] hover:bg-[#C6D43B] text-xs font-bold text-[#2A2720] transition-colors flex items-center justify-center gap-1.5 shadow-2xs">
+            <button
+              type="button"
+              onClick={() => {
+                setMethodForm({ ...paymentMethod })
+                setShowAddMethod(true)
+              }}
+              className="w-full py-2.5 rounded-xl border border-[#A3B197] bg-[#D5E24A] hover:bg-[#C6D43B] text-xs font-bold text-[#2A2720] transition-colors flex items-center justify-center gap-1.5 shadow-2xs"
+            >
               <Plus className="h-4 w-4" /> Add Payment Method
             </button>
           </div>
@@ -430,6 +445,114 @@ export default function TransactionsPage() {
           </div>
         </div>
       </div>
+
+      {/* Transaction Details Modal */}
+      {selectedTx && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xl w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
+                Transaction Details
+              </h3>
+              <button
+                type="button"
+                onClick={() => setSelectedTx(null)}
+                className="text-xs text-[#78857F] hover:text-[#2A2720]"
+              >
+                Close
+              </button>
+            </div>
+            <div className="space-y-2 text-xs text-[#263431]">
+              <div className="flex justify-between py-1.5 border-b border-[#A3B197]/30">
+                <span className="text-[#78857F]">Customer</span>
+                <span className="font-semibold">{selectedTx.name || '—'}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-[#A3B197]/30">
+                <span className="text-[#78857F]">Date</span>
+                <span className="font-mono">{selectedTx.date || '—'}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-[#A3B197]/30">
+                <span className="text-[#78857F]">Method</span>
+                <span className="font-semibold">{selectedTx.method || '—'}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-[#A3B197]/30">
+                <span className="text-[#78857F]">Status</span>
+                <span className="font-bold text-[#2A2720]">{selectedTx.status}</span>
+              </div>
+              <div className="flex justify-between py-1.5">
+                <span className="text-[#78857F]">Amount</span>
+                <span className="font-mono font-bold text-[#2A2720]">
+                  ₹{Number(selectedTx.total || 0).toLocaleString('en-IN')}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Payment Method Modal (Demo local state) */}
+      {showAddMethod && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xl w-full max-w-md p-6 space-y-4">
+            <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
+              Update Payment Method (Demo)
+            </h3>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                setPaymentMethod({
+                  label: methodForm.label.trim() || 'Razorpay / UPI Gateway',
+                  last4: methodForm.last4.trim().slice(-4) || '2345',
+                  holder: methodForm.holder.trim() || 'OBPARK Merchant',
+                })
+                setShowAddMethod(false)
+              }}
+              className="space-y-3"
+            >
+              <div>
+                <label className="block text-xs font-semibold text-[#263431] mb-1">Gateway Label</label>
+                <input
+                  value={methodForm.label}
+                  onChange={(e) => setMethodForm((p) => ({ ...p, label: e.target.value }))}
+                  className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#263431] mb-1">Last 4 Digits</label>
+                <input
+                  maxLength={4}
+                  value={methodForm.last4}
+                  onChange={(e) => setMethodForm((p) => ({ ...p, last4: e.target.value }))}
+                  className="w-full px-3 py-2 text-xs font-mono text-[#263431] border border-[#A3B197] rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#263431] mb-1">Account Holder</label>
+                <input
+                  value={methodForm.holder}
+                  onChange={(e) => setMethodForm((p) => ({ ...p, holder: e.target.value }))}
+                  className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-lg"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#A3B197]/40">
+                <button
+                  type="button"
+                  onClick={() => setShowAddMethod(false)}
+                  className="px-3 py-1.5 text-xs text-[#263431] hover:bg-[#EAF2EF] rounded-lg"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 text-xs font-bold bg-[#101817] text-[#D5E24A] rounded-lg hover:bg-[#2A2720]"
+                >
+                  Save Method
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

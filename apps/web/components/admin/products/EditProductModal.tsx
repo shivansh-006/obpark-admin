@@ -5,8 +5,7 @@ import { X, Loader2, Trash2, Upload, AlertCircle, CheckCircle2, Sparkles } from 
 import { AdminProduct, useUpdateProduct, TaxMasterItem } from '@/hooks/useAdminProducts'
 import { useCategories } from '@/hooks/useCategories'
 import { useVendors } from '@/hooks/useVendors'
-import { useAuthStore } from '@/store/auth.store'
-import { getBaseUrl } from '@/lib/api'
+import { api } from '@/lib/api'
 import { getFullImageUrl, optimizeImageForUpload, slugifyProductId } from '@/lib/utils'
 import { microgrammaBold } from '@/lib/fonts'
 import { dialog } from '@/lib/dialog'
@@ -74,6 +73,7 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
   const [errorMessage, setErrorMessage] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [selectedGstRate, setSelectedGstRate] = useState<number>(Number(product.gstRate ?? 18))
+  const [removedUploads, setRemovedUploads] = useState<string[]>([])
 
   // Real-time calculation: Base Cost + GST = Final Selling Price
   const calculations = useMemo(() => {
@@ -116,9 +116,6 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
 
     try {
       const uploaded: string[] = []
-      const token = useAuthStore.getState().accessToken
-      const apiUrl = getBaseUrl()
-
       const fileList = Array.from(files)
       for (let i = 0; i < fileList.length; i++) {
         const file = await optimizeImageForUpload(fileList[i])
@@ -132,16 +129,7 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
         formData.append('type', 'product')
         formData.append('slug', prodSlug)
         formData.append('index', String(images.length + i + 1))
-        const res = await fetch(`${apiUrl}/admin/media/upload`, {
-          method: 'POST',
-          credentials: 'include',
-          headers: {
-            ...(token && { Authorization: `Bearer ${token}` }),
-          },
-          body: formData,
-        })
-        if (!res.ok) throw new Error('Upload failed')
-        const data = await res.json()
+        const data = await api.post<{ url: string }>('/admin/media/upload', formData)
         uploaded.push(data.url)
       }
       setImages((prev) => [...prev, ...uploaded])
@@ -180,7 +168,11 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
   }
 
   const handleRemoveImage = (indexToRemove: number) => {
+    const targetUrl = images[indexToRemove]
     setImages((prev) => prev.filter((_, idx) => idx !== indexToRemove))
+    if (targetUrl && targetUrl.includes('/uploads/')) {
+      setRemovedUploads((prev) => [...prev, targetUrl])
+    }
   }
 
   const handleSave = async (e: React.FormEvent) => {
@@ -236,6 +228,14 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
           shippingInformation: form.shippingInformation.trim() || undefined,
         },
       })
+      for (const removedUrl of removedUploads) {
+        if (images.includes(removedUrl)) continue
+        const uploadsIdx = removedUrl.indexOf('/uploads/')
+        if (uploadsIdx !== -1) {
+          const relativePath = removedUrl.slice(uploadsIdx)
+          api.delete(`/admin/media?path=${encodeURIComponent(relativePath)}`).catch(() => {})
+        }
+      }
       onClose()
     } catch (err: any) {
       setErrorMessage(err?.message || 'Failed to update product')

@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Param, Body } from '@nestjs/common';
-import { DispatchService, ConfirmDispatchDto } from './dispatch.service';
+import { DispatchService } from './dispatch.service';
+import { ConfirmDispatchDto } from './dispatch.dto';
 
 @Controller('dispatch')
 export class DispatchController {

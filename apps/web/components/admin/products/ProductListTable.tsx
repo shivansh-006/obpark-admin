@@ -40,7 +40,10 @@ const obparkGridTheme = createObparkGridTheme({
 })
 
 export function ProductListTable() {
-  const [quickFilterText, setQuickFilterText] = useState('')
+  const [quickFilterText, setQuickFilterText] = useState(() => {
+    if (typeof window === 'undefined') return ''
+    return new URLSearchParams(window.location.search).get('category') || ''
+  })
   const [showFloatingFilters, setShowFloatingFilters] = useState(false)
   const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(null)
   const [filteredCount, setFilteredCount] = useState<number | null>(null)

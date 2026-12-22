@@ -92,7 +92,7 @@ export function CustomerDetailPanel({ customer, onClose }: CustomerDetailPanelPr
                 <ShoppingBag className="h-3.5 w-3.5 text-[#2A2720]" />
                 <span>Orders</span>
               </div>
-              <p className="text-lg font-bold text-[#263431]">{customer.orderCount}</p>
+              <p className="text-lg font-bold text-[#263431]">{customer.orderCount ?? 0}</p>
             </div>
             <div className="bg-[#EAF2EF]/70 border border-[#A3B197]/50 rounded-lg p-3">
               <div className="flex items-center gap-1.5 text-xs text-[#78857F] mb-1">
@@ -100,7 +100,7 @@ export function CustomerDetailPanel({ customer, onClose }: CustomerDetailPanelPr
                 <span>Total Spend</span>
               </div>
               <p className="text-lg font-bold text-[#23865A]">
-                ₹{customer.totalSpend.toLocaleString('en-IN')}
+                ₹{Number(customer.totalSpend ?? 0).toLocaleString('en-IN')}
               </p>
             </div>
           </div>

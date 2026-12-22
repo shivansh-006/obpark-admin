@@ -132,8 +132,18 @@ export class ShipmentsService {
       throw new NotFoundException(`Shipment ${id} not found`);
     }
 
-    const cleanCourier = dto.courierName.trim();
-    const cleanTracking = dto.trackingNumber.trim().toUpperCase();
+    const cleanCourier =
+      typeof dto?.courierName === 'string' ? dto.courierName.trim() : '';
+    const cleanTracking =
+      typeof dto?.trackingNumber === 'string'
+        ? dto.trackingNumber.trim().toUpperCase()
+        : '';
+
+    if (!cleanCourier || !cleanTracking) {
+      throw new BadRequestException(
+        'Courier name and tracking number are required',
+      );
+    }
 
     const updated = await this.prisma.vendorShipment.update({
       where: { id },
