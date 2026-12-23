@@ -1,21 +1,43 @@
 'use client'
 
 import { useState } from 'react'
-import { useMutation } from '@tanstack/react-query'
-import { UserPlus, Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { UserPlus, Loader2, CheckCircle2, AlertCircle, Shield, Users } from 'lucide-react'
 import { api } from '@/lib/api'
 import { microgrammaBold } from '@/lib/fonts'
 
+interface AdminAccount {
+  id: string
+  email: string
+  name: string
+  role: string
+  createdAt?: string
+}
+
 interface RegisterResponse {
-  user: { id: string; email: string; name: string; role: string }
+  user: AdminAccount
   message: string
 }
 
-export function AddAdminCard() {
+interface AddAdminCardProps {
+  currentUserRole?: string
+}
+
+const SUPER_ADMIN_ROLES = new Set(['SUPER_ADMIN', 'SUPER_ADMIN_OBPARK'])
+
+export function AddAdminCard({ currentUserRole }: AddAdminCardProps) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const queryClient = useQueryClient()
+
+  const canCreateAdmin = Boolean(currentUserRole && SUPER_ADMIN_ROLES.has(currentUserRole))
+
+  const { data: adminsData, isLoading: adminsLoading } = useQuery<{ admins: AdminAccount[] }>({
+    queryKey: ['admin', 'list'],
+    queryFn: () => api.get<{ admins: AdminAccount[] }>('/auth/admins'),
+  })
 
   const registerAdmin = useMutation({
     mutationFn: (payload: { name: string; email: string; password: string }) =>
@@ -24,6 +46,7 @@ export function AddAdminCard() {
       setName('')
       setEmail('')
       setPassword('')
+      queryClient.invalidateQueries({ queryKey: ['admin', 'list'] })
       setFeedback({
         type: 'success',
         text: res?.message || 'Admin account created successfully.',
@@ -48,90 +71,150 @@ export function AddAdminCard() {
     })
   }
 
-  return (
-    <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-6 shadow-xs space-y-4">
-      <div className="flex items-center gap-2.5">
-        <div className="w-9 h-9 rounded-xl bg-[#101817] text-[#D5E24A] flex items-center justify-center shrink-0">
-          <UserPlus className="w-4 h-4" />
-        </div>
-        <div>
-          <h3 className={`text-sm font-bold text-[#2A2720] ${microgrammaBold.className}`}>
-            Create Admin Account
-          </h3>
-          <p className="text-xs text-[#78857F]">
-            Provision a new OBPark administrator with console access.
-          </p>
-        </div>
-      </div>
+  const admins = adminsData?.admins ?? []
 
-      {feedback && (
-        <div
-          className={`flex items-center gap-2 p-3 rounded-xl text-xs border ${
-            feedback.type === 'success'
-              ? 'bg-[#23865A]/12 border-[#23865A]/30 text-[#23865A]'
-              : 'bg-[#D94B45]/12 border-[#D94B45]/30 text-[#D94B45]'
-          }`}
-        >
-          {feedback.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-          ) : (
-            <AlertCircle className="w-4 h-4 shrink-0" />
+  return (
+    <div className="space-y-6">
+      {canCreateAdmin && (
+        <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-6 shadow-xs space-y-4">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-[#101817] text-[#D5E24A] flex items-center justify-center shrink-0">
+              <UserPlus className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className={`text-sm font-bold text-[#2A2720] ${microgrammaBold.className}`}>
+                Create Admin Account
+              </h3>
+              <p className="text-xs text-[#78857F]">
+                Provision a new OBPark administrator with console access.
+              </p>
+            </div>
+          </div>
+
+          {feedback && (
+            <div
+              className={`flex items-center gap-2 p-3 rounded-xl text-xs border ${
+                feedback.type === 'success'
+                  ? 'bg-[#23865A]/12 border-[#23865A]/30 text-[#23865A]'
+                  : 'bg-[#D94B45]/12 border-[#D94B45]/30 text-[#D94B45]'
+              }`}
+            >
+              {feedback.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0" />
+              )}
+              <span>{feedback.text}</span>
+            </div>
           )}
-          <span>{feedback.text}</span>
+
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label className="block text-xs font-semibold text-[#263431] mb-1">Full Name</label>
+              <input
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Jane Doe"
+                className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-xl focus:outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#263431] mb-1">Email</label>
+              <input
+                required
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin2@obpark.in"
+                className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-xl focus:outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#263431] mb-1">
+                Temp Password (min 6)
+              </label>
+              <input
+                required
+                type="password"
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••"
+                className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-xl focus:outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50"
+              />
+            </div>
+            <div className="sm:col-span-3 flex justify-end pt-1">
+              <button
+                type="submit"
+                disabled={registerAdmin.isPending}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#101817] text-[#D5E24A] hover:bg-[#2A2720] transition-colors disabled:opacity-60"
+              >
+                {registerAdmin.isPending ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <UserPlus className="w-3.5 h-3.5" />
+                )}
+                {registerAdmin.isPending ? 'Creating...' : 'Create Admin'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-        <div>
-          <label className="block text-xs font-semibold text-[#263431] mb-1">Full Name</label>
-          <input
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Jane Doe"
-            className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-xl focus:outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50"
-          />
+      <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-6 shadow-xs space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-[#EAF2EF] text-[#2A2720] flex items-center justify-center shrink-0">
+              <Users className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className={`text-sm font-bold text-[#2A2720] ${microgrammaBold.className}`}>
+                Admin Accounts
+              </h3>
+              <p className="text-xs text-[#78857F]">
+                Active administrators with console access.
+              </p>
+            </div>
+          </div>
+          <span className="text-xs font-semibold text-[#78857F]">
+            {admins.length} {admins.length === 1 ? 'account' : 'accounts'}
+          </span>
         </div>
-        <div>
-          <label className="block text-xs font-semibold text-[#263431] mb-1">Email</label>
-          <input
-            required
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="admin2@obpark.in"
-            className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-xl focus:outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50"
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-semibold text-[#263431] mb-1">
-            Temp Password (min 6)
-          </label>
-          <input
-            required
-            type="password"
-            minLength={6}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••"
-            className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-xl focus:outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50"
-          />
-        </div>
-        <div className="sm:col-span-3 flex justify-end pt-1">
-          <button
-            type="submit"
-            disabled={registerAdmin.isPending}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#101817] text-[#D5E24A] hover:bg-[#2A2720] transition-colors disabled:opacity-60"
-          >
-            {registerAdmin.isPending ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <UserPlus className="w-3.5 h-3.5" />
-            )}
-            {registerAdmin.isPending ? 'Creating...' : 'Create Admin'}
-          </button>
-        </div>
-      </form>
+
+        {adminsLoading ? (
+          <div className="text-xs text-[#78857F] py-4">Loading admin accounts...</div>
+        ) : admins.length === 0 ? (
+          <div className="text-xs text-[#78857F] py-4">No admin accounts found.</div>
+        ) : (
+          <div className="divide-y divide-[#A3B197]/30 border border-[#A3B197]/40 rounded-xl overflow-hidden">
+            {admins.map((admin) => (
+              <div
+                key={admin.id}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 bg-white hover:bg-[#EAF2EF]/40 transition-colors"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[#2A2720] truncate">
+                    {admin.name || 'Admin User'}
+                  </p>
+                  <p className="text-xs text-[#78857F] truncate">{admin.email}</p>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#D5E24A]/35 text-[#2A2720] border border-[#A3B197]">
+                    <Shield className="w-3 h-3" />
+                    {admin.role}
+                  </span>
+                  {admin.createdAt && (
+                    <span className="text-[11px] text-[#78857F]">
+                      {new Date(admin.createdAt).toLocaleDateString('en-IN')}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

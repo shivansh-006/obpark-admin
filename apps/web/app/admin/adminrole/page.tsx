@@ -47,7 +47,7 @@ export default function AdminRolePage() {
               isEditing={isEditing}
               setIsEditing={setIsEditing}
             />
-            <AddAdminCard />
+            <AddAdminCard currentUserRole={profile?.role} />
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import {
   Controller,
+  Get,
   Post,
   Patch,
   Body,
@@ -24,7 +25,7 @@ export class AuthController {
   constructor(private authService: AuthService) {}
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
+  @Roles('SUPER_ADMIN', 'SUPER_ADMIN_OBPARK')
   @Post('register')
   async register(@Body() dto: RegisterDto) {
     const result = await this.authService.register(
@@ -33,6 +34,13 @@ export class AuthController {
       dto.name,
     );
     return { user: result.user, message: 'Admin user created successfully' };
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN')
+  @Get('admins')
+  async listAdmins() {
+    return this.authService.listAdmins();
   }
 
   @Post('login')

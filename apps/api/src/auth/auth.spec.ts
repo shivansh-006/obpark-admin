@@ -1,15 +1,17 @@
-import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
+import { ExecutionContext, ForbiddenException, UnauthorizedException } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import type { Request, Response } from 'express';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { RolesGuard } from './roles.guard';
 import { env } from '../config/env';
 
 describe('AuthService & AuthController security', () => {
   let prisma: {
-    user: { findFirst: jest.Mock; findUnique: jest.Mock };
+    user: { findFirst: jest.Mock; findUnique: jest.Mock; findMany: jest.Mock };
     session: {
       create: jest.Mock;
       findUnique: jest.Mock;
@@ -25,6 +27,7 @@ describe('AuthService & AuthController security', () => {
       user: {
         findFirst: jest.fn(),
         findUnique: jest.fn(),
+        findMany: jest.fn(),
       },
       session: {
         create: jest.fn().mockResolvedValue({ id: 'sess-1' }),
@@ -198,5 +201,48 @@ describe('AuthService & AuthController security', () => {
         res,
       ),
     ).rejects.toThrow(UnauthorizedException);
+  });
+
+  it('restricts POST /auth/register to SUPER_ADMIN roles and blocks ADMIN_OBPARK', () => {
+    const guard = new RolesGuard(new Reflector());
+    const makeCtx = (role: string) =>
+      ({
+        getHandler: () => AuthController.prototype.register,
+        getClass: () => AuthController,
+        switchToHttp: () => ({ getRequest: () => ({ user: { role } }) }),
+      }) as unknown as ExecutionContext;
+
+    expect(guard.canActivate(makeCtx('SUPER_ADMIN'))).toBe(true);
+    expect(guard.canActivate(makeCtx('SUPER_ADMIN_OBPARK'))).toBe(true);
+    expect(guard.canActivate(makeCtx('ADMIN_OBPARK'))).toBe(false);
+    expect(guard.canActivate(makeCtx('ADMIN'))).toBe(false);
+  });
+
+  it('lists ObPark admin users without passwordHash', async () => {
+    const rows = [
+      {
+        id: 'a-1',
+        email: 'admin@obpark.in',
+        name: 'Primary Admin',
+        role: 'ADMIN_OBPARK',
+        createdAt: new Date('2026-12-23T00:00:00Z'),
+      },
+    ];
+    prisma.user.findMany.mockResolvedValueOnce(rows);
+
+    const res = await authController.listAdmins();
+
+    expect(prisma.user.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          role: true,
+          createdAt: true,
+        },
+      }),
+    );
+    expect(res).toEqual({ admins: rows });
   });
 });

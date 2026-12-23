@@ -1,6 +1,6 @@
 'use client'
 
-import { Pencil, Copy, Check, ShieldCheck, Mail, Phone, MapPin } from 'lucide-react'
+import { Pencil, Copy, Check, ShieldCheck, Mail, Phone, MapPin, User, Camera } from 'lucide-react'
 import { useState } from 'react'
 import type { AdminProfile } from './types'
 import { microgrammaBold } from '@/lib/fonts'
@@ -90,14 +90,26 @@ export function ProfileCard({ profile, isLoading, onEdit }: ProfileCardProps) {
                 className="w-20 h-20 rounded-full object-cover border-2 border-[#A3B197] shadow-xs"
               />
             ) : (
-              <div className="w-20 h-20 rounded-full bg-[#101817] text-[#D5E24A] flex items-center justify-center text-2xl font-bold font-michroma ring-4 ring-[#D5E24A]/35 shadow-xs">
-                {getInitials()}
+              <div className="w-20 h-20 rounded-full bg-[#101817] text-[#D5E24A] flex items-center justify-center ring-4 ring-[#D5E24A]/35 shadow-xs">
+                <User className="w-9 h-9" />
               </div>
             )}
-            <span
-              className="absolute bottom-0 right-0 w-4 h-4 bg-[#23865A] border-2 border-white rounded-full shadow-2xs"
-              title="Active Account"
-            />
+            {onEdit ? (
+              <button
+                type="button"
+                onClick={onEdit}
+                title="Change Profile Photo"
+                aria-label="Change Profile Photo"
+                className="absolute -bottom-0.5 -right-0.5 w-7 h-7 bg-[#D5E24A] hover:bg-[#C6D43B] text-[#2A2720] border-2 border-white rounded-full shadow-2xs flex items-center justify-center transition-colors"
+              >
+                <Camera className="w-3.5 h-3.5" />
+              </button>
+            ) : (
+              <span
+                className="absolute bottom-0 right-0 w-4 h-4 bg-[#23865A] border-2 border-white rounded-full shadow-2xs"
+                title="Active Account"
+              />
+            )}
           </div>
 
           <h4 className="text-base font-bold text-[#2A2720] font-michroma">{fullName}</h4>

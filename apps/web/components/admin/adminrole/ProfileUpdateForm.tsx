@@ -1,13 +1,14 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Upload, Trash2, Pencil, Check, X, Loader2 } from 'lucide-react'
+import { Upload, Trash2, Pencil, Check, X, Loader2, User, Camera } from 'lucide-react'
 import { useUpdateProfile } from '@/hooks/useProfile'
 import type { AdminProfile } from './types'
 import { microgrammaBold } from '@/lib/fonts'
 import { useAuthStore } from '@/store/auth.store'
 import { dialog } from '@/lib/dialog'
 import { api } from '@/lib/api'
+import { getFullImageUrl } from '@/lib/utils'
 
 interface ProfileUpdateFormProps {
   profile?: AdminProfile
@@ -199,22 +200,37 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
 
       {/* Avatar Section */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-[#EAF2EF]/70 border border-[#A3B197]/50">
-        <div className="relative w-16 h-16 rounded-full bg-[#EAF2EF] shrink-0 overflow-hidden border border-[#A3B197]">
-          {uploading ? (
-            <div className="w-full h-full flex items-center justify-center bg-[#EAF2EF]">
-              <Loader2 className="h-6 w-6 animate-spin text-[#2A2720]" />
-            </div>
-          ) : profileImage ? (
-            <img
-              src={profileImage}
-              alt="Profile"
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full bg-[#101817] text-[#D5E24A] flex items-center justify-center font-bold text-lg font-michroma">
-              {getInitials()}
-            </div>
-          )}
+        <div className="relative shrink-0">
+          <div className="w-16 h-16 rounded-full bg-[#EAF2EF] overflow-hidden border border-[#A3B197]">
+            {uploading ? (
+              <div className="w-full h-full flex items-center justify-center bg-[#EAF2EF]">
+                <Loader2 className="h-6 w-6 animate-spin text-[#2A2720]" />
+              </div>
+            ) : profileImage ? (
+              <img
+                src={getFullImageUrl(profileImage)}
+                alt="Profile"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full bg-[#101817] text-[#D5E24A] flex items-center justify-center">
+                <User className="w-7 h-7" />
+              </div>
+            )}
+          </div>
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => {
+              if (!editing) setEditing(true)
+              fileInputRef.current?.click()
+            }}
+            title="Upload Photo"
+            aria-label="Upload profile photo"
+            className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#D5E24A] hover:bg-[#C6D43B] text-[#2A2720] border-2 border-white flex items-center justify-center shadow-2xs transition-colors disabled:opacity-50"
+          >
+            <Camera className="w-3 h-3" />
+          </button>
         </div>
 
         <input

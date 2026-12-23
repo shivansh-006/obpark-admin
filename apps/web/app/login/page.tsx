@@ -39,8 +39,8 @@ function LoginForm() {
 
   return (
     <div className="w-full max-w-md bg-white border border-[#A3B197]/50 rounded-2xl p-8 shadow-sm">
-      {/* Mobile-only brand mark */}
-      <div className="lg:hidden mb-8 flex flex-col items-center">
+      {/* Brand mark above sign-in box */}
+      <div className="mb-8 flex flex-col items-center">
         <div className="flex items-center gap-3 mb-2">
           <Image
             src="/obpark-icon.png"
@@ -195,32 +195,11 @@ export default function LoginPage() {
 
       {/* Left — Dark Spatial Brand Panel (#101817) */}
       <div
-        className="hidden lg:flex lg:w-[46%] relative flex-col justify-between overflow-hidden px-12 py-10"
+        className="hidden lg:flex lg:w-1/2 relative flex-col justify-center overflow-hidden px-12 py-10"
         style={{ background: '#101817' }}
       >
-        <div className="flex items-center gap-3.5">
-          <Image
-            src="/obpark-icon.png"
-            alt="OBPARK Icon"
-            width={38}
-            height={34}
-            className="h-9 w-auto object-contain"
-            priority
-            unoptimized
-          />
-          <Image
-            src="/obpark-white-logo.png"
-            alt="OBPARK INC — The Future of Spatial Computing"
-            width={220}
-            height={34}
-            className="h-9 w-auto object-contain"
-            priority
-            unoptimized
-          />
-        </div>
-
         {/* Signature: perspective route with waypoints for the three product pillars */}
-        <div className="relative flex-1 my-8">
+        <div className="relative h-[460px] w-full my-4">
           <svg
             viewBox="0 0 400 480"
             className="absolute inset-0 w-full h-full"
@@ -277,23 +256,10 @@ export default function LoginPage() {
             ))}
           </div>
         </div>
-
-        <div className="space-y-3">
-          <p className="text-sm text-[#D0DDD4] leading-relaxed max-w-xs">
-            Smart Vehicle, Commerce and Spatial Operations Management.
-          </p>
-          <div className="flex items-center gap-2 text-xs text-[#839D92]">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D5E24A] opacity-55" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#D5E24A]" />
-            </span>
-            <span className="text-[#D0DDD4]/80 font-medium">Spatial Computing Command</span>
-          </div>
-        </div>
       </div>
 
       {/* Right — login form */}
-      <div className="flex-1 flex items-center justify-center px-6 py-12 bg-[#D0DDD4]">
+      <div className="w-full lg:w-1/2 flex items-center justify-center px-6 py-12 bg-[#D0DDD4]">
         <Suspense fallback={<div className="w-full max-w-sm text-center text-sm text-[#78857F]">Loading…</div>}>
           <LoginForm />
         </Suspense>

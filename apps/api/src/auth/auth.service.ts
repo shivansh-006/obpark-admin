@@ -44,6 +44,21 @@ export class AuthService {
     return { user };
   }
 
+  async listAdmins() {
+    const admins = await this.prisma.user.findMany({
+      where: { role: { in: ALLOWED_OBPARK_ROLES as any } },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        createdAt: true,
+      },
+    });
+    return { admins };
+  }
+
   async login(email: string, password: string) {
     const cleanEmail = email.trim().toLowerCase();
     const user =
