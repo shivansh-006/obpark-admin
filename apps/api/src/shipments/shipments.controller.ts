@@ -9,6 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ShipmentsService } from './shipments.service';
+import { OverrideDispatchDto } from './shipments.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -37,15 +38,7 @@ export class ShipmentsController {
   }
 
   @Patch(':id/override')
-  override(
-    @Param('id') id: string,
-    @Body()
-    dto: {
-      courierName: string;
-      trackingNumber: string;
-      courierWebsite?: string;
-    },
-  ) {
+  override(@Param('id') id: string, @Body() dto: OverrideDispatchDto) {
     return this.shipmentsService.overrideDispatch(id, dto);
   }
 

@@ -13,16 +13,16 @@ import {
   CheckCircle2,
   Clock,
   AlertCircle,
+  RefreshCw,
 } from 'lucide-react'
 import {
   ColDef,
   ModuleRegistry,
   AllCommunityModule,
-  themeQuartz,
-  GridReadyEvent,
 } from 'ag-grid-community'
 import { AgGridReact, CustomCellRendererProps } from 'ag-grid-react'
 import { microgrammaBold } from '@/lib/fonts'
+import { createObparkGridTheme } from '@/lib/theme'
 import { Header } from '@/components/admin/layout/Header'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { useTransactions, useTransactionSummary } from '@/hooks/useTransactions'
@@ -30,24 +30,15 @@ import { useTransactions, useTransactionSummary } from '@/hooks/useTransactions'
 // Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule])
 
-// Custom AG Grid theme matching OBPARK branding
-const obparkGridTheme = themeQuartz.withParams({
-  accentColor: '#074139',
-  headerBackgroundColor: '#E6F5F2',
-  headerTextColor: '#074139',
-  headerFontWeight: 700,
+// Custom AG Grid theme matching OBPARK INC board palette
+const obparkGridTheme = createObparkGridTheme({
   headerFontSize: 12,
   fontSize: 12,
-  borderColor: '#CAEDE6',
-  borderRadius: 12,
-  browserColorScheme: 'light',
-  rowHoverColor: '#F0FAF5',
-  selectedRowBackgroundColor: '#E6F5F2',
   rowHeight: 48,
   headerHeight: 40,
 })
 
-const TABS = ['All order', 'Complete', 'Pending', 'Failed']
+const TABS = ['All order', 'Complete', 'Pending', 'Failed', 'Cancelled', 'Refunded']
 
 interface TransactionItem {
   id: string
@@ -64,10 +55,22 @@ export default function TransactionsPage() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [showFloatingFilters, setShowFloatingFilters] = useState(false)
+  const [selectedTx, setSelectedTx] = useState<TransactionItem | null>(null)
+  const [showAddMethod, setShowAddMethod] = useState(false)
+  const [paymentMethod, setPaymentMethod] = useState({
+    label: 'Razorpay / UPI Gateway',
+    last4: '2345',
+    holder: 'OBPARK Merchant',
+  })
+  const [methodForm, setMethodForm] = useState({ label: '', last4: '', holder: '' })
   const gridRef = useRef<AgGridReact<TransactionItem>>(null)
 
-  const { data: summary, isLoading: isSummaryLoading } = useTransactionSummary()
-  const { data, isLoading, isError } = useTransactions()
+  const { data: summary, isLoading: isSummaryLoading, isFetching: isSummaryFetching, refetch: refetchSummary } = useTransactionSummary()
+  const { data, isLoading, isError, isFetching: isTxFetching, refetch: refetchTransactions } = useTransactions()
+  const isRefreshing = isSummaryFetching || isTxFetching
+  const handleRefresh = useCallback(async () => {
+    await Promise.all([refetchTransactions(), refetchSummary()])
+  }, [refetchTransactions, refetchSummary])
   const transactions = (data?.transactions ?? []) as TransactionItem[]
 
   const filtered = useMemo(() => {
@@ -88,7 +91,7 @@ export default function TransactionsPage() {
     const id = t?.customerId?.slice(0, 8) ?? '—'
     return (
       <div className="flex items-center w-full h-full">
-        <span className="font-mono text-xs text-gray-700 bg-gray-100 px-2 py-0.5 rounded border border-gray-200 truncate">
+        <span className="font-mono text-xs text-[#263431] bg-[#EAF2EF] px-2 py-0.5 rounded border border-[#A3B197]/60 truncate">
           {id}
         </span>
       </div>
@@ -98,7 +101,7 @@ export default function TransactionsPage() {
   const NameCellRenderer = useCallback((props: CustomCellRendererProps<TransactionItem>) => {
     const name = props.value || '—'
     return (
-      <div className="flex items-center w-full h-full font-semibold text-gray-800 text-sm truncate" title={name}>
+      <div className="flex items-center w-full h-full font-semibold text-[#263431] text-sm truncate" title={name}>
         {name}
       </div>
     )
@@ -108,7 +111,7 @@ export default function TransactionsPage() {
     const val = props.value
     const d = val ? new Date(val).toLocaleDateString('en-IN') : '—'
     return (
-      <div className="flex items-center w-full h-full text-gray-600 font-mono text-sm">
+      <div className="flex items-center w-full h-full text-[#78857F] font-mono text-sm">
         {d}
       </div>
     )
@@ -117,7 +120,7 @@ export default function TransactionsPage() {
   const TotalCellRenderer = useCallback((props: CustomCellRendererProps<TransactionItem>) => {
     const num = Number(props.value ?? 0)
     return (
-      <div className="flex items-center w-full h-full font-bold text-gray-800 font-mono text-sm">
+      <div className="flex items-center w-full h-full font-bold text-[#263431] font-mono text-sm">
         ₹{num.toLocaleString('en-IN')}
       </div>
     )
@@ -126,7 +129,7 @@ export default function TransactionsPage() {
   const MethodCellRenderer = useCallback((props: CustomCellRendererProps<TransactionItem>) => {
     const m = props.value || '—'
     return (
-      <div className="flex items-center w-full h-full text-gray-700 text-sm">
+      <div className="flex items-center w-full h-full text-[#263431] text-sm">
         {m}
       </div>
     )
@@ -138,16 +141,16 @@ export default function TransactionsPage() {
     const isPending = status === 'Pending'
 
     const dotColor = isComplete
-      ? 'bg-emerald-500'
+      ? 'bg-[#23865A]'
       : isPending
-      ? 'bg-amber-500'
-      : 'bg-rose-500'
+      ? 'bg-[#E99A35]'
+      : 'bg-[#D94B45]'
 
     const badgeStyle = isComplete
-      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      ? 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30'
       : isPending
-      ? 'bg-amber-50 text-amber-700 border-amber-200'
-      : 'bg-rose-50 text-rose-700 border-rose-200'
+      ? 'bg-[#E99A35]/12 text-[#E99A35] border-[#E99A35]/30'
+      : 'bg-[#D94B45]/12 text-[#D94B45] border-[#D94B45]/30'
 
     return (
       <div className="flex items-center w-full h-full">
@@ -163,8 +166,8 @@ export default function TransactionsPage() {
     return (
       <div className="flex items-center justify-center w-full h-full">
         <button
-          onClick={() => {}}
-          className="text-[#074139] hover:text-[#052e28] text-xs font-semibold hover:underline"
+          onClick={() => props.data && setSelectedTx(props.data)}
+          className="text-[#2A2720] hover:text-[#101817] text-xs font-semibold hover:underline"
           type="button"
         >
           View Details
@@ -263,7 +266,7 @@ export default function TransactionsPage() {
   )
 
   return (
-    <div className="min-h-screen bg-[#FAFBFC]">
+    <div className="min-h-screen bg-[#D0DDD4]">
       <Header title="Transactions" onMenuClick={() => setDrawerOpen(true)} />
 
       <div className="p-6 space-y-6">
@@ -288,6 +291,7 @@ export default function TransactionsPage() {
               title="Pending Transactions"
               value={summary?.pending ?? '—'}
               icon={Clock}
+              variant="amber"
               isLoading={isSummaryLoading}
               subtitle="Gateway processing"
             />
@@ -302,27 +306,34 @@ export default function TransactionsPage() {
           </div>
 
           {/* Payment Method card */}
-          <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs hover:border-[#074139]/20 transition-all">
+          <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-5 shadow-xs hover:border-[#2A2720]/30 transition-all">
             <div className="flex items-center justify-between mb-3">
-              <p className={`${microgrammaBold.className} font-bold text-[#074139] text-[1rem]`}>Payment Method</p>
-              <MoreVertical className="h-4 w-4 text-gray-300" />
+              <p className={`${microgrammaBold.className} font-bold text-[#2A2720] text-[1rem]`}>Payment Method</p>
+              <MoreVertical className="h-4 w-4 text-[#78857F]" />
             </div>
-            <div className="rounded-xl p-4 text-white mb-3" style={{ background: 'linear-gradient(135deg, #074139, #0f6b5c)' }}>
-              <p className="text-xs opacity-80 mb-4">Razorpay / UPI Gateway</p>
-              <p className="text-lg tracking-widest mb-3 font-mono">•••• •••• •••• 2345</p>
+            <div className="rounded-xl p-4 text-white mb-3 border border-[#2A2720]" style={{ background: 'linear-gradient(135deg, #101817 0%, #2A2720 100%)' }}>
+              <p className="text-xs text-[#D5E24A] font-semibold mb-4">{paymentMethod.label}</p>
+              <p className="text-lg tracking-widest mb-3 font-mono text-white">•••• •••• •••• {paymentMethod.last4}</p>
               <div className="flex justify-between text-xs">
-                <span className="font-michroma">OBPark Merchant</span>
-                <span className="bg-[#E6F5F2] text-[#074139] px-2 py-0.5 rounded text-[10px] font-bold">Active</span>
+                <span className="font-michroma text-white/90">{paymentMethod.holder}</span>
+                <span className="bg-[#D5E24A] text-[#2A2720] px-2 py-0.5 rounded text-[10px] font-bold">Active (Demo)</span>
               </div>
             </div>
-            <button className="w-full py-2.5 rounded-xl border border-[#CAEDE6] bg-[#E6F5F2] hover:bg-[#d6f0ea] text-xs font-semibold text-[#074139] transition-colors flex items-center justify-center gap-1.5 shadow-2xs">
+            <button
+              type="button"
+              onClick={() => {
+                setMethodForm({ ...paymentMethod })
+                setShowAddMethod(true)
+              }}
+              className="w-full py-2.5 rounded-xl border border-[#A3B197] bg-[#D5E24A] hover:bg-[#C6D43B] text-xs font-bold text-[#2A2720] transition-colors flex items-center justify-center gap-1.5 shadow-2xs"
+            >
               <Plus className="h-4 w-4" /> Add Payment Method
             </button>
           </div>
         </div>
 
         {/* Filter tabs + table */}
-        <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs space-y-4">
+        <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-5 shadow-xs space-y-4">
           {/* Scoped CSS enforcing vertical Y-axis centering */}
           <style>{`
             .ag-grid-transactions .ag-cell {
@@ -355,13 +366,13 @@ export default function TransactionsPage() {
           `}</style>
 
           <div className="flex items-center justify-between flex-wrap gap-3">
-            <div className="flex bg-[#E6F5F2]/80 border border-[#CAEDE6] rounded-2xl p-1.5 text-xs font-semibold overflow-x-auto gap-1">
+            <div className="flex bg-[#EAF2EF] border border-[#A3B197]/60 rounded-2xl p-1.5 text-xs font-semibold overflow-x-auto gap-1">
               {TABS.map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-                    activeTab === tab ? 'bg-[#074139] text-white shadow-xs' : 'text-[#074139]/70 hover:text-[#074139] hover:bg-white/60'
+                    activeTab === tab ? 'bg-[#101817] text-[#D5E24A] shadow-xs' : 'text-[#263431]/80 hover:text-[#2A2720] hover:bg-white/70'
                   }`}
                 >
                   {tab}
@@ -370,19 +381,19 @@ export default function TransactionsPage() {
             </div>
             <div className="flex items-center gap-2">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#78857F]" />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search payment history..."
-                  className="pl-9 pr-3 py-2 rounded-xl bg-white border border-[#CAEDE6] text-xs outline-none w-48 focus:border-[#074139] focus:ring-2 focus:ring-[#074139]/10"
+                  className="pl-9 pr-3 py-2 rounded-xl bg-white border border-[#A3B197] text-xs text-[#263431] placeholder:text-[#78857F] outline-none w-48 focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50"
                 />
               </div>
 
               <button
                 onClick={() => setShowFloatingFilters((prev) => !prev)}
-                className={`p-2 rounded-xl border border-[#CAEDE6] text-[#074139] hover:bg-[#E6F5F2] transition-colors ${
-                  showFloatingFilters ? 'bg-[#E6F5F2] border-[#074139] text-[#074139]' : 'bg-white'
+                className={`p-2 rounded-xl border border-[#A3B197] text-[#2A2720] hover:bg-[#EAF2EF] transition-colors ${
+                  showFloatingFilters ? 'bg-[#D5E24A]/40 border-[#2A2720] text-[#2A2720]' : 'bg-white'
                 }`}
                 title="Toggle column filters"
                 type="button"
@@ -391,9 +402,20 @@ export default function TransactionsPage() {
               </button>
 
               <button
+                onClick={handleRefresh}
+                disabled={isRefreshing}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#A3B197] bg-white text-xs font-medium text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-50 transition-colors"
+                title="Refresh transactions directly from database"
+                type="button"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                {isRefreshing ? 'Refreshing...' : 'Refresh'}
+              </button>
+
+              <button
                 onClick={handleExportCsv}
                 disabled={!filtered.length}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#A3B197] text-xs font-medium text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-50 transition-colors"
                 title="Export transactions to CSV"
                 type="button"
               >
@@ -404,7 +426,7 @@ export default function TransactionsPage() {
           </div>
 
           <div
-            className="ag-grid-transactions w-full rounded-xl overflow-hidden border border-gray-200"
+            className="ag-grid-transactions w-full rounded-xl overflow-hidden border border-[#A3B197]/60"
             style={{ height: '520px' }}
           >
             <style jsx global>{`
@@ -433,12 +455,120 @@ export default function TransactionsPage() {
               loading={isLoading}
               animateRows={true}
               enableCellTextSelection={true}
-              overlayNoRowsTemplate="<div class='p-8 text-center text-gray-400 text-sm'>No transactions found</div>"
-              overlayLoadingTemplate="<div class='p-8 text-center text-emerald-800 text-sm font-medium'>Loading transactions...</div>"
+              overlayNoRowsTemplate="<div class='p-8 text-center text-[#78857F] text-sm'>No transactions found</div>"
+              overlayLoadingTemplate="<div class='p-8 text-center text-[#2A2720] text-sm font-medium'>Loading transactions...</div>"
             />
           </div>
         </div>
       </div>
+
+      {/* Transaction Details Modal */}
+      {selectedTx && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xl w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
+                Transaction Details
+              </h3>
+              <button
+                type="button"
+                onClick={() => setSelectedTx(null)}
+                className="text-xs text-[#78857F] hover:text-[#2A2720]"
+              >
+                Close
+              </button>
+            </div>
+            <div className="space-y-2 text-xs text-[#263431]">
+              <div className="flex justify-between py-1.5 border-b border-[#A3B197]/30">
+                <span className="text-[#78857F]">Customer</span>
+                <span className="font-semibold">{selectedTx.name || '—'}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-[#A3B197]/30">
+                <span className="text-[#78857F]">Date</span>
+                <span className="font-mono">{selectedTx.date || '—'}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-[#A3B197]/30">
+                <span className="text-[#78857F]">Method</span>
+                <span className="font-semibold">{selectedTx.method || '—'}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-[#A3B197]/30">
+                <span className="text-[#78857F]">Status</span>
+                <span className="font-bold text-[#2A2720]">{selectedTx.status}</span>
+              </div>
+              <div className="flex justify-between py-1.5">
+                <span className="text-[#78857F]">Amount</span>
+                <span className="font-mono font-bold text-[#2A2720]">
+                  ₹{Number(selectedTx.total || 0).toLocaleString('en-IN')}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Payment Method Modal (Demo local state) */}
+      {showAddMethod && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xl w-full max-w-md p-6 space-y-4">
+            <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
+              Update Payment Method (Demo)
+            </h3>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                setPaymentMethod({
+                  label: methodForm.label.trim() || 'Razorpay / UPI Gateway',
+                  last4: methodForm.last4.trim().slice(-4) || '2345',
+                  holder: methodForm.holder.trim() || 'OBPARK Merchant',
+                })
+                setShowAddMethod(false)
+              }}
+              className="space-y-3"
+            >
+              <div>
+                <label className="block text-xs font-semibold text-[#263431] mb-1">Gateway Label</label>
+                <input
+                  value={methodForm.label}
+                  onChange={(e) => setMethodForm((p) => ({ ...p, label: e.target.value }))}
+                  className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#263431] mb-1">Last 4 Digits</label>
+                <input
+                  maxLength={4}
+                  value={methodForm.last4}
+                  onChange={(e) => setMethodForm((p) => ({ ...p, last4: e.target.value }))}
+                  className="w-full px-3 py-2 text-xs font-mono text-[#263431] border border-[#A3B197] rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#263431] mb-1">Account Holder</label>
+                <input
+                  value={methodForm.holder}
+                  onChange={(e) => setMethodForm((p) => ({ ...p, holder: e.target.value }))}
+                  className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-lg"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#A3B197]/40">
+                <button
+                  type="button"
+                  onClick={() => setShowAddMethod(false)}
+                  className="px-3 py-1.5 text-xs text-[#263431] hover:bg-[#EAF2EF] rounded-lg"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 text-xs font-bold bg-[#101817] text-[#D5E24A] rounded-lg hover:bg-[#2A2720]"
+                >
+                  Save Method
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

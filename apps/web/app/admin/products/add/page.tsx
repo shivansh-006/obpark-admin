@@ -12,7 +12,7 @@ const AddProductForm = dynamic(
 export default function AddProductPage() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   return (
-    <div className="min-h-screen bg-[#FAFBFC]">
+    <div className="min-h-screen bg-[#D0DDD4]">
 
       <Header title="Add Product" onMenuClick={() => setDrawerOpen(true)} />
 

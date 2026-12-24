@@ -16,9 +16,6 @@ import {
   Trash2,
   RotateCcw,
   Eye,
-  Filter,
-  Check,
-  AlertCircle,
   X,
 } from 'lucide-react'
 
@@ -126,33 +123,33 @@ export default function QueuesPage() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'PENDING':
-        return 'bg-amber-50 text-amber-700 border-amber-200'
+        return 'bg-[#E99A35]/15 text-[#E99A35] border-[#E99A35]/30'
       case 'PROCESSING':
-        return 'bg-blue-50 text-blue-700 border-blue-200'
+        return 'bg-[#D5E24A]/35 text-[#2A2720] border-[#A3B197]'
       case 'COMPLETED':
-        return 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        return 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30'
       case 'FAILED':
-        return 'bg-rose-50 text-rose-700 border-rose-200 font-bold'
+        return 'bg-[#D94B45]/12 text-[#D94B45] border-[#D94B45]/30 font-bold'
       default:
-        return 'bg-gray-100 text-gray-700 border-gray-200'
+        return 'bg-[#EAF2EF] text-[#78857F] border-[#A3B197]/50'
     }
   }
 
   const jobs = jobsData?.jobs || []
 
   return (
-    <div className="min-h-screen bg-[#FAFBFC]">
+    <div className="min-h-screen bg-[#D0DDD4]">
       <Header title="Event Queues" />
 
       <div className="p-4 sm:p-6 space-y-6">
         {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl border border-[#CAEDE6]/60 shadow-xs">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl border border-[#A3B197]/60 shadow-xs">
           <div>
-            <h1 className={`${microgrammaBold.className} text-2xl font-bold text-[#074139] tracking-tight flex items-center gap-3`}>
-              <Layers className="w-7 h-7 text-[#074139]" />
+            <h1 className={`${microgrammaBold.className} text-2xl font-bold text-[#2A2720] tracking-tight flex items-center gap-3`}>
+              <Layers className="w-7 h-7 text-[#2A2720]" />
               Transactional Outbox & Event Queues
             </h1>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-[#78857F] mt-1">
               Section 9.1: Background outbox publisher, exponential backoff retries, and dead-letter queue (DLQ) controls.
             </p>
           </div>
@@ -163,7 +160,7 @@ export default function QueuesPage() {
                 refetchStats()
                 refetchJobs()
               }}
-              className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#074139] bg-[#E6F5F2] border border-[#CAEDE6] rounded-xl hover:bg-[#d6f0ea] shadow-xs transition-colors"
+              className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#2A2720] bg-[#EAF2EF] border border-[#A3B197] rounded-xl hover:bg-[#D0DDD4]/50 shadow-xs transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Refresh
@@ -176,7 +173,7 @@ export default function QueuesPage() {
                 }
               }}
               disabled={retryAllMutation.isPending || !stats?.failed}
-              className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-rose-700 rounded-xl hover:bg-rose-800 shadow-xs transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#D94B45] rounded-xl hover:bg-[#C03D37] shadow-xs transition-all disabled:opacity-50"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Retry All Dead-Letter ({stats?.failed ?? 0})
@@ -188,8 +185,8 @@ export default function QueuesPage() {
           <div
             className={`p-4 rounded-xl border flex items-center justify-between ${
               feedbackMsg.type === 'success'
-                ? 'bg-[#E6F5F2] border-[#CAEDE6] text-[#074139]'
-                : 'bg-rose-50 border-rose-200 text-rose-800'
+                ? 'bg-[#23865A]/12 border-[#23865A]/30 text-[#23865A]'
+                : 'bg-[#D94B45]/12 border-[#D94B45]/30 text-[#D94B45]'
             }`}
           >
             <span>{feedbackMsg.text}</span>
@@ -238,10 +235,10 @@ export default function QueuesPage() {
         </div>
 
       {/* Main Table Card */}
-      <div className="bg-white rounded-2xl border border-[#CAEDE6]/60 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xs overflow-hidden">
         {/* Filter Bar */}
-        <div className="p-4 border-b border-[#CAEDE6]/60 bg-white flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div className="flex gap-1.5 overflow-x-auto text-xs w-full md:w-auto bg-[#E6F5F2]/80 p-1.5 rounded-2xl border border-[#CAEDE6]">
+        <div className="p-4 border-b border-[#A3B197]/40 bg-white flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div className="flex gap-1.5 overflow-x-auto text-xs w-full md:w-auto bg-[#EAF2EF] p-1.5 rounded-2xl border border-[#A3B197]/60">
             {['ALL', 'FAILED', 'PENDING', 'PROCESSING', 'COMPLETED'].map((status) => (
               <button
                 key={status}
@@ -251,8 +248,8 @@ export default function QueuesPage() {
                 }}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                   statusFilter === status
-                    ? 'bg-[#074139] text-white shadow-xs'
-                    : 'text-[#074139]/70 hover:text-[#074139] hover:bg-white/70'
+                    ? 'bg-[#101817] text-[#D5E24A] shadow-xs'
+                    : 'text-[#263431]/80 hover:text-[#2A2720] hover:bg-white/70'
                 }`}
               >
                 {status === 'ALL' ? 'All Events' : status === 'FAILED' ? 'Dead-Letter (Failed)' : status}
@@ -269,7 +266,7 @@ export default function QueuesPage() {
                 setEventTypeFilter(e.target.value)
                 setPage(1)
               }}
-              className="w-full px-3.5 py-2 text-xs bg-white border border-[#CAEDE6] rounded-xl focus:outline-none focus:border-[#074139] focus:ring-2 focus:ring-[#074139]/10"
+              className="w-full px-3.5 py-2 text-xs text-[#263431] placeholder:text-[#78857F] bg-white border border-[#A3B197] rounded-xl focus:outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50"
             />
           </div>
         </div>
@@ -278,7 +275,7 @@ export default function QueuesPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-[#CAEDE6] bg-[#F0FAF5] text-[#074139] font-bold uppercase tracking-wider text-[11px]">
+              <tr className="border-b border-[#A3B197]/60 bg-[#EAF2EF] text-[#2A2720] font-bold uppercase tracking-wider text-[11px]">
                 <th className="py-3 px-4 font-semibold">Event Type</th>
                 <th className="py-3 px-4 font-semibold">Entity ID</th>
                 <th className="py-3 px-4 font-semibold">Status</th>
@@ -288,28 +285,28 @@ export default function QueuesPage() {
                 <th className="py-3 px-4 text-right font-semibold">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 font-normal">
+            <tbody className="divide-y divide-[#A3B197]/30 font-normal">
               {isLoading ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-gray-400">
+                  <td colSpan={7} className="py-12 text-center text-[#78857F]">
                     Loading background queue jobs...
                   </td>
                 </tr>
               ) : jobs.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-gray-400">
+                  <td colSpan={7} className="py-12 text-center text-[#78857F]">
                     No events found in this view.
                   </td>
                 </tr>
               ) : (
                 jobs.map((job) => (
-                  <tr key={job.id} className="hover:bg-[#F0FAF5]/40 transition-colors">
-                    <td className="py-3 px-4 font-mono font-semibold text-gray-900">
-                      <span className="px-2.5 py-1 rounded-lg bg-[#E6F5F2] border border-[#CAEDE6] text-[#074139] font-mono font-semibold text-[11px]">
+                  <tr key={job.id} className="hover:bg-[#EAF2EF]/40 transition-colors">
+                    <td className="py-3 px-4 font-mono font-semibold text-[#263431]">
+                      <span className="px-2.5 py-1 rounded-lg bg-[#EAF2EF] border border-[#A3B197]/60 text-[#2A2720] font-mono font-semibold text-[11px]">
                         {job.eventType}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-gray-700 font-mono">
+                    <td className="py-3 px-4 text-[#263431] font-mono">
                       {job.entityId}
                     </td>
                     <td className="py-3 px-4">
@@ -322,24 +319,24 @@ export default function QueuesPage() {
                       </span>
                     </td>
                     <td className="py-3 px-4 font-mono">
-                      <span className={job.attempts >= job.maxAttempts ? 'text-rose-600 font-bold' : 'text-gray-700'}>
+                      <span className={job.attempts >= job.maxAttempts ? 'text-[#D94B45] font-bold' : 'text-[#263431]'}>
                         {job.attempts}
                       </span>
-                      <span className="text-gray-400"> / {job.maxAttempts}</span>
+                      <span className="text-[#78857F]"> / {job.maxAttempts}</span>
                     </td>
                     <td className="py-3 px-4 max-w-xs">
                       {job.lastError ? (
-                        <p className="text-rose-600 font-mono text-[11px] truncate" title={job.lastError}>
+                        <p className="text-[#D94B45] font-mono text-[11px] truncate" title={job.lastError}>
                           {job.lastError}
                         </p>
                       ) : (
-                        <span className="text-gray-400 italic">None</span>
+                        <span className="text-[#78857F] italic">None</span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-gray-500">
+                    <td className="py-3 px-4 text-[#78857F]">
                       <div>{new Date(job.createdAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</div>
                       {job.status === 'PENDING' && (
-                        <div className="text-[10px] text-amber-600">
+                        <div className="text-[10px] text-[#E99A35]">
                           Next: {new Date(job.scheduledFor).toLocaleTimeString()}
                         </div>
                       )}
@@ -349,7 +346,7 @@ export default function QueuesPage() {
                         <button
                           onClick={() => setSelectedJob(job)}
                           title="View Payload JSON"
-                          className="p-1.5 text-gray-500 hover:text-[#074139] rounded hover:bg-[#E6F5F2] transition-colors"
+                          className="p-1.5 text-[#78857F] hover:text-[#2A2720] rounded hover:bg-[#EAF2EF] transition-colors"
                         >
                           <Eye className="w-4 h-4" />
                         </button>
@@ -358,7 +355,7 @@ export default function QueuesPage() {
                             onClick={() => retryMutation.mutate(job.id)}
                             disabled={retryMutation.isPending}
                             title="Retry Event Now"
-                            className="p-1.5 text-amber-600 hover:text-amber-800 rounded hover:bg-amber-50 transition-colors"
+                            className="p-1.5 text-[#E99A35] hover:text-[#2A2720] rounded hover:bg-[#E99A35]/15 transition-colors"
                           >
                             <RotateCcw className="w-4 h-4" />
                           </button>
@@ -371,7 +368,7 @@ export default function QueuesPage() {
                           }}
                           disabled={purgeMutation.isPending}
                           title="Purge / Delete Job"
-                          className="p-1.5 text-gray-400 hover:text-rose-600 rounded hover:bg-rose-50 transition-colors"
+                          className="p-1.5 text-[#78857F] hover:text-[#D94B45] rounded hover:bg-[#D94B45]/10 transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -386,7 +383,7 @@ export default function QueuesPage() {
 
         {/* Pagination Footer */}
         {jobsData && jobsData.totalPages > 1 && (
-          <div className="p-4 border-t border-gray-200 flex justify-between items-center text-xs text-gray-500 bg-gray-50/50">
+          <div className="p-4 border-t border-[#A3B197]/40 flex justify-between items-center text-xs text-[#78857F] bg-[#EAF2EF]/40">
             <span>
               Showing page {jobsData.page} of {jobsData.totalPages} ({jobsData.total} total jobs)
             </span>
@@ -394,14 +391,14 @@ export default function QueuesPage() {
               <button
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(p - 1, 1))}
-                className="px-3 py-1 bg-white border border-gray-200 rounded disabled:opacity-50"
+                className="px-3 py-1 bg-white border border-[#A3B197] text-[#263431] rounded disabled:opacity-50"
               >
                 Previous
               </button>
               <button
                 disabled={page >= jobsData.totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="px-3 py-1 bg-white border border-gray-200 rounded disabled:opacity-50"
+                className="px-3 py-1 bg-white border border-[#A3B197] text-[#263431] rounded disabled:opacity-50"
               >
                 Next
               </button>
@@ -412,16 +409,16 @@ export default function QueuesPage() {
 
       {/* Payload Modal */}
       {selectedJob && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl border border-[#CAEDE6] max-w-2xl w-full p-6 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#CAEDE6]/60 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101817]/60 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl border border-[#A3B197] max-w-2xl w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#A3B197]/40 pb-3">
               <div>
-                <h3 className={`${microgrammaBold.className} text-base font-bold text-[#074139]`}>{selectedJob.eventType}</h3>
-                <p className="text-xs text-gray-500 font-mono">Job ID: {selectedJob.id}</p>
+                <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>{selectedJob.eventType}</h3>
+                <p className="text-xs text-[#78857F] font-mono">Job ID: {selectedJob.id}</p>
               </div>
               <button
                 onClick={() => setSelectedJob(null)}
-                className="text-gray-400 hover:text-[#074139] p-1 rounded-lg"
+                className="text-[#78857F] hover:text-[#2A2720] p-1 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -429,33 +426,33 @@ export default function QueuesPage() {
 
             <div className="space-y-3">
               <div>
-                <span className="text-xs font-semibold text-gray-700">Target Entity ID:</span>
-                <p className="text-xs font-mono text-gray-900">
+                <span className="text-xs font-semibold text-[#263431]">Target Entity ID:</span>
+                <p className="text-xs font-mono text-[#263431]">
                   {selectedJob.entityId}
                 </p>
               </div>
 
               {selectedJob.lastError && (
                 <div>
-                  <span className="text-xs font-semibold text-rose-700">Failure Reason:</span>
-                  <p className="text-xs font-mono text-rose-800 bg-rose-50 border border-rose-200 rounded p-2 mt-1">
+                  <span className="text-xs font-semibold text-[#D94B45]">Failure Reason:</span>
+                  <p className="text-xs font-mono text-[#D94B45] bg-[#D94B45]/10 border border-[#D94B45]/30 rounded p-2 mt-1">
                     {selectedJob.lastError}
                   </p>
                 </div>
               )}
 
               <div>
-                <span className="text-xs font-semibold text-gray-700">Payload Data:</span>
-                <pre className="text-xs font-mono bg-slate-900 text-slate-100 p-3 rounded-lg overflow-x-auto max-h-64 mt-1">
+                <span className="text-xs font-semibold text-[#263431]">Payload Data:</span>
+                <pre className="text-xs font-mono bg-[#101817] text-[#EAF2EF] p-3 rounded-lg overflow-x-auto max-h-64 mt-1 border border-[#2A2720]">
                   {JSON.stringify(selectedJob.payload, null, 2)}
                 </pre>
               </div>
             </div>
 
-            <div className="flex justify-end pt-3 border-t">
+            <div className="flex justify-end pt-3 border-t border-[#A3B197]/40">
               <button
                 onClick={() => setSelectedJob(null)}
-                className="px-4 py-2 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
+                className="px-4 py-2 text-xs font-semibold bg-[#EAF2EF] text-[#2A2720] rounded-lg hover:bg-[#D0DDD4]/50"
               >
                 Close
               </button>

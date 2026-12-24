@@ -25,6 +25,9 @@ export interface CreateProductPayload {
   images: string[]
   galleryImages?: string[]
   discountText?: string
+  productRating?: number
+  totalReviewsCount?: number
+  soldLastWeekText?: string
   categoryId: string
   vendorId?: string
   shippingInformation?: string

@@ -1,6 +1,6 @@
 'use client'
 
-import { Pencil, Copy, Check, ShieldCheck, Mail, Phone, MapPin } from 'lucide-react'
+import { Pencil, Copy, Check, ShieldCheck, Mail, Phone, MapPin, User, Camera } from 'lucide-react'
 import { useState } from 'react'
 import type { AdminProfile } from './types'
 import { microgrammaBold } from '@/lib/fonts'
@@ -46,17 +46,17 @@ export function ProfileCard({ profile, isLoading, onEdit }: ProfileCardProps) {
   const fullName = [profile?.firstName, profile?.lastName].filter(Boolean).join(' ') || 'Admin User'
 
   return (
-    <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-6 shadow-xs hover:border-[#074139]/20 transition-all">
+    <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-6 shadow-xs hover:border-[#2A2720]/30 transition-all">
       <div className="flex items-center justify-between mb-5">
-        <h3 className={`text-base font-bold text-[#074139] ${microgrammaBold.className}`}>
+        <h3 className={`text-base font-bold text-[#2A2720] ${microgrammaBold.className}`}>
           Profile Overview
         </h3>
-        <div className="flex items-center gap-1.5 text-gray-400">
+        <div className="flex items-center gap-1.5 text-[#78857F]">
           {onEdit && (
             <button
               onClick={onEdit}
               title="Edit Profile"
-              className="p-1.5 rounded-xl hover:bg-[#E6F5F2] hover:text-[#074139] transition-colors"
+              className="p-1.5 rounded-xl hover:bg-[#EAF2EF] hover:text-[#2A2720] transition-colors"
               aria-label="Edit profile"
             >
               <Pencil className="h-4 w-4" />
@@ -65,19 +65,19 @@ export function ProfileCard({ profile, isLoading, onEdit }: ProfileCardProps) {
           <button
             onClick={handleCopyEmail}
             title="Copy Email"
-            className="p-1.5 rounded-xl hover:bg-[#E6F5F2] hover:text-[#074139] transition-colors"
+            className="p-1.5 rounded-xl hover:bg-[#EAF2EF] hover:text-[#2A2720] transition-colors"
             aria-label="Copy email"
           >
-            {copied ? <Check className="h-4 w-4 text-[#074139]" /> : <Copy className="h-4 w-4" />}
+            {copied ? <Check className="h-4 w-4 text-[#23865A]" /> : <Copy className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
       {isLoading ? (
         <div className="space-y-4 animate-pulse">
-          <div className="w-20 h-20 rounded-full bg-gray-200 mx-auto" />
-          <div className="h-4 bg-gray-200 rounded w-1/2 mx-auto" />
-          <div className="h-3 bg-gray-200 rounded w-2/3 mx-auto" />
+          <div className="w-20 h-20 rounded-full bg-[#EAF2EF] mx-auto" />
+          <div className="h-4 bg-[#EAF2EF] rounded w-1/2 mx-auto" />
+          <div className="h-3 bg-[#EAF2EF] rounded w-2/3 mx-auto" />
         </div>
       ) : (
         <div className="flex flex-col items-center text-center">
@@ -87,42 +87,54 @@ export function ProfileCard({ profile, isLoading, onEdit }: ProfileCardProps) {
                 src={getFullImageUrl(profile.avatarUrl)}
                 alt={fullName}
                 referrerPolicy="no-referrer"
-                className="w-20 h-20 rounded-full object-cover border-2 border-[#CAEDE6] shadow-xs"
+                className="w-20 h-20 rounded-full object-cover border-2 border-[#A3B197] shadow-xs"
               />
             ) : (
-              <div className="w-20 h-20 rounded-full bg-[#074139] text-white flex items-center justify-center text-2xl font-bold font-michroma ring-4 ring-[#CAEDE6] shadow-xs">
-                {getInitials()}
+              <div className="w-20 h-20 rounded-full bg-[#101817] text-[#D5E24A] flex items-center justify-center ring-4 ring-[#D5E24A]/35 shadow-xs">
+                <User className="w-9 h-9" />
               </div>
             )}
-            <span
-              className="absolute bottom-0 right-0 w-4 h-4 bg-emerald-500 border-2 border-white rounded-full shadow-2xs"
-              title="Active Account"
-            />
+            {onEdit ? (
+              <button
+                type="button"
+                onClick={onEdit}
+                title="Change Profile Photo"
+                aria-label="Change Profile Photo"
+                className="absolute -bottom-0.5 -right-0.5 w-7 h-7 bg-[#D5E24A] hover:bg-[#C6D43B] text-[#2A2720] border-2 border-white rounded-full shadow-2xs flex items-center justify-center transition-colors"
+              >
+                <Camera className="w-3.5 h-3.5" />
+              </button>
+            ) : (
+              <span
+                className="absolute bottom-0 right-0 w-4 h-4 bg-[#23865A] border-2 border-white rounded-full shadow-2xs"
+                title="Active Account"
+              />
+            )}
           </div>
 
-          <h4 className="text-base font-bold text-[#074139] font-michroma">{fullName}</h4>
-          <p className="text-xs text-gray-500 mb-3 flex items-center gap-1">
+          <h4 className="text-base font-bold text-[#2A2720] font-michroma">{fullName}</h4>
+          <p className="text-xs text-[#78857F] mb-3 flex items-center gap-1">
             <Mail className="h-3 w-3" />
             {profile?.email || 'No email provided'}
           </p>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#E6F5F2] text-[#074139] border border-[#CAEDE6] mb-4">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#074139]" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#D5E24A]/35 text-[#2A2720] border border-[#A3B197] mb-4">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#2A2720]" />
             <span>{formatRole(profile?.role)}</span>
           </div>
 
-          <div className="w-full border-t border-[#CAEDE6]/40 pt-4 space-y-2 text-xs text-gray-600 text-left">
+          <div className="w-full border-t border-[#A3B197]/40 pt-4 space-y-2 text-xs text-[#263431] text-left">
             <div className="flex items-center justify-between">
-              <span className="text-gray-400 flex items-center gap-1.5">
+              <span className="text-[#78857F] flex items-center gap-1.5">
                 <Phone className="h-3.5 w-3.5" /> Phone
               </span>
-              <span className="font-medium text-gray-700">{profile?.phone || 'Not set'}</span>
+              <span className="font-medium text-[#263431]">{profile?.phone || 'Not set'}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-gray-400 flex items-center gap-1.5">
+              <span className="text-[#78857F] flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5" /> Location
               </span>
-              <span className="font-medium text-gray-700">{profile?.location || 'Not set'}</span>
+              <span className="font-medium text-[#263431]">{profile?.location || 'Not set'}</span>
             </div>
           </div>
         </div>

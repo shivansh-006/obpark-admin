@@ -2,10 +2,8 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PrismaService } from '../prisma/prisma.service';
-
-if (!process.env.JWT_SECRET) {
-  throw new Error('JWT_SECRET is not set in environment variables');
-}
+import { env } from '../config/env';
+import { ALLOWED_OBPARK_ROLES } from './auth.service';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -13,7 +11,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: process.env.JWT_SECRET as string,
+      secretOrKey: env.JWT_SECRET,
     });
   }
 
@@ -24,12 +22,24 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
-      select: { id: true, email: true, role: true },
+      select: { id: true, email: true, role: true, isActive: true },
     });
 
     if (!user) {
       throw new UnauthorizedException(
         'User account no longer exists or has been revoked',
+      );
+    }
+
+    if (!user.isActive) {
+      throw new UnauthorizedException(
+        'Your admin account is inactive. Please contact a Super Admin.',
+      );
+    }
+
+    if (!ALLOWED_OBPARK_ROLES.includes(user.role)) {
+      throw new UnauthorizedException(
+        'User role is no longer authorized for ObPark Admin',
       );
     }
 

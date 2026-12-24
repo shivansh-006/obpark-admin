@@ -51,13 +51,13 @@ const NAV_GROUPS = [
       { href: '/admin/products/reviews', label: 'Product Reviews', icon: MessageSquareText },
     ],
   },
-  // {
-  //   label: 'Administration',
-  //   items: [
-  //     { href: '/admin/adminrole', label: 'Admin Role', icon: ShieldCheck },
-  //     { href: '/admin/settings', label: 'Settings', icon: Settings },
-  //   ],
-  // },
+  {
+    label: 'Administration',
+    items: [
+      { href: '/admin/adminrole', label: 'Admin Role', icon: ShieldCheck },
+      // { href: '/admin/settings', label: 'Settings', icon: Settings }, // Hidden for now
+    ],
+  },
 ]
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
@@ -67,12 +67,18 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   const userInitial = user?.name ? user.name.charAt(0).toUpperCase() : 'A'
   const userDisplayName = user?.name || 'Administrator'
-  const userRole = user?.role ? (user.role.charAt(0).toUpperCase() + user.role.slice(1)) : 'Super Admin'
+  const userRole = user?.role
+    ? user.role
+        .toLowerCase()
+        .split('_')
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ')
+    : 'Admin'
 
   return (
-    <div className="flex h-full w-full flex-col bg-white border-r border-gray-200/80 shadow-[1px_0_12px_rgba(0,0,0,0.02)] select-none">
+    <div className="flex h-full w-full flex-col bg-white border-r border-[#A3B197]/45 shadow-[1px_0_12px_rgba(16,24,23,0.03)] select-none">
       {/* Brand Header */}
-      <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-center shrink-0 bg-white">
+      <div className="px-4 py-3.5 border-b border-[#A3B197]/30 flex items-center justify-center shrink-0 bg-white">
         <Link
           href="/admin"
           onClick={onNavigate}
@@ -80,11 +86,11 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         >
           <div className="flex items-center justify-center transition-transform duration-200 group-hover:scale-[1.02]">
             <Image
-              src="/obpark-logo.svg"
-              alt="OBPARK Logo"
-              width={140}
-              height={24}
-              className="h-6 w-auto max-w-[170px] object-contain"
+              src="/obpark-logo-charcoal.png"
+              alt="OBPARK INC — The Future of Spatial Computing"
+              width={210}
+              height={32}
+              className="h-8 w-auto max-w-[200px] object-contain"
               priority
               unoptimized
             />
@@ -98,7 +104,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <div key={group.label} className="space-y-1">
             <div className="px-3 pb-1 flex items-center justify-between">
               <p
-                className={`text-xs font-bold text-gray-500 uppercase tracking-wider ${microgrammaBold.className}`}
+                className={`text-xs font-bold text-[#78857F] uppercase tracking-wider ${microgrammaBold.className}`}
               >
                 {group.label}
               </p>
@@ -114,20 +120,19 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                     prefetch={false}
                     onClick={onNavigate}
                     className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${active
-                      ? 'text-white shadow-sm shadow-[#074139]/20'
-                      : 'text-gray-700 hover:text-[#074139] hover:bg-[#074139]/5'
+                      ? 'bg-[#101817] text-white shadow-sm shadow-[#101817]/15'
+                      : 'text-[#263431] hover:text-[#2A2720] hover:bg-[#EAF2EF]'
                       }`}
-                    style={active ? { background: 'linear-gradient(135deg, #074139 0%, #0d5349 100%)' } : {}}
                   >
                     <Icon
-                      className={`h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110 ${active ? 'text-[#59D0B5]' : 'text-gray-500 group-hover:text-[#074139]'
+                      className={`h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110 ${active ? 'text-[#D5E24A]' : 'text-[#78857F] group-hover:text-[#2A2720]'
                         }`}
                     />
                     <span className="flex-1 truncate tracking-tight">{label}</span>
 
-                    {/* {active && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#59D0B5] shadow-[0_0_8px_#59D0B5]" />
-                    )} */}
+                    {active && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#D5E24A] shadow-[0_0_8px_#D5E24A]" />
+                    )}
                   </Link>
                 )
               })}
@@ -137,47 +142,27 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
 
       {/* User Mini Profile & Logout Area */}
-      <div className="p-3 border-t border-gray-100 bg-gray-50/70 shrink-0 space-y-2">
-        {/* Obrive Support & Live Desk Card */}
-        {/* <div className="p-3 rounded-2xl bg-gradient-to-br from-[#E6F5F2] to-[#D9F2F2] border border-[#CAEDE6] text-[#074139]">
-          <div className="flex items-center gap-2 mb-1">
-            <div className="p-1.5 rounded-lg bg-[#074139] text-white">
-              <LifeBuoy className="w-3.5 h-3.5" />
-            </div>
-            <div>
-              <p className="text-xs font-bold leading-none">Support Desk</p>
-              <p className="text-[10px] text-gray-500 mt-0.5">Live ticket resolution</p>
-            </div>
-          </div>
-          <Link
-            href="/admin/support"
-            onClick={onNavigate}
-            className="mt-2 block w-full py-1.5 text-center text-xs font-bold rounded-lg bg-[#074139] text-white hover:bg-[#0a4a42] transition-colors shadow-2xs"
-          >
-            Open Tickets
-          </Link>
-        </div> */}
-
+      <div className="p-3 border-t border-[#A3B197]/30 bg-[#EAF2EF]/60 shrink-0 space-y-2">
         <Link
           href="/admin/adminrole"
           onClick={onNavigate}
-          className="flex items-center gap-3 p-2 rounded-xl hover:bg-white hover:shadow-xs border border-transparent hover:border-gray-200/60 transition-all duration-200 group"
+          className="flex items-center gap-3 p-2 rounded-xl hover:bg-white hover:shadow-xs border border-transparent hover:border-[#A3B197]/40 transition-all duration-200 group"
         >
-          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#074139] to-[#1A817F] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0 ring-2 ring-emerald-100">
+          <div className="w-9 h-9 rounded-full bg-[#2A2720] text-[#D5E24A] flex items-center justify-center font-bold text-sm shadow-xs shrink-0 ring-2 ring-[#D5E24A]/60">
             {userInitial}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-gray-900 truncate group-hover:text-[#074139] transition-colors">
+            <p className="text-sm font-semibold text-[#263431] truncate group-hover:text-[#2A2720] transition-colors">
               {userDisplayName}
             </p>
-            <p className="text-xs text-gray-500 font-medium truncate">{userRole}</p>
+            <p className="text-xs text-[#78857F] font-medium truncate">{userRole}</p>
           </div>
-          <ChevronRight className="h-3.5 w-3.5 text-gray-400 group-hover:text-gray-600 transition-colors shrink-0" />
+          <ChevronRight className="h-3.5 w-3.5 text-[#78857F] group-hover:text-[#263431] transition-colors shrink-0" />
         </Link>
 
         <button
           onClick={() => logout()}
-          className="flex w-full items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-gray-700 hover:text-rose-600 hover:bg-rose-50/80 transition-all duration-200"
+          className="flex w-full items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-[#263431] hover:text-[#D94B45] hover:bg-[#D94B45]/10 transition-all duration-200"
         >
           <LogOut className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
           <span>Sign Out</span>

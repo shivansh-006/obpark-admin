@@ -30,10 +30,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (!isHydrated) {
     return (
-      <div className="flex min-h-screen w-full items-center justify-center bg-[#FAFBFC]">
+      <div className="flex min-h-screen w-full items-center justify-center bg-[#D0DDD4]">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
-          <p className="text-xs font-medium text-emerald-800 animate-pulse">Loading dashboard...</p>
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2A2720] border-t-[#D5E24A]" />
+          <p className="text-xs font-medium text-[#263431] animate-pulse">Loading dashboard...</p>
         </div>
       </div>
     )
@@ -44,7 +44,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="flex min-h-screen bg-[#FAFBFC] text-gray-900">
+    <div className="flex min-h-screen bg-[#D0DDD4] text-[#263431]">
       {/* Desktop Sidebar: Static pinned to viewport while the page content scrolls */}
       <aside className="hidden lg:flex lg:w-64 xl:w-72 lg:shrink-0 sticky top-0 h-screen z-30">
         <Sidebar />
@@ -59,7 +59,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* Backdrop */}
         <div
           onClick={closeMobileSidebar}
-          className={`absolute inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity duration-300 ${
+          className={`absolute inset-0 bg-[#101817]/50 backdrop-blur-xs transition-opacity duration-300 ${
             isMobileSidebarOpen ? 'opacity-100' : 'opacity-0'
           }`}
         />
@@ -73,7 +73,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <button
             onClick={closeMobileSidebar}
             aria-label="Close menu"
-            className="absolute right-3.5 top-4 p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors z-20"
+            className="absolute right-3.5 top-4 p-2 rounded-xl text-[#78857F] hover:text-[#263431] hover:bg-[#EAF2EF] transition-colors z-20"
           >
             <X className="h-5 w-5" />
           </button>
@@ -83,7 +83,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </div>
 
       {/* Main Content Column: Moves & scrolls freely */}
-      <div className="flex flex-1 flex-col min-w-0 bg-[#FAFBFC]">
+      <div className="flex flex-1 flex-col min-w-0 bg-[#D0DDD4]">
         {children}
       </div>
     </div>

@@ -91,6 +91,7 @@ model User {
   phone        String?
   role         Role      @default(CUSTOMER)
   isVerified   Boolean   @default(false)
+  isActive     Boolean   @default(true)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   sessions     Session[]
@@ -148,6 +149,7 @@ model Users {
   returns        ReturnRequest[]
   warrantyClaims WarrantyClaim[]
   tickets        SupportTicket[]
+  couponRedemptions CouponRedemption[]
 
   @@index([role])
 }
@@ -343,6 +345,7 @@ model Order {
   totalAmount    Decimal @db.Decimal(10, 2)
   currency       String  @default("INR")
   status         OrderStatus @default(PENDING)
+  couponCode     String?
   shippingAddress Json?
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
@@ -351,6 +354,7 @@ model Order {
   shipments      VendorShipment[]
   returns        ReturnRequest[]
   tickets        SupportTicket[]
+  couponRedemption CouponRedemption?
   @@index([userId])
 }
 
@@ -362,9 +366,13 @@ model OrderItem {
   productName String
   productImage String?
   quantity    Int
-  unitPrice   Decimal  @db.Decimal(10, 2)
-  totalPrice  Decimal  @db.Decimal(10, 2)
-  createdAt   DateTime @default(now())
+  unitPrice    Decimal  @db.Decimal(10, 2)
+  totalPrice   Decimal  @db.Decimal(10, 2)
+  gstRate      Decimal? @db.Decimal(5, 2)
+  hsnCode      String?
+  taxableValue Decimal? @db.Decimal(10, 2)
+  gstAmount    Decimal? @db.Decimal(10, 2)
+  createdAt    DateTime @default(now())
   @@index([orderId])
 }
 
@@ -619,6 +627,7 @@ model Address {
   streetAddress  String        @default("")
   apartmentSuite String?
   city           String
+  state          String?
   zipCode        String
   isDefault      Boolean       @default(false)
   createdAt      DateTime      @default(now())
@@ -716,10 +725,26 @@ model Coupon {
   usedCount     Int          @default(0)
   isActive      Boolean      @default(true)
   expiresAt     DateTime?
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  redemptions   CouponRedemption[]
 
   @@index([code])
+}
+
+model CouponRedemption {
+  id        String   @id @default(uuid())
+  couponId  String
+  coupon    Coupon   @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  userId    String
+  user      Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderId   String   @unique
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([couponId, userId])
+  @@index([userId])
+  @@index([couponId])
 }
 
 model Review {

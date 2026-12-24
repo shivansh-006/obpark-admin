@@ -8,12 +8,12 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { TicketsService } from './tickets.service';
 import {
-  TicketsService,
   CreateTicketDto,
   AddTicketMessageDto,
   UpdateTicketDto,
-} from './tickets.service';
+} from './tickets.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';

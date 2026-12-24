@@ -148,45 +148,45 @@ export const HsnTaxSelect = memo(function HsnTaxSelect({
         type="button"
         disabled={disabled}
         onClick={() => setIsOpen((prev) => !prev)}
-        className="w-full min-h-[2.5rem] px-3 py-2 bg-white rounded-lg border text-sm text-left flex items-center justify-between gap-2 transition-all outline-none focus:border-[#074139] disabled:opacity-50 disabled:bg-gray-50"
+        className="w-full min-h-[2.5rem] px-3 py-2 bg-white rounded-lg border border-[#A3B197] text-sm text-left flex items-center justify-between gap-2 transition-all outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:opacity-50 disabled:bg-[#EAF2EF]"
       >
         <div className="flex-1 min-w-0">
           {selectedTax ? (
             <div className="flex items-center gap-2 truncate">
-              <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 shrink-0 font-semibold">
+              <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#EAF2EF] text-[#263431] border border-[#A3B197]/50 shrink-0 font-semibold">
                 {selectedTax.type} {selectedTax.code.startsWith('GST_') ? `${selectedTax.gstRate}%` : selectedTax.code}
               </span>
-              <span className="truncate text-gray-800 text-xs sm:text-sm font-medium">
+              <span className="truncate text-[#263431] text-xs sm:text-sm font-medium">
                 {selectedTax.description}
               </span>
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 shrink-0">
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#23865A]/12 text-[#23865A] shrink-0">
                 {Number(selectedTax.gstRate)}% GST
               </span>
             </div>
           ) : value ? (
             <div className="flex items-center gap-2 truncate">
-              <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 shrink-0 font-semibold">
+              <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#EAF2EF] text-[#263431] border border-[#A3B197]/50 shrink-0 font-semibold">
                 HSN {value}
               </span>
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 shrink-0">
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#23865A]/12 text-[#23865A] shrink-0">
                 {displayRate}% GST
               </span>
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <span className="text-gray-800 text-sm font-medium">18%: Most goods & services</span>
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 shrink-0">
+              <span className="text-[#263431] text-sm font-medium">18%: Most goods & services</span>
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#23865A]/12 text-[#23865A] shrink-0">
                 18% GST (Default)
               </span>
             </div>
           )}
         </div>
 
-        <div className="flex items-center gap-1 shrink-0 text-gray-400">
+        <div className="flex items-center gap-1 shrink-0 text-[#78857F]">
           {value && value !== 'GST_18' && (
             <span
               onClick={handleClear}
-              className="p-1 hover:text-gray-600 rounded-md hover:bg-gray-100 transition-colors"
+              className="p-1 hover:text-[#2A2720] rounded-md hover:bg-[#EAF2EF] transition-colors"
               title="Reset to 18% default"
             >
               <X className="w-3.5 h-3.5" />
@@ -194,7 +194,7 @@ export const HsnTaxSelect = memo(function HsnTaxSelect({
           )}
           <ChevronDown
             className={`w-4 h-4 transition-transform duration-200 ${
-              isOpen ? 'rotate-180 text-[#074139]' : ''
+              isOpen ? 'rotate-180 text-[#2A2720]' : ''
             }`}
           />
         </div>
@@ -202,24 +202,24 @@ export const HsnTaxSelect = memo(function HsnTaxSelect({
 
       {/* Dropdown Popover */}
       {isOpen && (
-        <div className="absolute z-50 left-0 right-0 mt-1 bg-white rounded-xl border border-gray-200 shadow-xl overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
+        <div className="absolute z-50 left-0 right-0 mt-1 bg-white rounded-xl border border-[#A3B197] shadow-xl overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
           {/* Search Box */}
-          <div className="p-2 border-b border-gray-100 bg-gray-50/70 flex items-center gap-2">
-            <Search className="w-4 h-4 text-gray-400 shrink-0 ml-1" />
+          <div className="p-2 border-b border-[#A3B197]/40 bg-[#EAF2EF]/70 flex items-center gap-2">
+            <Search className="w-4 h-4 text-[#78857F] shrink-0 ml-1" />
             <input
               ref={inputRef}
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search tax slab (0%, 5%, 18%, 40%) or HSN code..."
-              className="w-full bg-transparent text-xs sm:text-sm text-gray-800 outline-none placeholder:text-gray-400"
+              className="w-full bg-transparent text-xs sm:text-sm text-[#263431] outline-none placeholder:text-[#78857F]"
             />
-            {isLoading && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#074139] shrink-0" />}
+            {isLoading && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2A2720] shrink-0" />}
             {searchInput && !isLoading && (
               <button
                 type="button"
                 onClick={() => setSearchInput('')}
-                className="text-gray-400 hover:text-gray-600 p-0.5"
+                className="text-[#78857F] hover:text-[#2A2720] p-0.5"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -227,11 +227,11 @@ export const HsnTaxSelect = memo(function HsnTaxSelect({
           </div>
 
           {/* List of Options */}
-          <div className="max-h-72 overflow-y-auto divide-y divide-gray-50 text-xs sm:text-sm">
+          <div className="max-h-72 overflow-y-auto divide-y divide-[#A3B197]/20 text-xs sm:text-sm">
             {/* Standard GST Slabs Section */}
             {filteredBrackets.length > 0 && (
               <div>
-                <div className="px-3 py-1.5 bg-gray-100/70 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                <div className="px-3 py-1.5 bg-[#EAF2EF] text-[10px] font-bold text-[#78857F] uppercase tracking-wider">
                   Four Main GST Tax Brackets
                 </div>
                 {filteredBrackets.map((bracket) => {
@@ -244,29 +244,29 @@ export const HsnTaxSelect = memo(function HsnTaxSelect({
                     <div
                       key={bracket.code}
                       onClick={() => handleSelect(bracket.code, bracket)}
-                      className={`px-3 py-2.5 flex items-center justify-between cursor-pointer hover:bg-emerald-50/60 transition-colors ${
-                        isSelected ? 'bg-emerald-50 text-[#074139] font-medium' : 'text-gray-700'
+                      className={`px-3 py-2.5 flex items-center justify-between cursor-pointer hover:bg-[#EAF2EF]/60 transition-colors ${
+                        isSelected ? 'bg-[#D5E24A]/25 text-[#2A2720] font-medium' : 'text-[#263431]'
                       }`}
                     >
                       <div className="flex items-center gap-2 min-w-0 pr-2">
                         <span
                           className={`font-bold text-xs px-2 py-0.5 rounded shrink-0 ${
                             bracket.gstRate === 40
-                              ? 'bg-rose-100 text-rose-800'
+                              ? 'bg-[#D94B45]/12 text-[#D94B45]'
                               : bracket.gstRate === 18
-                              ? 'bg-emerald-100 text-emerald-800'
+                              ? 'bg-[#23865A]/12 text-[#23865A]'
                               : bracket.gstRate === 5
-                              ? 'bg-blue-100 text-blue-800'
-                              : 'bg-gray-100 text-gray-700'
+                              ? 'bg-[#D5E24A]/40 text-[#2A2720]'
+                              : 'bg-[#EAF2EF] text-[#78857F]'
                           }`}
                         >
                           {bracket.gstRate}% GST
                         </span>
-                        <span className="text-xs text-gray-800 line-clamp-1">
+                        <span className="text-xs text-[#263431] line-clamp-1">
                           {bracket.description}
                         </span>
                       </div>
-                      {isSelected && <Check className="w-4 h-4 text-[#074139] shrink-0" />}
+                      {isSelected && <Check className="w-4 h-4 text-[#2A2720] shrink-0" />}
                     </div>
                   )
                 })}
@@ -276,7 +276,7 @@ export const HsnTaxSelect = memo(function HsnTaxSelect({
             {/* Queried HSN Codes Section */}
             {taxes.length > 0 && (
               <div>
-                <div className="px-3 py-1.5 bg-gray-100/70 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                <div className="px-3 py-1.5 bg-[#EAF2EF] text-[10px] font-bold text-[#78857F] uppercase tracking-wider">
                   Specific Automotive & Ecommerce HSN Codes
                 </div>
                 {taxes.map((t) => {
@@ -285,24 +285,24 @@ export const HsnTaxSelect = memo(function HsnTaxSelect({
                     <div
                       key={t.code}
                       onClick={() => handleSelect(t.code, t)}
-                      className={`px-3 py-2.5 flex items-start justify-between gap-3 cursor-pointer hover:bg-emerald-50/60 transition-colors ${
-                        isSelected ? 'bg-emerald-50 font-medium' : 'text-gray-700'
+                      className={`px-3 py-2.5 flex items-start justify-between gap-3 cursor-pointer hover:bg-[#EAF2EF]/60 transition-colors ${
+                        isSelected ? 'bg-[#D5E24A]/25 font-medium text-[#2A2720]' : 'text-[#263431]'
                       }`}
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 font-semibold shrink-0">
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#EAF2EF] text-[#263431] font-semibold shrink-0">
                             {t.type} {t.code}
                           </span>
-                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 shrink-0">
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#23865A]/12 text-[#23865A] shrink-0">
                             {Number(t.gstRate)}% GST
                           </span>
                         </div>
-                        <p className="text-xs text-gray-600 mt-1 line-clamp-2 leading-relaxed">
+                        <p className="text-xs text-[#78857F] mt-1 line-clamp-2 leading-relaxed">
                           {t.description}
                         </p>
                       </div>
-                      {isSelected && <Check className="w-4 h-4 text-[#074139] shrink-0 mt-1" />}
+                      {isSelected && <Check className="w-4 h-4 text-[#2A2720] shrink-0 mt-1" />}
                     </div>
                   )
                 })}
@@ -310,13 +310,13 @@ export const HsnTaxSelect = memo(function HsnTaxSelect({
             )}
 
             {filteredBrackets.length === 0 && taxes.length === 0 && !isLoading && (
-              <div className="py-6 text-center text-xs text-gray-400">
+              <div className="py-6 text-center text-xs text-[#78857F]">
                 No matching HSN or tax bracket found for &quot;{searchInput}&quot;.
               </div>
             )}
           </div>
 
-          <div className="px-3 py-1.5 bg-gray-50 border-t border-gray-100 text-[10px] text-gray-400 flex items-center justify-between">
+          <div className="px-3 py-1.5 bg-[#EAF2EF]/60 border-t border-[#A3B197]/40 text-[10px] text-[#78857F] flex items-center justify-between">
             <span>Choose 0%, 5%, 18%, or 40% (Luxury/Sin) bracket, or search specific HSN</span>
           </div>
         </div>

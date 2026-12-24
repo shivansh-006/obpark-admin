@@ -1,23 +1,25 @@
 'use client'
 import { useEffect } from 'react'
 import { useAuthStore } from '@/store/auth.store'
-import { refreshSession } from '@/lib/auth.api'
+import { refreshSessionSingleFlight } from '@/lib/api'
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { setAuth, clearAuth, setHydrated } = useAuthStore()
 
   useEffect(() => {
-    // If the store already rehydrated with an active session, ensure hydrated is set
-    setHydrated(true)
+    const pathname = typeof window !== 'undefined' ? window.location.pathname : ''
+    if (pathname === '/login' || pathname.startsWith('/dispatch')) {
+      setHydrated(true)
+      return
+    }
 
-    refreshSession()
+    refreshSessionSingleFlight()
       .then((res) => {
         if (res?.user && res?.accessToken) {
           setAuth(res.user, res.accessToken)
         }
       })
       .catch(() => {
-        // Only clear auth if we don't even have an access token stored
         const currentToken = useAuthStore.getState().accessToken
         if (!currentToken) {
           clearAuth()

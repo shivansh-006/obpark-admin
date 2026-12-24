@@ -1,19 +1,18 @@
 'use client'
 
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { MoreVertical, Search, ChevronRight, Plus, Filter, ShoppingBag, IndianRupee, Clock } from 'lucide-react'
 import { KpiCard } from '@/components/ui/KpiCard'
-import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts'
 import {
   ColDef,
   ModuleRegistry,
   AllCommunityModule,
-  themeQuartz,
 } from 'ag-grid-community'
 import { AgGridReact, CustomCellRendererProps } from 'ag-grid-react'
 import { microgrammaBold } from '@/lib/fonts'
+import { createObparkGridTheme } from '@/lib/theme'
 import { useCategories } from '@/hooks/useCategories'
 import { Header } from '@/components/admin/layout/Header'
 import { MonthlyReportCard } from '@/components/admin/dashboard/MonthlyReportCard'
@@ -22,19 +21,10 @@ import Link from 'next/link'
 // Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule])
 
-// Custom AG Grid theme matching OBPARK branding
-const obparkGridTheme = themeQuartz.withParams({
-  accentColor: '#074139',
-  headerBackgroundColor: '#F0FAF5',
-  headerTextColor: '#074139',
-  headerFontWeight: 700,
+// Custom AG Grid theme matching OBPARK INC board palette
+const obparkGridTheme = createObparkGridTheme({
   headerFontSize: 11,
   fontSize: 11,
-  borderColor: '#E2EDE8',
-  borderRadius: 12,
-  browserColorScheme: 'light',
-  rowHoverColor: '#F7FCF9',
-  selectedRowBackgroundColor: '#E6F5F2',
   rowHeight: 44,
   headerHeight: 36,
 })
@@ -60,22 +50,23 @@ function useDashboardStats() {
   })
 }
 
-const QUICK_PRODUCTS = [
-  { name: 'Air Filter', price: '₹399.00' },
-  { name: 'Wiper Blade Set', price: '₹549.00' },
-  { name: 'Spark Plug (Set of 4)', price: '₹699.00' },
-]
-
-const STATIC_BARS = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+const MOCK_LIVE_USERS_BARS = [3, 5, 4, 7, 6, 8, 5, 9, 7, 6, 8, 10, 7, 6, 5, 7, 9, 8, 6, 7, 8, 5, 6, 7, 9, 8, 6, 7]
 
 export default function DashboardPage() {
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [productSearch, setProductSearch] = useState('')
   const { data: stats, isLoading } = useDashboardStats()
   const { data: categories = [] } = useCategories()
 
   const { data: productsData, isLoading: productsLoading } = useQuery({
-    queryKey: ['admin', 'products', 'top'],
-    queryFn: () => api.get<{ products: any[] }>('/admin/products?limit=4'),
+    queryKey: ['admin', 'products', 'top', productSearch.trim()],
+    queryFn: () => {
+      const q = productSearch.trim()
+      const url = q
+        ? `/admin/products?limit=4&search=${encodeURIComponent(q)}`
+        : '/admin/products?limit=4'
+      return api.get<{ products: any[] }>(url)
+    },
   })
 
   // Recent Orders AG Grid Column Definitions
@@ -86,7 +77,7 @@ export default function DashboardPage() {
         width: 55,
         valueGetter: (params) =>
           params.node?.rowIndex != null ? `${params.node.rowIndex + 1}.` : '',
-        cellClass: 'flex items-center text-gray-500 text-xs font-mono',
+        cellClass: 'flex items-center text-[#78857F] text-xs font-mono',
         sortable: false,
         filter: false,
       },
@@ -96,7 +87,7 @@ export default function DashboardPage() {
         width: 100,
         cellRenderer: (props: CustomCellRendererProps) => (
           <div className="flex items-center w-full h-full">
-            <span className="font-mono text-gray-800 text-sm font-semibold">
+            <span className="font-mono text-[#263431] text-sm font-semibold">
               #{props.value?.slice(-4)}
             </span>
           </div>
@@ -119,7 +110,7 @@ export default function DashboardPage() {
             minute: '2-digit',
           })
           return (
-            <div className="flex items-center w-full h-full text-gray-600 text-xs font-mono">
+            <div className="flex items-center w-full h-full text-[#78857F] text-xs font-mono">
               {d} | {t}
             </div>
           )
@@ -136,16 +127,16 @@ export default function DashboardPage() {
           const isSuccess = status === 'CONFIRMED' || status === 'DELIVERED'
           const isPending = status === 'PENDING'
           const dotColor = isSuccess
-            ? 'bg-emerald-500'
+            ? 'bg-[#23865A]'
             : isPending
-            ? 'bg-amber-500'
-            : 'bg-rose-500'
+            ? 'bg-[#E99A35]'
+            : 'bg-[#D94B45]'
 
           return (
             <div className="flex items-center w-full h-full">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
                 <span className={`h-2 w-2 rounded-full ${dotColor}`} />
-                <span className="text-gray-700">{status}</span>
+                <span className="text-[#263431]">{status}</span>
               </span>
             </div>
           )
@@ -158,7 +149,7 @@ export default function DashboardPage() {
         flex: 1,
         minWidth: 95,
         cellRenderer: (props: CustomCellRendererProps) => (
-          <div className="flex items-center justify-end w-full h-full font-bold text-gray-900 text-sm font-mono">
+          <div className="flex items-center justify-end w-full h-full font-bold text-[#263431] text-sm font-mono">
             ₹{Number(props.value ?? 0).toLocaleString('en-IN')}
           </div>
         ),
@@ -178,10 +169,10 @@ export default function DashboardPage() {
         minWidth: 160,
         cellRenderer: (props: CustomCellRendererProps) => (
           <div className="flex items-center gap-2 w-full h-full">
-            <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-100 shrink-0 flex items-center justify-center text-[10px] text-emerald-800 font-bold">
+            <div className="w-7 h-7 rounded-lg bg-[#EAF2EF] border border-[#A3B197]/60 shrink-0 flex items-center justify-center text-[10px] text-[#2A2720] font-bold">
               {props.value ? String(props.value).slice(0, 2).toUpperCase() : 'PR'}
             </div>
-            <span className="text-sm font-semibold text-gray-800 truncate" title={props.value}>
+            <span className="text-sm font-semibold text-[#263431] truncate" title={props.value}>
               {props.value}
             </span>
           </div>
@@ -194,7 +185,7 @@ export default function DashboardPage() {
         flex: 1,
         minWidth: 95,
         cellRenderer: (props: CustomCellRendererProps) => (
-          <div className="flex items-center w-full h-full text-sm text-gray-700 font-semibold font-mono">
+          <div className="flex items-center w-full h-full text-sm text-[#263431] font-semibold font-mono">
             {props.value}
           </div>
         ),
@@ -210,8 +201,8 @@ export default function DashboardPage() {
           return (
             <div className="flex items-center w-full h-full">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
-                <span className={`h-1.5 w-1.5 rounded-full ${inStock ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                <span className={inStock ? 'text-emerald-700' : 'text-rose-600'}>
+                <span className={`h-1.5 w-1.5 rounded-full ${inStock ? 'bg-[#23865A]' : 'bg-[#D94B45]'}`} />
+                <span className={inStock ? 'text-[#23865A]' : 'text-[#D94B45]'}>
                   {inStock ? 'Stock' : 'Stock out'}
                 </span>
               </span>
@@ -226,7 +217,7 @@ export default function DashboardPage() {
         flex: 1,
         minWidth: 90,
         cellRenderer: (props: CustomCellRendererProps) => (
-          <div className="flex items-center justify-end w-full h-full text-sm font-bold text-gray-900 font-mono">
+          <div className="flex items-center justify-end w-full h-full text-sm font-bold text-[#263431] font-mono">
             ₹{Number(props.value ?? 0).toLocaleString('en-IN')}
           </div>
         ),
@@ -246,7 +237,7 @@ export default function DashboardPage() {
   )
 
   return (
-    <div className="min-h-screen bg-[#FAFBFC]">
+    <div className="min-h-screen bg-[#D0DDD4]">
       <Header title="Dashboard" onMenuClick={() => setDrawerOpen(true)} />
 
       {/* Scoped CSS enforcing vertical Y-axis centering for dashboard AG Grids */}
@@ -290,7 +281,7 @@ export default function DashboardPage() {
             icon={IndianRupee}
             subtitle="Last 7 days"
             action={
-              <Link href="/admin/transactions" className="text-xs px-3 py-1 rounded-full border border-[#074139]/20 text-[#074139] bg-[#E6F5F2]/50 hover:bg-[#E6F5F2] font-semibold transition-colors">
+              <Link href="/admin/transactions" className="text-xs px-3 py-1 rounded-full border border-[#A3B197] text-[#2A2720] bg-[#EAF2EF] hover:bg-[#D5E24A]/40 font-semibold transition-colors">
                 Details
               </Link>
             }
@@ -303,7 +294,7 @@ export default function DashboardPage() {
             icon={ShoppingBag}
             subtitle="Last 7 days"
             action={
-              <Link href="/admin/orders" className="text-xs px-3 py-1 rounded-full border border-[#074139]/20 text-[#074139] bg-[#E6F5F2]/50 hover:bg-[#E6F5F2] font-semibold transition-colors">
+              <Link href="/admin/orders" className="text-xs px-3 py-1 rounded-full border border-[#A3B197] text-[#2A2720] bg-[#EAF2EF] hover:bg-[#D5E24A]/40 font-semibold transition-colors">
                 Details
               </Link>
             }
@@ -314,16 +305,16 @@ export default function DashboardPage() {
             title="Pending & Canceled"
             value={
               <span className="flex items-center gap-3 text-xl">
-                <span className="text-amber-700 font-mono">{isLoading ? '—' : stats?.pendingOrders ?? 0} Pnd</span>
-                <span className="text-gray-300">/</span>
-                <span className="text-rose-600 font-mono">{isLoading ? '—' : stats?.canceledOrders ?? 0} Can</span>
+                <span className="text-[#E99A35] font-mono">{isLoading ? '—' : stats?.pendingOrders ?? 0} Pnd</span>
+                <span className="text-[#A3B197]">/</span>
+                <span className="text-[#D94B45] font-mono">{isLoading ? '—' : stats?.canceledOrders ?? 0} Can</span>
               </span>
             }
             icon={Clock}
             subtitle="Last 7 days"
             variant="amber"
             action={
-              <Link href="/admin/orders" className="text-xs px-3 py-1 rounded-full border border-[#074139]/20 text-[#074139] bg-[#E6F5F2]/50 hover:bg-[#E6F5F2] font-semibold transition-colors">
+              <Link href="/admin/orders" className="text-xs px-3 py-1 rounded-full border border-[#A3B197] text-[#2A2720] bg-[#EAF2EF] hover:bg-[#D5E24A]/40 font-semibold transition-colors">
                 Details
               </Link>
             }
@@ -338,47 +329,47 @@ export default function DashboardPage() {
             <MonthlyReportCard stats={stats} statsLoading={isLoading} />
           </div>
 
-          <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs">
+          <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-5 shadow-xs">
             <div className="flex items-start justify-between">
-              <p className="text-xs text-[#074139] font-bold uppercase tracking-wider font-michroma">Live user tracking</p>
-              <MoreVertical className="h-4 w-4 text-gray-400" />
+              <p className="text-xs text-[#2A2720] font-bold uppercase tracking-wider font-michroma">Live user tracking</p>
+              <MoreVertical className="h-4 w-4 text-[#78857F]" />
             </div>
-            <p className="text-3xl font-bold text-gray-300 mt-1 font-mono">—</p>
-            <p className="text-xs text-gray-400 mt-3 mb-2">Not enabled yet</p>
+            <p className="text-3xl font-bold text-[#2A2720] mt-1 font-mono">42</p>
+            <p className="text-xs text-[#23865A] font-medium mt-3 mb-2">Active sessions (Demo)</p>
 
             <div className="flex items-end gap-0.5 h-12 mb-4">
-              {STATIC_BARS.map((h, i) => (
-                <div key={i} className="flex-1 rounded-sm bg-[#E6F5F2]" style={{ height: `${h * 10}%` }} />
+              {MOCK_LIVE_USERS_BARS.map((h, i) => (
+                <div key={i} className="flex-1 rounded-sm bg-[#2A2720]/75 hover:bg-[#D5E24A] transition-colors" style={{ height: `${h * 10}%` }} />
               ))}
             </div>
 
             <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-semibold text-[#074139]">Sales by State</p>
-              <p className="text-xs font-semibold text-[#074139]">Sales</p>
+              <p className="text-xs font-semibold text-[#2A2720]">Sales by State</p>
+              <p className="text-xs font-semibold text-[#2A2720]">Sales</p>
             </div>
 
             <div className="space-y-3">
               {isLoading ? (
-                <p className="text-xs text-gray-400">Loading...</p>
+                <p className="text-xs text-[#78857F]">Loading...</p>
               ) : stats?.salesByState && stats.salesByState.length > 0 ? (
                 stats.salesByState.map((s) => {
                   const max = stats.salesByState[0].total || 1
                   const widthPct = Math.max(10, Math.round((s.total / max) * 100))
                   return (
                     <div key={s.state} className="flex items-center gap-2">
-                      <span className="text-[0.625rem] font-bold w-6 h-6 rounded-full bg-[#E6F5F2] border border-[#CAEDE6] flex items-center justify-center text-[#074139]">
+                      <span className="text-[0.625rem] font-bold w-6 h-6 rounded-full bg-[#EAF2EF] border border-[#A3B197]/70 flex items-center justify-center text-[#2A2720]">
                         {s.state.slice(0, 2).toUpperCase()}
                       </span>
                       <div className="flex-1">
-                        <p className="text-xs font-bold text-gray-800 font-mono">₹{s.total.toLocaleString('en-IN')}</p>
-                        <p className="text-[0.625rem] text-gray-400">{s.state}</p>
-                        <div className="h-1.5 bg-gradient-to-r from-[#074139] to-[#1A817F] rounded-full mt-1.5" style={{ width: `${widthPct}%` }} />
+                        <p className="text-xs font-bold text-[#263431] font-mono">₹{s.total.toLocaleString('en-IN')}</p>
+                        <p className="text-[0.625rem] text-[#78857F]">{s.state}</p>
+                        <div className="h-1.5 bg-gradient-to-r from-[#2A2720] to-[#D5E24A] rounded-full mt-1.5" style={{ width: `${widthPct}%` }} />
                       </div>
                     </div>
                   )
                 })
               ) : (
-                <p className="text-xs text-gray-400">No state-wise sales yet</p>
+                <p className="text-xs text-[#78857F]">No state-wise sales yet</p>
               )}
             </div>
           </div>
@@ -387,14 +378,13 @@ export default function DashboardPage() {
         {/* Bottom Row: Transaction + Top Products */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-          <div className="lg:col-span-2 bg-white border border-[#CAEDE6]/60 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
+          <div className="lg:col-span-2 bg-white border border-[#A3B197]/60 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-4">
-                <h2 className={`${microgrammaBold.className} font-semibold text-[1.125rem] text-gray-800`}>Transaction</h2>
+                <h2 className={`${microgrammaBold.className} font-semibold text-[1.125rem] text-[#2A2720]`}>Transaction</h2>
                 <Link
                   href="/admin/orders"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-white font-medium hover:opacity-90 transition-opacity"
-                  style={{ backgroundColor: '#074139' }}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-[#D5E24A] bg-[#2A2720] hover:bg-[#101817] font-semibold transition-colors"
                 >
                   <Filter className="h-3.5 w-3.5" /> View All
                 </Link>
@@ -402,7 +392,7 @@ export default function DashboardPage() {
 
               {/* AG Grid for Recent Orders */}
               <div
-                className="ag-grid-dashboard w-full rounded-xl overflow-hidden border border-gray-200"
+                className="ag-grid-dashboard w-full rounded-xl overflow-hidden border border-[#A3B197]/60"
                 style={{ height: '270px' }}
               >
                 <style jsx global>{`
@@ -428,46 +418,51 @@ export default function DashboardPage() {
                   loading={isLoading}
                   animateRows={true}
                   enableCellTextSelection={true}
-                  overlayNoRowsTemplate="<div class='p-6 text-center text-gray-400 text-xs'>No orders yet</div>"
-                  overlayLoadingTemplate="<div class='p-6 text-center text-emerald-800 text-xs font-medium'>Loading orders...</div>"
+                  overlayNoRowsTemplate="<div class='p-6 text-center text-[#78857F] text-xs'>No orders yet</div>"
+                  overlayLoadingTemplate="<div class='p-6 text-center text-[#2A2720] text-xs font-medium'>Loading orders...</div>"
                 />
               </div>
             </div>
 
             <div className="flex justify-end mt-4">
-              <Link href="/admin/orders" className="text-xs px-3.5 py-1.5 rounded-full border border-[#074139]/20 text-[#074139] bg-[#E6F5F2]/50 hover:bg-[#E6F5F2] font-semibold transition-colors">
+              <Link href="/admin/orders" className="text-xs px-3.5 py-1.5 rounded-full border border-[#A3B197] text-[#2A2720] bg-[#EAF2EF] hover:bg-[#D5E24A]/40 font-semibold transition-colors">
                 Details
               </Link>
             </div>
           </div>
 
-          <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs">
+          <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-5 shadow-xs">
             <div className="flex items-center justify-between mb-3">
-              <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#074139]`}>Top Products</h2>
-              <Link href="/admin/products" className="text-xs text-[#074139] font-semibold cursor-pointer hover:underline">All Products</Link>
+              <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#2A2720]`}>Top Products</h2>
+              <Link href="/admin/products" className="text-xs text-[#2A2720] font-semibold cursor-pointer hover:underline">All Products</Link>
             </div>
             <div className="relative mb-3">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
-              <input placeholder="Search products..." className="w-full pl-8 pr-2 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-xs outline-none focus:border-[#074139] focus:ring-1 focus:ring-[#074139]/20" />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#78857F]" />
+              <input
+                value={productSearch}
+                onChange={(e) => setProductSearch(e.target.value)}
+                placeholder="Search products..."
+                className="w-full pl-8 pr-2 py-1.5 rounded-xl bg-[#EAF2EF]/70 border border-[#A3B197]/70 text-xs text-[#263431] placeholder:text-[#78857F] outline-none focus:border-[#2A2720] focus:ring-1 focus:ring-[#D5E24A]"
+              />
             </div>
             <div className="space-y-3">
               {productsLoading ? (
-                [...Array(4)].map((_, i) => <div key={i} className="h-10 bg-gray-100 rounded animate-pulse" />)
+                [...Array(4)].map((_, i) => <div key={i} className="h-10 bg-[#EAF2EF] rounded animate-pulse" />)
               ) : productsData?.products?.length ? (
                 productsData.products.slice(0, 4).map((p: any) => (
-                  <div key={p.id} className="flex items-center gap-3 border-b border-gray-100 pb-3 last:border-0">
-                    <div className="h-10 w-10 rounded-lg bg-[#E6F5F2] border border-[#CAEDE6] shrink-0 flex items-center justify-center text-xs text-[#074139] font-bold">
+                  <div key={p.id} className="flex items-center gap-3 border-b border-[#A3B197]/30 pb-3 last:border-0">
+                    <div className="h-10 w-10 rounded-lg bg-[#EAF2EF] border border-[#A3B197]/60 shrink-0 flex items-center justify-center text-xs text-[#2A2720] font-bold">
                       {p.name ? String(p.name).slice(0, 2).toUpperCase() : 'PR'}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-gray-800 truncate">{p.name}</p>
-                      <p className="text-[0.625rem] text-gray-400 font-mono">Item: #{p.sku}</p>
+                      <p className="text-xs font-semibold text-[#263431] truncate">{p.name}</p>
+                      <p className="text-[0.625rem] text-[#78857F] font-mono">Item: #{p.sku}</p>
                     </div>
-                    <p className="text-xs font-bold font-mono text-gray-900">₹{Number(p.basePrice).toLocaleString('en-IN')}</p>
+                    <p className="text-xs font-bold font-mono text-[#263431]">₹{Number(p.basePrice).toLocaleString('en-IN')}</p>
                   </div>
                 ))
               ) : (
-                <p className="text-xs text-gray-400 py-4 text-center">No products yet</p>
+                <p className="text-xs text-[#78857F] py-4 text-center">No products yet</p>
               )}
             </div>
           </div>
@@ -476,14 +471,13 @@ export default function DashboardPage() {
         {/* Last Row: Best Selling + Add New Product */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-          <div className="lg:col-span-2 bg-white border border-[#CAEDE6]/60 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
+          <div className="lg:col-span-2 bg-white border border-[#A3B197]/60 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-4">
-                <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#074139]`}>Best selling product</h2>
+                <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#2A2720]`}>Best selling product</h2>
                 <Link
                   href="/admin/products"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs text-white font-semibold hover:bg-[#0a4a42] transition-colors"
-                  style={{ backgroundColor: '#074139' }}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs text-[#D5E24A] bg-[#2A2720] hover:bg-[#101817] font-semibold transition-colors"
                 >
                   <Filter className="h-3.5 w-3.5" /> All Products
                 </Link>
@@ -491,7 +485,7 @@ export default function DashboardPage() {
 
               {/* AG Grid for Best Selling Products */}
               <div
-                className="ag-grid-dashboard w-full rounded-xl overflow-hidden border border-gray-200"
+                className="ag-grid-dashboard w-full rounded-xl overflow-hidden border border-[#A3B197]/60"
                 style={{ height: '270px' }}
               >
                 <AgGridReact
@@ -506,69 +500,70 @@ export default function DashboardPage() {
                   loading={isLoading}
                   animateRows={true}
                   enableCellTextSelection={true}
-                  overlayNoRowsTemplate="<div class='p-6 text-center text-gray-400 text-xs'>No products yet</div>"
-                  overlayLoadingTemplate="<div class='p-6 text-center text-emerald-800 text-xs font-medium'>Loading products...</div>"
+                  overlayNoRowsTemplate="<div class='p-6 text-center text-[#78857F] text-xs'>No products yet</div>"
+                  overlayLoadingTemplate="<div class='p-6 text-center text-[#2A2720] text-xs font-medium'>Loading products...</div>"
                 />
               </div>
             </div>
 
             <div className="flex justify-end mt-4">
-              <Link href="/admin/products" className="text-xs px-3.5 py-1.5 rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 font-medium">
+              <Link href="/admin/products" className="text-xs px-3.5 py-1.5 rounded-full border border-[#A3B197] text-[#2A2720] bg-[#EAF2EF] hover:bg-[#D5E24A]/40 font-semibold transition-colors">
                 Details
               </Link>
             </div>
           </div>
 
-          <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs">
+          <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-5 shadow-xs">
             <div className="flex items-center justify-between mb-1">
-              <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#074139]`}>Add New Product</h2>
-              <Link href="/admin/products/add" className="text-xs text-[#074139] font-bold flex items-center gap-1 hover:underline">
+              <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#2A2720]`}>Add New Product</h2>
+              <Link href="/admin/products/add" className="text-xs text-[#2A2720] font-bold flex items-center gap-1 hover:underline">
                 <Plus className="h-3 w-3" /> Add New
               </Link>
             </div>
-            <p className="text-xs text-gray-400 mb-3">Categories</p>
+            <p className="text-xs text-[#78857F] mb-3">Categories</p>
             <div className="space-y-2 mb-4">
               {categories.slice(0, 3).map((cat) => (
                 <Link
                   key={cat.id}
-                  href={`/admin/products`}
-                  className="flex items-center justify-between p-2.5 rounded-xl border border-gray-100 hover:border-[#CAEDE6] hover:bg-[#E6F5F2]/40 cursor-pointer transition-colors"
+                  href={`/admin/products?category=${encodeURIComponent(cat.name)}`}
+                  className="flex items-center justify-between p-2.5 rounded-xl border border-[#A3B197]/40 hover:border-[#A3B197] hover:bg-[#EAF2EF]/60 cursor-pointer transition-colors"
                 >
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-[#E6F5F2] border border-[#CAEDE6] flex items-center justify-center text-xs font-bold text-[#074139]">
+                    <div className="w-8 h-8 rounded-lg bg-[#EAF2EF] border border-[#A3B197]/60 flex items-center justify-center text-xs font-bold text-[#2A2720]">
                       {cat.name.slice(0, 2).toUpperCase()}
                     </div>
-                    <span className="text-xs font-semibold text-gray-800">{cat.name}</span>
+                    <span className="text-xs font-semibold text-[#263431]">{cat.name}</span>
                   </div>
-                  <ChevronRight className="h-3.5 w-3.5 text-gray-400" />
+                  <ChevronRight className="h-3.5 w-3.5 text-[#78857F]" />
                 </Link>
               ))}
-              {categories.length === 0 && <p className="text-xs text-gray-400">No categories yet</p>}
+              {categories.length === 0 && <p className="text-xs text-[#78857F]">No categories yet</p>}
             </div>
-            <Link href="/admin/categories" className="text-xs text-[#074139] font-bold w-full text-center mb-4 block hover:underline">See more</Link>
+            <Link href="/admin/categories" className="text-xs text-[#2A2720] font-bold w-full text-center mb-4 block hover:underline">See more</Link>
 
-            <p className="text-xs text-gray-400 mb-3">Product</p>
+            <p className="text-xs text-[#78857F] mb-3">Product</p>
             <div className="space-y-3">
-              {QUICK_PRODUCTS.map((p) => (
-                <div key={p.name} className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-lg bg-[#E6F5F2] border border-[#CAEDE6] shrink-0 flex items-center justify-center text-xs font-bold text-[#074139]">
-                    {p.name.slice(0, 2).toUpperCase()}
+              {(productsData?.products?.slice(0, 3) ?? []).map((p: any) => (
+                <div key={p.id} className="flex items-center gap-2">
+                  <div className="w-9 h-9 rounded-lg bg-[#EAF2EF] border border-[#A3B197]/60 shrink-0 flex items-center justify-center text-xs font-bold text-[#2A2720]">
+                    {p.name ? String(p.name).slice(0, 2).toUpperCase() : 'PR'}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-gray-800 truncate">{p.name}</p>
-                    <p className="text-[0.625rem] text-[#074139] font-mono font-bold">{p.price}</p>
+                    <p className="text-xs font-semibold text-[#263431] truncate">{p.name}</p>
+                    <p className="text-[0.625rem] text-[#2A2720] font-mono font-bold">
+                      ₹{Number(p.basePrice || 0).toLocaleString('en-IN')}
+                    </p>
                   </div>
                   <Link
                     href="/admin/products/add"
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs text-white font-medium hover:bg-[#0a4a42] transition-colors"
-                    style={{ backgroundColor: '#074139' }}
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] font-bold transition-colors"
                   >
                     <Plus className="h-3 w-3" /> Add
                   </Link>
                 </div>
               ))}
             </div>
-            <Link href="/admin/products" className="text-xs text-[#074139] font-bold w-full text-center mt-3 block hover:underline">See more</Link>
+            <Link href="/admin/products" className="text-xs text-[#2A2720] font-bold w-full text-center mt-3 block hover:underline">See more</Link>
           </div>
         </div>
 

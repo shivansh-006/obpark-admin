@@ -49,7 +49,11 @@ export class TransactionService {
               ? 'Complete'
               : p.status === PaymentStatus.FAILED
                 ? 'Failed'
-                : 'Pending',
+                : p.status === PaymentStatus.CANCELLED
+                  ? 'Cancelled'
+                  : p.status === PaymentStatus.REFUNDED
+                    ? 'Refunded'
+                    : 'Pending',
         };
       }),
       total,
@@ -57,21 +61,26 @@ export class TransactionService {
   }
 
   async getSummary() {
-    const [totalRevenue, completed, pending, failed] = await Promise.all([
-      this.prisma.payment.aggregate({
-        where: { status: PaymentStatus.SUCCESS },
-        _sum: { amount: true },
-      }),
-      this.prisma.payment.count({ where: { status: PaymentStatus.SUCCESS } }),
-      this.prisma.payment.count({ where: { status: PaymentStatus.PENDING } }),
-      this.prisma.payment.count({ where: { status: PaymentStatus.FAILED } }),
-    ]);
+    const [totalRevenue, completed, pending, failed, cancelled, refunded] =
+      await Promise.all([
+        this.prisma.payment.aggregate({
+          where: { status: PaymentStatus.SUCCESS },
+          _sum: { amount: true },
+        }),
+        this.prisma.payment.count({ where: { status: PaymentStatus.SUCCESS } }),
+        this.prisma.payment.count({ where: { status: PaymentStatus.PENDING } }),
+        this.prisma.payment.count({ where: { status: PaymentStatus.FAILED } }),
+        this.prisma.payment.count({ where: { status: PaymentStatus.CANCELLED } }),
+        this.prisma.payment.count({ where: { status: PaymentStatus.REFUNDED } }),
+      ]);
 
     return {
       totalRevenue: Number(totalRevenue._sum?.amount ?? 0),
       completed,
       pending,
       failed,
+      cancelled,
+      refunded,
     };
   }
 }

@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import { useLogin } from '@/hooks/useAuth'
 import { microgrammaBold } from '@/lib/fonts'
+import { sanitizeRedirectTarget } from '@/lib/session-middleware'
 
 const WAYPOINTS = [
   { label: 'Commerce', offset: '78%' },
@@ -22,12 +23,11 @@ function LoginForm() {
 
   const isSessionExpired = searchParams.get('session_expired') === 'true'
   const isUnauthorized = searchParams.get('unauthorized') === '1'
-  const nextTarget = searchParams.get('next') || '/admin'
+  const nextTarget = sanitizeRedirectTarget(searchParams.get('next'))
 
   const login = useLogin({
     onSuccess: () => {
-      const destination = nextTarget.startsWith('/') ? nextTarget : '/admin'
-      router.push(destination)
+      router.push(nextTarget)
     },
   })
 
@@ -38,53 +38,53 @@ function LoginForm() {
   }
 
   return (
-    <div className="w-full max-w-sm">
-      {/* Mobile-only brand mark */}
-      <div className="lg:hidden mb-8 flex flex-col items-center">
-        <div className="flex items-center gap-2.5 mb-2">
+    <div className="w-full max-w-md bg-white border border-[#A3B197]/50 rounded-2xl p-8 shadow-sm">
+      {/* Brand mark above sign-in box */}
+      <div className="mb-8 flex flex-col items-center">
+        <div className="flex items-center gap-3 mb-2">
           <Image
             src="/obpark-icon.png"
             alt="OBPARK Icon"
-            width={32}
-            height={32}
+            width={34}
+            height={30}
             className="h-8 w-auto object-contain"
             priority
             unoptimized
           />
           <Image
-            src="/obpark-logo.svg"
-            alt="OBPARK Logo"
-            width={130}
-            height={28}
+            src="/obpark-logo-charcoal.png"
+            alt="OBPARK INC Logo"
+            width={190}
+            height={30}
             className="h-7 w-auto object-contain"
             priority
             unoptimized
           />
         </div>
 
-        <p className="text-xs text-gray-500 mt-1">
-          Operations & Administration Portal
+        <p className="text-xs text-[#78857F] mt-1">
+          Operations &amp; Administration Portal
         </p>
       </div>
 
-      <h2 className={`${microgrammaBold.className} text-[1.375rem] font-semibold text-gray-800`}>
+      <h2 className={`${microgrammaBold.className} text-[1.375rem] font-semibold text-[#2A2720]`}>
         Sign in
       </h2>
-      <p className="text-sm text-gray-400 mt-1 mb-8">
+      <p className="text-sm text-[#78857F] mt-1 mb-8">
         Enter your credentials to access the admin panel.
       </p>
 
       {isUnauthorized && (
-        <div className="mb-5 flex items-start gap-2 bg-red-50 border border-red-200 text-red-800 rounded-lg px-3 py-2.5">
-          <p className="text-xs">
-            Access Denied: Your account role is not authorized for the ObPark Admin Portal.
+        <div className="mb-5 flex items-start gap-2 bg-[#D94B45]/10 border border-[#D94B45]/30 text-[#D94B45] rounded-lg px-3 py-2.5">
+          <p className="text-xs font-medium">
+            Access Denied: Your account role is not authorized for the OBPARK INC Admin Portal.
           </p>
         </div>
       )}
 
       {isSessionExpired && (
-        <div className="mb-5 flex items-start gap-2 bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-3 py-2.5">
-          <p className="text-xs">
+        <div className="mb-5 flex items-start gap-2 bg-[#E99A35]/10 border border-[#E99A35]/35 text-[#B57018] rounded-lg px-3 py-2.5">
+          <p className="text-xs font-medium">
             Your session has expired. Please sign in again to continue.
           </p>
         </div>
@@ -92,7 +92,7 @@ function LoginForm() {
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
-          <label htmlFor="email" className="text-sm font-semibold text-gray-900 mb-1.5 block">
+          <label htmlFor="email" className="text-sm font-semibold text-[#263431] mb-1.5 block">
             Email
           </label>
           <input
@@ -103,13 +103,13 @@ function LoginForm() {
             placeholder="you@obpark.in"
             autoFocus
             autoComplete="email"
-            className="w-full px-3.5 py-2.5 rounded-lg border text-sm outline-none transition-colors focus:border-[#074139] focus:ring-2 focus:ring-[#074139]/15"
+            className="w-full px-3.5 py-2.5 rounded-lg border border-[#A3B197]/65 bg-white text-sm text-[#263431] placeholder:text-[#78857F] outline-none transition-colors focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/40"
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label htmlFor="password" className="text-sm font-semibold text-gray-900 block">
+            <label htmlFor="password" className="text-sm font-semibold text-[#263431] block">
               Password
             </label>
           </div>
@@ -121,13 +121,13 @@ function LoginForm() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               autoComplete="current-password"
-              className="w-full px-3.5 py-2.5 pr-10 rounded-lg border text-sm outline-none transition-colors focus:border-[#074139] focus:ring-2 focus:ring-[#074139]/15"
+              className="w-full px-3.5 py-2.5 pr-10 rounded-lg border border-[#A3B197]/65 bg-white text-sm text-[#263431] placeholder:text-[#78857F] outline-none transition-colors focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/40"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78857F] hover:text-[#2A2720]"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -135,8 +135,8 @@ function LoginForm() {
         </div>
 
         {login.isError && (
-          <div className="flex items-start gap-2 bg-red-50 border border-red-100 rounded-lg px-3 py-2.5">
-            <p className="text-xs text-red-600">
+          <div className="flex items-start gap-2 bg-[#D94B45]/10 border border-[#D94B45]/30 rounded-lg px-3 py-2.5">
+            <p className="text-xs font-medium text-[#D94B45]">
               {(login.error as Error)?.message || "That email and password don't match. Try again."}
             </p>
           </div>
@@ -145,8 +145,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={login.isPending || !email.trim() || !password}
-          className="w-full py-2.5 rounded-lg text-sm text-white font-semibold disabled:opacity-50 flex items-center justify-center gap-2 transition-opacity"
-          style={{ backgroundColor: '#074139' }}
+          className="w-full py-2.5 rounded-lg text-sm bg-[#D5E24A] hover:bg-[#C6D43B] text-[#2A2720] font-bold disabled:opacity-50 flex items-center justify-center gap-2 transition-colors shadow-xs"
         >
           {login.isPending ? (
             'Signing in…'
@@ -158,8 +157,8 @@ function LoginForm() {
         </button>
       </form>
 
-      <p className="text-[0.6875rem] text-gray-400 text-center mt-10">
-        OBPARK Central · Restricted Access
+      <p className="text-[0.6875rem] text-[#78857F] text-center mt-8">
+        OBPARK INC Central &middot; Restricted Access
       </p>
     </div>
   )
@@ -167,7 +166,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex bg-[#FAFBFC]">
+    <div className="min-h-screen flex bg-[#D0DDD4]">
       <style>{`
         @keyframes OBPARK-dash {
           from { stroke-dashoffset: 0; }
@@ -194,34 +193,13 @@ export default function LoginPage() {
         }
       `}</style>
 
-      {/* Left — brand panel */}
+      {/* Left — Dark Spatial Brand Panel (#101817) */}
       <div
-        className="hidden lg:flex lg:w-[46%] relative flex-col justify-between overflow-hidden px-12 py-10"
-        style={{ background: '#95D0CC' }}
+        className="hidden lg:flex lg:w-1/2 relative flex-col justify-center overflow-hidden px-12 py-10"
+        style={{ background: '#101817' }}
       >
-        <div className="flex items-center gap-2.5">
-          <Image
-            src="/obpark-icon.png"
-            alt="OBPARK Icon"
-            width={36}
-            height={36}
-            className="h-8 w-auto object-contain"
-            priority
-            unoptimized
-          />
-          <Image
-            src="/obpark-logo.svg"
-            alt="OBPARK Logo"
-            width={140}
-            height={32}
-            className="h-8 w-auto object-contain"
-            priority
-            unoptimized
-          />
-        </div>
-
         {/* Signature: perspective route with waypoints for the three product pillars */}
-        <div className="relative flex-1 my-8">
+        <div className="relative h-[460px] w-full my-4">
           <svg
             viewBox="0 0 400 480"
             className="absolute inset-0 w-full h-full"
@@ -230,9 +208,9 @@ export default function LoginPage() {
           >
             <defs>
               <linearGradient id="roadFade" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" stopColor="#05302a" stopOpacity="0" />
-                <stop offset="15%" stopColor="#05302a" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#05302a" stopOpacity="0.8" />
+                <stop offset="0%" stopColor="#839D92" stopOpacity="0" />
+                <stop offset="25%" stopColor="#23865A" stopOpacity="0.65" />
+                <stop offset="100%" stopColor="#D5E24A" stopOpacity="0.95" />
               </linearGradient>
               <filter id="glow">
                 <feGaussianBlur stdDeviation="4" result="blur" />
@@ -244,8 +222,8 @@ export default function LoginPage() {
             </defs>
 
             {/* road shoulders, converging */}
-            <path d="M 40 480 L 195 10" stroke="#05302a" strokeOpacity="0.25" strokeWidth="2" fill="none" />
-            <path d="M 260 480 L 210 10" stroke="#05302a" strokeOpacity="0.25" strokeWidth="2" fill="none" />
+            <path d="M 40 480 L 195 10" stroke="#839D92" strokeOpacity="0.35" strokeWidth="2" fill="none" />
+            <path d="M 260 480 L 210 10" stroke="#839D92" strokeOpacity="0.35" strokeWidth="2" fill="none" />
 
             {/* animated dashed centerline */}
             <path
@@ -259,43 +237,30 @@ export default function LoginPage() {
             />
 
             {/* traveling glow dot representing a live vehicle */}
-            <circle r="5" fill="#05302a" filter="url(#glow)" className="OBPARK-travel-dot" />
+            <circle r="5.5" fill="#D5E24A" filter="url(#glow)" className="OBPARK-travel-dot" />
           </svg>
 
-          {/* waypoint labels — real product pillars, not decorative numbers */}
+          {/* waypoint labels — real product pillars */}
           <div className="relative h-full flex flex-col justify-between py-4 pl-[58%]">
             {WAYPOINTS.map((w, i) => (
               <div
                 key={w.label}
-                className="OBPARK-waypoint flex items-center gap-2"
+                className="OBPARK-waypoint flex items-center gap-2.5"
                 style={{ animationDelay: `${0.15 + i * 0.15}s` }}
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#05302a]" />
-                <span className={`${microgrammaBold.className} text-[0.8125rem] text-[#05302a] tracking-wide`}>
+                <span className="h-2 w-2 rounded-full bg-[#D5E24A] shadow-[0_0_8px_#D5E24A]" />
+                <span className={`${microgrammaBold.className} text-[0.8125rem] text-[#EAF2EF] tracking-wide`}>
                   {w.label}
                 </span>
               </div>
             ))}
           </div>
         </div>
-
-        <div className="space-y-3">
-          <p className="text-sm text-[#05302a]/80 leading-relaxed max-w-xs">
-            Smart Vehicle, Commerce and User Management.
-          </p>
-          <div className="flex items-center gap-2 text-xs text-[#05302a]/70">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#05302a] opacity-40" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#05302a]" />
-            </span>
-            {/* All systems operational */}
-          </div>
-        </div>
       </div>
 
       {/* Right — login form */}
-      <div className="flex-1 flex items-center justify-center px-6 py-12">
-        <Suspense fallback={<div className="w-full max-w-sm text-center text-sm text-gray-400">Loading…</div>}>
+      <div className="w-full lg:w-1/2 flex items-center justify-center px-6 py-12 bg-[#D0DDD4]">
+        <Suspense fallback={<div className="w-full max-w-sm text-center text-sm text-[#78857F]">Loading…</div>}>
           <LoginForm />
         </Suspense>
       </div>

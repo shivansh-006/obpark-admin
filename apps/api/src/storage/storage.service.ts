@@ -154,7 +154,10 @@ export class StorageService {
     const fullPath = path.resolve(this.baseUploadDir, cleanRelative);
 
     // Security check: ensure path is strictly within baseUploadDir
-    if (!fullPath.startsWith(this.baseUploadDir)) {
+    const baseWithSep = this.baseUploadDir.endsWith(path.sep)
+      ? this.baseUploadDir
+      : `${this.baseUploadDir}${path.sep}`;
+    if (!fullPath.startsWith(baseWithSep)) {
       this.logger.warn(
         `Security warning: attempted deletion outside base upload dir: ${fileUrlOrPath}`,
       );
@@ -184,7 +187,8 @@ export class StorageService {
       .replace(/[^a-z0-9_-]/g, '_');
     const targetDir = path.resolve(this.baseUploadDir, 'products', cleanSlug);
 
-    if (!targetDir.startsWith(path.join(this.baseUploadDir, 'products'))) {
+    const productsDir = path.join(this.baseUploadDir, 'products');
+    if (!targetDir.startsWith(`${productsDir}${path.sep}`)) {
       return false;
     }
 
@@ -213,7 +217,8 @@ export class StorageService {
       .replace(/[^a-z0-9_-]/g, '_');
     const targetDir = path.resolve(this.baseUploadDir, 'categories', cleanSlug);
 
-    if (!targetDir.startsWith(path.join(this.baseUploadDir, 'categories'))) {
+    const categoriesDir = path.join(this.baseUploadDir, 'categories');
+    if (!targetDir.startsWith(`${categoriesDir}${path.sep}`)) {
       return false;
     }
 

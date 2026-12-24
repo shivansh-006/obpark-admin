@@ -4,6 +4,7 @@ import {
   BadRequestException,
   Logger,
 } from '@nestjs/common';
+import * as crypto from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { QueueService } from '../queue/queue.service';
 import { ReturnReason, ReturnStatus, WarrantyStatus } from '@prisma/client';
@@ -81,7 +82,7 @@ export class ReturnsService {
       select: { vendorId: true },
     });
 
-    const returnNumber = `RET-${Date.now().toString().slice(-6)}`;
+    const returnNumber = `RET-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 
     const ret = await this.prisma.returnRequest.create({
       data: {
@@ -91,7 +92,7 @@ export class ReturnsService {
         vendorId: product?.vendorId || null,
         customerId: dto.customerId,
         reason: dto.reason,
-        description: dto.description.trim(),
+        description: (dto?.description || '').trim(),
         evidenceImages: dto.evidenceImages || [],
         status: ReturnStatus.REQUESTED,
       },
@@ -219,10 +220,26 @@ export class ReturnsService {
         order: {
           include: {
             items: true,
-            user: true,
+            user: {
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                email: true,
+                phoneNumber: true,
+              },
+            },
           },
         },
-        customer: true,
+        customer: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+            phoneNumber: true,
+          },
+        },
         vendor: true,
       },
     });
@@ -263,7 +280,7 @@ export class ReturnsService {
     const updated = await this.prisma.returnRequest.update({
       where: { id },
       data: {
-        inspectionNotes: dto.inspectionNotes.trim(),
+        inspectionNotes: (dto?.inspectionNotes || '').trim(),
         isRestocked: dto.isRestocked,
         status: dto.isRestocked
           ? ReturnStatus.INSPECTED_RESTOCKED
@@ -325,7 +342,7 @@ export class ReturnsService {
    * Warranty Claims Workflows
    */
   async createWarrantyClaim(dto: CreateWarrantyClaimDto) {
-    const claimNumber = `WAR-${Date.now().toString().slice(-6)}`;
+    const claimNumber = `WAR-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
     return this.prisma.warrantyClaim.create({
       data: {
         claimNumber,
@@ -333,7 +350,7 @@ export class ReturnsService {
         orderId: dto.orderId,
         customerId: dto.customerId,
         serialNumber: dto.serialNumber?.trim() || null,
-        issueDescription: dto.issueDescription.trim(),
+        issueDescription: (dto?.issueDescription || '').trim(),
         evidenceFiles: dto.evidenceFiles || [],
         status: WarrantyStatus.PENDING,
       },
@@ -411,7 +428,7 @@ export class ReturnsService {
       where: { id },
       data: {
         status: dto.status,
-        resolutionNotes: dto.resolutionNotes.trim(),
+        resolutionNotes: (dto?.resolutionNotes || '').trim(),
         resolvedAt: new Date(),
       },
     });

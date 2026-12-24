@@ -33,10 +33,25 @@ export async function GET(
     }
 
     // Join and decode URI path segments
-    const relativePath = pathSegments.map((s) => decodeURIComponent(s)).join('/')
+    let decodedSegments: string[]
+    try {
+      decodedSegments = pathSegments.map((s) => decodeURIComponent(s))
+    } catch {
+      return new NextResponse('Bad Request', { status: 400 })
+    }
+    const relativePath = decodedSegments.join('/')
 
-    // Prevent directory traversal
-    if (relativePath.includes('..') || relativePath.includes('\0')) {
+    // Prevent directory traversal and absolute-path escape (e.g. %2Fetc%2Fpasswd)
+    if (
+      !relativePath ||
+      relativePath.startsWith('/') ||
+      relativePath.startsWith('\\') ||
+      decodedSegments.some(
+        (s) => !s || s.startsWith('/') || s.startsWith('\\') || s.includes('..') || s.includes('\0')
+      ) ||
+      relativePath.includes('..') ||
+      relativePath.includes('\0')
+    ) {
       return new NextResponse('Forbidden', { status: 403 })
     }
 
@@ -44,9 +59,21 @@ export async function GET(
     let foundFilePath: string | null = null
 
     for (const baseDir of CANDIDATE_BASE_DIRS) {
-      const candidatePath = path.resolve(baseDir, relativePath)
-      if (fs.existsSync(candidatePath) && fs.statSync(candidatePath).isFile()) {
-        foundFilePath = candidatePath
+      const resolvedBase = path.resolve(baseDir)
+      const resolved = path.resolve(resolvedBase, relativePath)
+      if (resolved !== resolvedBase && !resolved.startsWith(resolvedBase + path.sep)) {
+        return new NextResponse('Forbidden', { status: 403 })
+      }
+      if (resolved === resolvedBase) {
+        continue
+      }
+      if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
+        const realBase = fs.realpathSync(resolvedBase)
+        const realResolved = fs.realpathSync(resolved)
+        if (realResolved !== realBase && !realResolved.startsWith(realBase + path.sep)) {
+          return new NextResponse('Forbidden', { status: 403 })
+        }
+        foundFilePath = realResolved
         break
       }
     }

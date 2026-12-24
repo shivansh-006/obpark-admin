@@ -2,7 +2,8 @@
 
 import { useState, useMemo, useRef, useCallback } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { api } from '@/lib/api'
+import { api, getBaseUrl, refreshSessionSingleFlight } from '@/lib/api'
+import { useAuthStore } from '@/store/auth.store'
 import {
   Plus,
   MoreVertical,
@@ -19,16 +20,17 @@ import {
   Table as TableIcon,
   ShoppingBag,
   Clock,
+  RefreshCw,
+  FileText,
 } from 'lucide-react'
 import {
   ColDef,
   ModuleRegistry,
   AllCommunityModule,
-  themeQuartz,
-  GridReadyEvent,
 } from 'ag-grid-community'
 import { AgGridReact, CustomCellRendererProps } from 'ag-grid-react'
 import { microgrammaBold } from '@/lib/fonts'
+import { createObparkGridTheme } from '@/lib/theme'
 import { Header } from '@/components/admin/layout/Header'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { OrderOverview } from '@/components/admin/orders/OrderOverview'
@@ -36,19 +38,10 @@ import { OrderOverview } from '@/components/admin/orders/OrderOverview'
 // Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule])
 
-// Custom AG Grid theme matching OBPARK branding
-const obparkGridTheme = themeQuartz.withParams({
-  accentColor: '#074139',
-  headerBackgroundColor: '#F0FDF4',
-  headerTextColor: '#374151',
-  headerFontWeight: 600,
+// Custom AG Grid theme matching OBPARK INC board palette
+const obparkGridTheme = createObparkGridTheme({
   headerFontSize: 11.5,
   fontSize: 11.5,
-  borderColor: '#E5E7EB',
-  borderRadius: 12,
-  browserColorScheme: 'light',
-  rowHoverColor: '#F9FAFB',
-  selectedRowBackgroundColor: '#ECFDF5',
   rowHeight: 52,
   headerHeight: 36,
 })
@@ -73,89 +66,170 @@ function formatDeliveryAddress(raw: any): string {
   if (!raw) return '—'
   let addr = raw
   if (typeof raw === 'string') {
+    const trimmed = raw.trim()
+    if (!trimmed) return '—'
     try {
-      addr = JSON.parse(raw)
+      addr = JSON.parse(trimmed)
     } catch {
-      return raw
+      return trimmed
     }
   }
+  if (!addr || typeof addr !== 'object') return '—'
   const parts = [
     addr.streetAddress || addr.addressLine1 || addr.line1 || addr.address,
+    addr.apartmentSuite || addr.addressLine2 || addr.line2 || addr.apartment,
     addr.city,
     addr.state,
     addr.zipCode || addr.postalCode || addr.pincode,
-  ].filter(Boolean)
+    addr.country,
+  ]
+    .map((p) => (typeof p === 'string' ? p.trim() : p))
+    .filter(Boolean)
   return parts.join(', ') || 'Address not specified'
 }
 
-const TABS = ['All order', 'Completed', 'Pending', 'Canceled']
+const TABS: { key: string; label: string }[] = [
+  { key: 'ALL', label: 'All orders' },
+  { key: 'PENDING', label: 'Pending' },
+  { key: 'CONFIRMED', label: 'Confirmed' },
+  { key: 'PROCESSING', label: 'Processing' },
+  { key: 'PARTIALLY_SHIPPED', label: 'Partially Shipped' },
+  { key: 'SHIPPED', label: 'Shipped' },
+  { key: 'DELIVERED', label: 'Delivered' },
+  { key: 'CANCELLED', label: 'Cancelled' },
+  { key: 'REFUNDED', label: 'Refunded' },
+]
 
 const STATUS_TO_TAB: Record<string, string> = {
-  DELIVERED: 'Completed',
-  CONFIRMED: 'Completed',
-  PROCESSING: 'Completed',
-  SHIPPED: 'Completed',
-  PENDING: 'Pending',
-  CANCELLED: 'Canceled',
-  REFUNDED: 'Canceled',
+  PENDING: 'PENDING',
+  CONFIRMED: 'CONFIRMED',
+  PROCESSING: 'PROCESSING',
+  PARTIALLY_SHIPPED: 'PARTIALLY_SHIPPED',
+  SHIPPED: 'SHIPPED',
+  DELIVERED: 'DELIVERED',
+  CANCELLED: 'CANCELLED',
+  REFUNDED: 'REFUNDED',
+  // Legacy aliases from older links/cards
+  Pending: 'PENDING',
+  Completed: 'DELIVERED',
+  Canceled: 'CANCELLED',
+  Cancelled: 'CANCELLED',
 }
 
 const STATUS_OPTIONS = [
+  { value: 'PENDING', label: 'Pending' },
+  { value: 'CONFIRMED', label: 'Confirmed' },
   { value: 'PROCESSING', label: 'Processing' },
+  { value: 'PARTIALLY_SHIPPED', label: 'Partially Shipped' },
   { value: 'SHIPPED', label: 'Shipped' },
   { value: 'DELIVERED', label: 'Delivered' },
   { value: 'CANCELLED', label: 'Cancelled' },
   { value: 'REFUNDED', label: 'Refunded' },
-  { value: 'CONFIRMED', label: 'Confirmed' },
-  { value: 'PENDING', label: 'Pending' },
 ]
 
 const STATUS_BADGE_STYLE: Record<string, string> = {
-  CONFIRMED: 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100',
-  PROCESSING: 'bg-blue-50 text-blue-700 border-blue-300 hover:bg-blue-100',
-  SHIPPED: 'bg-indigo-50 text-indigo-700 border-indigo-300 hover:bg-indigo-100',
-  DELIVERED: 'bg-teal-50 text-teal-800 border-teal-300 hover:bg-teal-100',
-  PENDING: 'bg-amber-50 text-amber-700 border-amber-300 hover:bg-amber-100',
-  CANCELLED: 'bg-rose-50 text-rose-700 border-rose-300 hover:bg-rose-100',
-  REFUNDED: 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200',
+  CONFIRMED: 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30 hover:bg-[#23865A]/20',
+  PROCESSING: 'bg-[#EAF2EF] text-[#263431] border-[#A3B197] hover:bg-[#D0DDD4]/50',
+  PARTIALLY_SHIPPED: 'bg-[#839D92]/20 text-[#263431] border-[#839D92]/50 hover:bg-[#839D92]/30',
+  SHIPPED: 'bg-[#D5E24A]/35 text-[#2A2720] border-[#A3B197] hover:bg-[#D5E24A]/50',
+  DELIVERED: 'bg-[#23865A]/15 text-[#23865A] border-[#23865A]/40 hover:bg-[#23865A]/25',
+  PENDING: 'bg-[#E99A35]/12 text-[#E99A35] border-[#E99A35]/30 hover:bg-[#E99A35]/20',
+  CANCELLED: 'bg-[#D94B45]/12 text-[#D94B45] border-[#D94B45]/30 hover:bg-[#D94B45]/20',
+  REFUNDED: 'bg-[#EAF2EF] text-[#78857F] border-[#A3B197]/60 hover:bg-[#D0DDD4]/40',
 }
 
 export default function OrdersPage() {
   const queryClient = useQueryClient()
   const [mainTab, setMainTab] = useState<'overview' | 'table'>('overview')
-  const [activeTab, setActiveTab] = useState('All order')
+  const [activeTab, setActiveTab] = useState('ALL')
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [showFloatingFilters, setShowFloatingFilters] = useState(false)
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null)
+  const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<string | null>(null)
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
   const gridRef = useRef<AgGridReact<AdminOrder>>(null)
+
+  const handleDownloadInvoice = useCallback(async (order: AdminOrder) => {
+    setDownloadingInvoiceId(order.id)
+    try {
+      const baseUrl = getBaseUrl()
+      const doFetch = (token: string | null) =>
+        fetch(`${baseUrl}/admin/orders/${order.id}/invoice`, {
+          method: 'GET',
+          credentials: 'include',
+          cache: 'no-store',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+        })
+      let res = await doFetch(useAuthStore.getState().accessToken)
+      if (res.status === 401) {
+        await refreshSessionSingleFlight()
+        res = await doFetch(useAuthStore.getState().accessToken)
+      }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ message: 'Failed to download invoice' }))
+        throw new Error(err.message || 'Failed to download invoice')
+      }
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      const safeNum = (order.orderNumber || order.id.slice(-8)).replace(/[^A-Za-z0-9_-]/g, '')
+      link.href = url
+      link.download = `INV-${safeNum}.pdf`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+    } catch (err: any) {
+      setToast({ type: 'error', message: err?.message || 'Failed to download invoice PDF' })
+      setTimeout(() => setToast(null), 5000)
+    } finally {
+      setDownloadingInvoiceId(null)
+    }
+  }, [])
 
   const handleSwitchToTable = (statusFilter?: string) => {
     setMainTab('table')
     if (statusFilter) {
-      const mappedTab = STATUS_TO_TAB[statusFilter] || (TABS.includes(statusFilter) ? statusFilter : 'All order')
+      const mappedTab = STATUS_TO_TAB[statusFilter] || 'ALL'
       setActiveTab(mappedTab)
     }
   }
 
-  const { data: dash } = useQuery({
+  const { data: dash, refetch: refetchDash, isFetching: isFetchingDash } = useQuery({
     queryKey: ['admin', 'dashboard'],
     queryFn: () => api.get<{ totalOrders: number; pendingOrders: number }>('/admin/dashboard'),
   })
 
-  const { data: counts } = useQuery({
+  const { data: counts, refetch: refetchCounts, isFetching: isFetchingCounts } = useQuery({
     queryKey: ['admin', 'orders', 'counts'],
-    queryFn: () => api.get<{ newOrders: number; completed: number; canceled: number }>('/admin/orders/counts'),
+    queryFn: () => api.get<{ newOrders: number; completed: number; canceled: number; byStatus?: Record<string, number> }>('/admin/orders/counts'),
   })
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isFetching: isFetchingOrders, refetch: refetchOrders } = useQuery({
     queryKey: ['admin', 'orders'],
     queryFn: () =>
       api.get<{ orders: AdminOrder[]; total: number }>(
         `/admin/orders?limit=1000`,
       ),
   })
+
+  const isRefreshing = isFetchingOrders || isFetchingCounts || isFetchingDash
+
+  const handleRefresh = useCallback(async () => {
+    await Promise.all([refetchOrders(), refetchCounts(), refetchDash()])
+  }, [refetchOrders, refetchCounts, refetchDash])
+
+  const tabCounts = useMemo(() => {
+    const map: Record<string, number> = { ALL: data?.total ?? data?.orders?.length ?? 0 }
+    for (const o of data?.orders ?? []) {
+      map[o.status] = (map[o.status] || 0) + 1
+    }
+    return map
+  }, [data?.orders, data?.total])
 
   const updateStatusMutation = useMutation({
     mutationFn: async ({ orderId, status }: { orderId: string; status: string }) => {
@@ -186,7 +260,7 @@ export default function OrdersPage() {
 
   const filteredOrders = useMemo(() => {
     return (data?.orders ?? []).filter((o) => {
-      const matchesTab = activeTab === 'All order' ? true : STATUS_TO_TAB[o.status] === activeTab
+      const matchesTab = activeTab === 'ALL' ? true : o.status === activeTab
       if (!matchesTab) return false
 
       if (!searchQuery.trim()) return true
@@ -198,13 +272,45 @@ export default function OrdersPage() {
         o.customerName?.toLowerCase().includes(q) ||
         o.email?.toLowerCase().includes(q) ||
         o.user?.email?.toLowerCase().includes(q)
-      return idMatch || orderNumMatch || productMatch || customerMatch
+      const addressMatch = formatDeliveryAddress(o.shippingAddress).toLowerCase().includes(q)
+      return idMatch || orderNumMatch || productMatch || customerMatch || addressMatch
     })
   }, [data?.orders, activeTab, searchQuery])
 
   const handleExportCsv = useCallback(() => {
     gridRef.current?.api.exportDataAsCsv({
       fileName: `obpark_orders_${new Date().toISOString().slice(0, 10)}.csv`,
+      processCellCallback: (params) => {
+        const colId = params.column.getColId()
+        const order = params.node?.data
+        if (colId === 'shippingAddress') {
+          return formatDeliveryAddress(order?.shippingAddress ?? params.value)
+        }
+        if (colId === 'orderNumber') {
+          return order?.orderNumber || (order?.id ? `#${order.id.slice(-6).toUpperCase()}` : '')
+        }
+        if (colId === 'createdAt' && params.value) {
+          return new Date(params.value).toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+          })
+        }
+        if (colId === 'total' && params.value !== undefined && params.value !== null) {
+          return Number(params.value).toFixed(2)
+        }
+        if (colId === 'paymentStatus') {
+          const isPaid =
+            order?.payment?.status === 'SUCCESS' ||
+            order?.paymentStatus === 'SUCCESS' ||
+            ['CONFIRMED', 'PROCESSING', 'PARTIALLY_SHIPPED', 'SHIPPED', 'DELIVERED'].includes(order?.status || '')
+          return isPaid ? 'Paid' : 'Unpaid'
+        }
+        if (params.value && typeof params.value === 'object') {
+          return JSON.stringify(params.value)
+        }
+        return params.value ?? ''
+      },
     })
   }, [])
 
@@ -277,7 +383,7 @@ export default function OrdersPage() {
     if (!o) return null
     const num = Number(o.total || o.totalAmount || 0)
     return (
-      <div className="flex items-center w-full h-full text-gray-900 font-bold text-sm font-mono">
+      <div className="flex items-center w-full h-full text-[#263431] font-bold text-sm font-mono">
         ₹{num.toLocaleString('en-IN')}
       </div>
     )
@@ -289,16 +395,16 @@ export default function OrdersPage() {
     const isPaid =
       order.payment?.status === 'SUCCESS' ||
       order.paymentStatus === 'SUCCESS' ||
-      ['CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED'].includes(order.status)
+      ['CONFIRMED', 'PROCESSING', 'PARTIALLY_SHIPPED', 'SHIPPED', 'DELIVERED'].includes(order.status)
 
     return (
       <div className="flex items-center w-full h-full">
         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${isPaid
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-            : 'bg-rose-50 text-rose-700 border-rose-200'
+            ? 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30'
+            : 'bg-[#D94B45]/12 text-[#D94B45] border-[#D94B45]/30'
           }`}>
           <span
-            className={`h-1.5 w-1.5 rounded-full ${isPaid ? 'bg-emerald-500' : 'bg-rose-500'}`}
+            className={`h-1.5 w-1.5 rounded-full ${isPaid ? 'bg-[#23865A]' : 'bg-[#D94B45]'}`}
           />
           {isPaid ? 'Paid' : 'Unpaid'}
         </span>
@@ -315,8 +421,8 @@ export default function OrdersPage() {
       if (isUpdating) {
         return (
           <div className="flex items-center w-full h-full">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-700 border border-gray-200 animate-pulse">
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#074139]" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full bg-[#EAF2EF] text-[#263431] border border-[#A3B197] animate-pulse">
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2A2720]" />
               Updating...
             </span>
           </div>
@@ -338,8 +444,8 @@ export default function OrdersPage() {
                 }
               }}
               disabled={updatingOrderId !== null}
-              className={`appearance-none cursor-pointer text-xs font-bold px-3 py-1.5 pr-7 rounded-full border shadow-xs transition-all outline-none focus:ring-2 focus:ring-[#074139]/30 disabled:opacity-50 ${STATUS_BADGE_STYLE[order.status] ??
-                'bg-gray-50 text-gray-700 border-gray-200'
+              className={`appearance-none cursor-pointer text-xs font-bold px-3 py-1.5 pr-7 rounded-full border shadow-xs transition-all outline-none focus:ring-2 focus:ring-[#D5E24A] disabled:opacity-50 ${STATUS_BADGE_STYLE[order.status] ??
+                'bg-[#EAF2EF] text-[#263431] border-[#A3B197]'
                 }`}
               title="Click to update order status"
             >
@@ -359,6 +465,33 @@ export default function OrdersPage() {
       )
     },
     [updatingOrderId, updateStatusMutation]
+  )
+
+  const InvoiceCellRenderer = useCallback(
+    (props: CustomCellRendererProps<AdminOrder>) => {
+      const order = props.data
+      if (!order) return null
+      const isDownloading = downloadingInvoiceId === order.id
+      return (
+        <div className="flex items-center justify-center w-full h-full">
+          <button
+            type="button"
+            onClick={() => handleDownloadInvoice(order)}
+            disabled={isDownloading}
+            title="Download GST Invoice PDF"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#A3B197] bg-white text-xs font-semibold text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-50 transition-colors"
+          >
+            {isDownloading ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <FileText className="w-3.5 h-3.5" />
+            )}
+            <span>PDF</span>
+          </button>
+        </div>
+      )
+    },
+    [downloadingInvoiceId, handleDownloadInvoice],
   )
 
   const colDefs = useMemo<ColDef<AdminOrder>[]>(() => {
@@ -392,8 +525,10 @@ export default function OrdersPage() {
       {
         headerName: 'Delivery Address',
         field: 'shippingAddress',
+        colId: 'shippingAddress',
         flex: 1.6,
         minWidth: 160,
+        valueGetter: (params) => formatDeliveryAddress(params.data?.shippingAddress),
         cellRenderer: AddressCellRenderer,
         cellClass: 'flex items-center',
         filter: 'agTextColumnFilter',
@@ -434,6 +569,16 @@ export default function OrdersPage() {
         cellClass: 'flex items-center',
         filter: 'agTextColumnFilter',
       },
+      {
+        headerName: 'Invoice',
+        width: 90,
+        pinned: 'right',
+        sortable: false,
+        filter: false,
+        resizable: false,
+        cellRenderer: InvoiceCellRenderer,
+        cellClass: 'flex items-center justify-center',
+      },
     ]
   }, [
     OrderNumberCellRenderer,
@@ -443,6 +588,7 @@ export default function OrdersPage() {
     PriceCellRenderer,
     PaymentCellRenderer,
     StatusActionCellRenderer,
+    InvoiceCellRenderer,
   ])
 
   const defaultColDef = useMemo<ColDef>(
@@ -457,21 +603,21 @@ export default function OrdersPage() {
   )
 
   return (
-    <div className="min-h-screen bg-[#FAFBFC]">
+    <div className="min-h-screen bg-[#D0DDD4]">
       <Header title="Order Management" onMenuClick={() => setDrawerOpen(true)} />
 
       {/* Floating Status Notification Toast */}
       {toast && (
         <div
           className={`fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl text-sm font-medium border animate-in slide-in-from-bottom duration-200 ${toast.type === 'success'
-              ? 'bg-[#074139] text-white border-[#CAEDE6] shadow-[#074139]/20'
-              : 'bg-rose-900 text-white border-rose-700 shadow-rose-950/20'
+              ? 'bg-[#101817] text-white border-[#D5E24A]/60 shadow-[#101817]/20'
+              : 'bg-[#D94B45] text-white border-[#D94B45] shadow-[#D94B45]/20'
             }`}
         >
           {toast.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-[#A2F1DF] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#D5E24A] shrink-0" />
           ) : (
-            <AlertCircle className="w-4 h-4 text-rose-300 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-white shrink-0" />
           )}
           <span>{toast.message}</span>
         </div>
@@ -481,22 +627,34 @@ export default function OrdersPage() {
         {/* Page Top Header & Tab Navigation */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className={`${microgrammaBold.className} text-[1.375rem] font-bold text-[#074139] tracking-tight`}>
+            <h2 className={`${microgrammaBold.className} text-[1.375rem] font-bold text-[#2A2720] tracking-tight`}>
               Orders Management
             </h2>
-            <p className="text-xs text-gray-500 font-medium mt-0.5">
+            <p className="text-xs text-[#78857F] font-medium mt-0.5">
               Analyze monthly order volumes, fulfillment velocity, and manage live customer orders
             </p>
           </div>
 
-          {/* Two-Tab Switcher */}
-          <div className="flex items-center bg-[#E6F5F2]/80 border border-[#CAEDE6] p-1.5 rounded-2xl text-xs font-semibold self-start sm:self-auto gap-1">
+          <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+            <button
+              type="button"
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#A3B197] bg-white text-xs font-semibold text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-60 transition-colors"
+              title="Refresh orders directly from database"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+            </button>
+
+            {/* Two-Tab Switcher */}
+            <div className="flex items-center bg-[#EAF2EF] border border-[#A3B197]/60 p-1.5 rounded-2xl text-xs font-semibold gap-1">
             <button
               onClick={() => setMainTab('overview')}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all ${
                 mainTab === 'overview'
-                  ? 'bg-[#074139] text-white shadow-xs font-bold'
-                  : 'text-[#074139]/70 hover:text-[#074139] hover:bg-white/60'
+                  ? 'bg-[#101817] text-[#D5E24A] shadow-xs font-bold'
+                  : 'text-[#263431]/80 hover:text-[#2A2720] hover:bg-white/70'
               }`}
             >
               <BarChart3 className="h-4 w-4" />
@@ -507,8 +665,8 @@ export default function OrdersPage() {
               onClick={() => setMainTab('table')}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all ${
                 mainTab === 'table'
-                  ? 'bg-[#074139] text-white shadow-xs font-bold'
-                  : 'text-[#074139]/70 hover:text-[#074139] hover:bg-white/60'
+                  ? 'bg-[#101817] text-[#D5E24A] shadow-xs font-bold'
+                  : 'text-[#263431]/80 hover:text-[#2A2720] hover:bg-white/70'
               }`}
             >
               <TableIcon className="h-4 w-4" />
@@ -516,13 +674,14 @@ export default function OrdersPage() {
               <span
                 className={`text-[0.625rem] px-2 py-0.5 rounded-full font-bold font-mono ${
                   mainTab === 'table'
-                    ? 'bg-[#CAEDE6] text-[#074139]'
-                    : 'bg-white/70 text-[#074139]'
+                    ? 'bg-[#D5E24A] text-[#2A2720]'
+                    : 'bg-white text-[#2A2720] border border-[#A3B197]/50'
                 }`}
               >
                 {isLoading ? '—' : (data?.total ?? data?.orders?.length ?? 0)}
               </span>
             </button>
+          </div>
           </div>
         </div>
 
@@ -576,7 +735,7 @@ export default function OrdersPage() {
             </div>
 
             {/* Filter tabs + search row */}
-            <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-5 shadow-xs space-y-4">
+            <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-5 shadow-xs space-y-4">
               {/* Scoped CSS enforcing vertical Y-axis centering */}
               <style>{`
                 .ag-grid-orders .ag-cell {
@@ -609,37 +768,36 @@ export default function OrdersPage() {
               `}</style>
 
               <div className="flex items-center justify-between flex-wrap gap-3">
-                <div className="flex bg-gray-50 rounded-lg p-1 text-sm overflow-x-auto">
+                <div className="flex bg-[#EAF2EF] border border-[#A3B197]/50 rounded-lg p-1 text-xs sm:text-sm overflow-x-auto max-w-full gap-0.5">
                   {TABS.map((tab) => (
                     <button
-                      key={tab}
+                      key={tab.key}
                       onClick={() => {
-                        setActiveTab(tab)
+                        setActiveTab(tab.key)
                       }}
-                      className={`px-4 py-1.5 rounded-md font-medium transition-colors whitespace-nowrap ${
-                        activeTab === tab ? 'bg-white shadow-sm font-semibold' : 'text-gray-500 hover:text-gray-700'
+                      className={`px-3 py-1.5 rounded-md font-medium transition-colors whitespace-nowrap ${
+                        activeTab === tab.key ? 'bg-[#101817] text-[#D5E24A] shadow-sm font-semibold' : 'text-[#263431]/75 hover:text-[#2A2720]'
                       }`}
-                      style={activeTab === tab ? { color: '#074139' } : {}}
                     >
-                      {tab === 'All order' ? `All order (${data?.total ?? 0})` : tab}
+                      {tab.label} ({tabCounts[tab.key] ?? 0})
                     </button>
                   ))}
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="relative">
-                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#78857F]" />
                     <input
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search order ID, item, buyer..."
-                      className="pl-8 pr-2 py-1.5 rounded-lg bg-gray-50 border text-xs outline-none w-48 sm:w-60 focus:bg-white focus:border-[#074139] transition-all"
+                      className="pl-8 pr-2 py-1.5 rounded-lg bg-[#EAF2EF]/60 border border-[#A3B197] text-xs text-[#263431] placeholder:text-[#78857F] outline-none w-48 sm:w-60 focus:bg-white focus:border-[#2A2720] transition-all"
                     />
                   </div>
 
                   <button
                     onClick={() => setShowFloatingFilters((prev) => !prev)}
-                    className={`p-2 rounded-lg border text-gray-500 hover:bg-gray-50 transition-colors ${
-                      showFloatingFilters ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : ''
+                    className={`p-2 rounded-lg border border-[#A3B197] text-[#2A2720] hover:bg-[#EAF2EF] transition-colors ${
+                      showFloatingFilters ? 'bg-[#D5E24A]/40 border-[#2A2720]' : 'bg-white'
                     }`}
                     title="Toggle column filters"
                     type="button"
@@ -650,7 +808,7 @@ export default function OrdersPage() {
                   <button
                     onClick={handleExportCsv}
                     disabled={!filteredOrders.length}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 transition-colors"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#A3B197] text-xs font-medium text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-50 transition-colors"
                     title="Export orders to CSV"
                     type="button"
                   >
@@ -662,7 +820,7 @@ export default function OrdersPage() {
 
               {/* AG Grid */}
               <div
-                className="ag-grid-orders w-full min-w-0 rounded-xl overflow-hidden border border-gray-200"
+                className="ag-grid-orders w-full min-w-0 rounded-xl overflow-hidden border border-[#A3B197]/60"
                 style={{ height: '540px' }}
               >
                 <style jsx global>{`
@@ -693,8 +851,8 @@ export default function OrdersPage() {
                   loading={isLoading}
                   animateRows={true}
                   enableCellTextSelection={true}
-                  overlayNoRowsTemplate="<div class='p-8 text-center text-gray-400 text-sm'>No orders found</div>"
-                  overlayLoadingTemplate="<div class='p-8 text-center text-emerald-800 text-sm font-medium'>Loading orders...</div>"
+                  overlayNoRowsTemplate="<div class='p-8 text-center text-[#78857F] text-sm'>No orders found</div>"
+                  overlayLoadingTemplate="<div class='p-8 text-center text-[#2A2720] text-sm font-medium'>Loading orders...</div>"
                 />
               </div>
             </div>

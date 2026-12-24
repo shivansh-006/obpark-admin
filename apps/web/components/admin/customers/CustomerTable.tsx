@@ -14,30 +14,22 @@ import {
   ColDef,
   ModuleRegistry,
   AllCommunityModule,
-  themeQuartz,
   GridReadyEvent,
   RowClickedEvent,
 } from 'ag-grid-community'
 import { AgGridReact, CustomCellRendererProps } from 'ag-grid-react'
+import { createObparkGridTheme } from '@/lib/theme'
 import type { Customer } from './types'
 import { CustomerAvatar } from './CustomerAvatar'
 
 // Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule])
 
-// Custom AG Grid theme matching OBPARK branding
-const obparkGridTheme = themeQuartz.withParams({
-  accentColor: '#074139',
-  headerBackgroundColor: '#F0FDF4',
-  headerTextColor: '#374151',
-  headerFontWeight: 600,
+// Custom AG Grid theme matching OBPARK INC board palette
+const obparkGridTheme = createObparkGridTheme({
   headerFontSize: 11.5,
   fontSize: 11.5,
-  borderColor: '#E5E7EB',
   borderRadius: 8,
-  browserColorScheme: 'light',
-  rowHoverColor: '#F9FAFB',
-  selectedRowBackgroundColor: '#ECFDF5',
   rowHeight: 52,
   headerHeight: 36,
 })
@@ -128,11 +120,11 @@ export function CustomerTable({
         <div className="flex items-center gap-2.5 w-full h-full py-1">
           <CustomerAvatar src={c.avatar} name={c.name} size="sm" />
           <div className="min-w-0 flex-1 flex flex-col justify-center leading-tight">
-            <p className="font-semibold text-gray-900 text-sm truncate" title={c.name}>
+            <p className="font-semibold text-[#263431] text-sm truncate" title={c.name}>
               {c.name}
             </p>
             {c.email && c.email !== '—' && (
-              <p className="text-xs text-gray-400 truncate mt-0.5" title={c.email}>
+              <p className="text-xs text-[#78857F] truncate mt-0.5" title={c.email}>
                 {c.email}
               </p>
             )}
@@ -148,7 +140,7 @@ export function CustomerTable({
       const val = props.value || '—'
       return (
         <div className="flex items-center w-full h-full">
-          <span className="inline-flex items-center font-mono text-xs font-medium text-gray-700 bg-gray-100 px-2 py-0.5 rounded border border-gray-200 truncate">
+          <span className="inline-flex items-center font-mono text-xs font-medium text-[#263431] bg-[#EAF2EF] px-2 py-0.5 rounded border border-[#A3B197]/60 truncate">
             {val}
           </span>
         </div>
@@ -161,7 +153,7 @@ export function CustomerTable({
     (props: CustomCellRendererProps<Customer>) => {
       const val = props.value || '—'
       return (
-        <div className="flex items-center w-full h-full text-xs font-mono font-medium text-gray-700 truncate">
+        <div className="flex items-center w-full h-full text-xs font-mono font-medium text-[#263431] truncate">
           {val}
         </div>
       )
@@ -174,7 +166,7 @@ export function CustomerTable({
       const count = Number(props.value ?? 0)
       return (
         <div className="flex items-center justify-center w-full h-full">
-          <span className="inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold rounded-full bg-gray-100 text-gray-800 min-w-7 font-mono">
+          <span className="inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold rounded-full bg-[#EAF2EF] text-[#2A2720] border border-[#A3B197]/40 min-w-7 font-mono">
             {count}
           </span>
         </div>
@@ -187,7 +179,7 @@ export function CustomerTable({
     (props: CustomCellRendererProps<Customer>) => {
       const num = Number(props.value ?? 0)
       return (
-        <div className="flex items-center w-full h-full font-bold text-emerald-800 font-mono text-sm">
+        <div className="flex items-center w-full h-full font-bold text-[#23865A] font-mono text-sm">
           ₹{num.toLocaleString('en-IN')}
         </div>
       )
@@ -202,16 +194,16 @@ export function CustomerTable({
       const isActive = status === 'Active'
 
       const dotColor = isActive
-        ? 'bg-emerald-500'
+        ? 'bg-[#23865A]'
         : isVIP
-        ? 'bg-amber-500'
-        : 'bg-rose-500'
+        ? 'bg-[#E99A35]'
+        : 'bg-[#D94B45]'
 
       const badgeStyle = isActive
-        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        ? 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30'
         : isVIP
-        ? 'bg-amber-50 text-amber-700 border-amber-200'
-        : 'bg-rose-50 text-rose-700 border-rose-200'
+        ? 'bg-[#E99A35]/12 text-[#E99A35] border-[#E99A35]/30'
+        : 'bg-[#D94B45]/12 text-[#D94B45] border-[#D94B45]/30'
 
       return (
         <div className="flex items-center w-full h-full">
@@ -239,7 +231,7 @@ export function CustomerTable({
               e.stopPropagation()
               onSelect(c)
             }}
-            className="text-gray-400 hover:text-emerald-700 p-1.5 rounded-lg hover:bg-emerald-50 transition-colors"
+            className="text-[#78857F] hover:text-[#2A2720] p-1.5 rounded-lg hover:bg-[#EAF2EF] transition-colors"
             title="View customer profile"
             type="button"
           >
@@ -347,7 +339,7 @@ export function CustomerTable({
   )
 
   return (
-    <div className="lg:col-span-2 bg-white border rounded-xl p-4 shadow-sm space-y-4">
+    <div className="lg:col-span-2 bg-white border border-[#A3B197]/60 rounded-2xl p-4 shadow-xs space-y-4">
       {/* Scoped CSS enforcing vertical Y-axis centering across all AG Grid cells & wrappers */}
       <style>{`
         .ag-grid-customers .ag-cell {
@@ -387,17 +379,17 @@ export function CustomerTable({
         <div className="flex items-center gap-2.5 flex-wrap">
           {/* Quick Filter Search Input */}
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#78857F]" />
             <input
               value={quickFilterText}
               onChange={(e) => setQuickFilterText(e.target.value)}
               placeholder="Search customers..."
-              className="pl-8 pr-7 py-1.5 rounded-lg bg-gray-50 border text-xs outline-none w-56 focus:bg-white focus:ring-1 focus:ring-emerald-700 transition-all"
+              className="pl-8 pr-7 py-1.5 rounded-lg bg-[#EAF2EF]/60 border border-[#A3B197] text-xs text-[#263431] placeholder:text-[#78857F] outline-none w-56 focus:bg-white focus:border-[#2A2720] focus:ring-1 focus:ring-[#D5E24A] transition-all"
             />
             {quickFilterText && (
               <button
                 onClick={() => setQuickFilterText('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#78857F] hover:text-[#2A2720]"
                 type="button"
               >
                 <X className="h-3.5 w-3.5" />
@@ -410,8 +402,8 @@ export function CustomerTable({
             onClick={() => setShowFloatingFilters((prev) => !prev)}
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
               showFloatingFilters
-                ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                : 'text-gray-600 hover:bg-gray-50 border-gray-200'
+                ? 'bg-[#D5E24A]/40 border-[#2A2720] text-[#2A2720]'
+                : 'text-[#263431] hover:bg-[#EAF2EF] border-[#A3B197]'
             }`}
             title="Toggle column filter inputs"
             type="button"
@@ -424,7 +416,7 @@ export function CustomerTable({
           <button
             onClick={handleExportCsv}
             disabled={!customers.length}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#A3B197] text-xs font-medium text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-50 transition-colors"
             title="Export customers to CSV"
             type="button"
           >
@@ -435,7 +427,7 @@ export function CustomerTable({
           {/* Refresh button */}
           <button
             onClick={handleRefresh}
-            className="p-1.5 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 transition-colors"
+            className="p-1.5 rounded-lg border border-[#A3B197] text-[#2A2720] hover:bg-[#EAF2EF] transition-colors"
             title="Refresh customer list"
             type="button"
           >
@@ -444,15 +436,15 @@ export function CustomerTable({
         </div>
 
         {/* Counter Badge */}
-        <div className="text-xs text-gray-500">
+        <div className="text-xs text-[#78857F]">
           {filteredCount !== null && filteredCount !== customers.length ? (
             <span>
-              Filtered: <strong className="text-gray-800">{filteredCount}</strong> of{' '}
-              <strong className="text-gray-800">{customers.length}</strong>
+              Filtered: <strong className="text-[#263431]">{filteredCount}</strong> of{' '}
+              <strong className="text-[#263431]">{customers.length}</strong>
             </span>
           ) : (
             <span>
-              Total: <strong className="text-gray-800">{customers.length}</strong> customers
+              Total: <strong className="text-[#263431]">{customers.length}</strong> customers
             </span>
           )}
         </div>
@@ -460,7 +452,7 @@ export function CustomerTable({
 
       {/* AG Grid Container */}
       <div
-        className="ag-grid-customers w-full rounded-xl overflow-hidden border border-gray-200"
+        className="ag-grid-customers w-full rounded-xl overflow-hidden border border-[#A3B197]/60"
         style={{ height: containerHeight || 'calc(100vh - 220px)', minHeight: '440px' }}
       >
         <AgGridReact<Customer>
@@ -482,8 +474,8 @@ export function CustomerTable({
           rowSelection={{ mode: 'singleRow', checkboxes: false, enableClickSelection: true }}
           animateRows={true}
           enableCellTextSelection={true}
-          overlayNoRowsTemplate="<div class='p-8 text-center text-gray-400 text-sm'>No customers found</div>"
-          overlayLoadingTemplate="<div class='p-8 text-center text-emerald-800 text-sm font-medium'>Loading customers...</div>"
+          overlayNoRowsTemplate="<div class='p-8 text-center text-[#78857F] text-sm'>No customers found</div>"
+          overlayLoadingTemplate="<div class='p-8 text-center text-[#2A2720] text-sm font-medium'>Loading customers...</div>"
         />
       </div>
     </div>

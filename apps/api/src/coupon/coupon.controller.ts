@@ -8,7 +8,8 @@ import {
   Param,
   UseGuards,
 } from '@nestjs/common';
-import { CouponService, CreateCouponDto } from './coupon.service';
+import { CouponService } from './coupon.service';
+import { CreateCouponDto, ValidateCouponDto } from './coupon.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -18,10 +19,12 @@ export class CouponController {
   constructor(private couponService: CouponService) {}
 
   @Post('validate')
-  validate(@Body() dto: { code: string; subtotal: number }) {
+  validate(@Body() dto: ValidateCouponDto) {
     return this.couponService.validateCoupon(dto.code, dto.subtotal);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN')
   @Get()
   list() {
     return this.couponService.listCoupons();

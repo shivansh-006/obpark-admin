@@ -5,9 +5,12 @@ import {
   Query,
   Param,
   Body,
+  Res,
   UseGuards,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { OrderService } from './order.service';
+import { UpdateOrderStatusDto } from './order.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -31,11 +34,26 @@ export class OrderController {
     );
   }
 
+  @Get(':orderId/invoice')
+  async downloadInvoice(
+    @Param('orderId') orderId: string,
+    @Res() res: Response,
+  ) {
+    const { buffer, fileName } =
+      await this.orderService.generateOrderInvoicePdf(orderId);
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="${fileName}"`,
+      'Content-Length': buffer.length,
+    });
+    res.end(buffer);
+  }
+
   @Patch(':orderId/status')
   updateStatus(
     @Param('orderId') orderId: string,
-    @Body('status') status: string,
+    @Body() dto: UpdateOrderStatusDto,
   ) {
-    return this.orderService.updateStatus(orderId, status);
+    return this.orderService.updateStatus(orderId, dto.status);
   }
 }

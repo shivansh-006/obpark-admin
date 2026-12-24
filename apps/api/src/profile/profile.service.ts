@@ -33,6 +33,7 @@ export class ProfileService {
     const avatarUrl = dbUser?.profileImage || undefined;
 
     return {
+      id: user.id,
       firstName: firstName ?? '',
       lastName: lastName ?? '',
       email: user.email,
@@ -100,13 +101,18 @@ export class ProfileService {
 
     try {
       if (updated.email) {
-        const existingUsers = await this.prisma.users.findFirst({
-          where: { email: updated.email },
-        });
+        const existingUsers =
+          (await this.prisma.users.findFirst({
+            where: { email: user.email },
+          })) ||
+          (await this.prisma.users.findFirst({
+            where: { email: updated.email },
+          }));
         if (existingUsers) {
           await this.prisma.users.update({
             where: { id: existingUsers.id },
             data: {
+              email: updated.email,
               firstName: newFirst,
               lastName: newLast,
               phoneNumber: dto.phone ?? user.phone,

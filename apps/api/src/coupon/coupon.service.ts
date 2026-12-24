@@ -17,52 +17,99 @@ export interface CreateCouponDto {
   expiresAt?: string;
 }
 
+function parseExpiryDate(raw?: string): Date | null {
+  if (!raw || !raw.trim()) return null;
+  const trimmed = raw.trim();
+  // Date-only strings (e.g. "2026-12-24") should expire at END of that day, not midnight UTC
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return new Date(`${trimmed}T23:59:59.999Z`);
+  }
+  return new Date(trimmed);
+}
+
+function serializeCoupon(coupon: any) {
+  return {
+    ...coupon,
+    discountValue: Number(coupon.discountValue),
+    minOrderValue:
+      coupon.minOrderValue !== null && coupon.minOrderValue !== undefined
+        ? Number(coupon.minOrderValue)
+        : null,
+  };
+}
+
 @Injectable()
 export class CouponService {
   constructor(private prisma: PrismaService) {}
 
   async validateCoupon(code: string, orderSubtotal: number) {
+    const cleanCode = (code || '').trim().toUpperCase();
     const coupon = await this.prisma.coupon.findUnique({
-      where: { code: code.toUpperCase() },
+      where: { code: cleanCode },
     });
     if (!coupon || !coupon.isActive)
       throw new NotFoundException('Invalid or expired coupon code');
-    if (coupon.expiresAt && coupon.expiresAt < new Date())
-      throw new BadRequestException('This coupon has expired');
-    if (coupon.maxUses && coupon.usedCount >= coupon.maxUses)
+    if (coupon.expiresAt) {
+      const expires = new Date(coupon.expiresAt);
+      if (
+        expires.getUTCHours() === 0 &&
+        expires.getUTCMinutes() === 0 &&
+        expires.getUTCSeconds() === 0 &&
+        expires.getUTCMilliseconds() === 0
+      ) {
+        expires.setUTCHours(23, 59, 59, 999);
+      }
+      if (expires < new Date()) {
+        throw new BadRequestException('This coupon has expired');
+      }
+    }
+    if (coupon.maxUses !== null && coupon.maxUses > 0 && coupon.usedCount >= coupon.maxUses)
       throw new BadRequestException('This coupon has reached its usage limit');
-    if (coupon.minOrderValue && orderSubtotal < Number(coupon.minOrderValue)) {
+    if (coupon.minOrderValue !== null && Number(coupon.minOrderValue) > 0 && orderSubtotal < Number(coupon.minOrderValue)) {
       throw new BadRequestException(
-        `Minimum order value of ₹${coupon.minOrderValue} required`,
+        `Minimum order value of ₹${Number(coupon.minOrderValue)} required`,
       );
     }
     const discount =
       coupon.discountType === DiscountType.FLAT
         ? Math.min(Number(coupon.discountValue), orderSubtotal)
-        : Math.floor((orderSubtotal * Number(coupon.discountValue)) / 100);
-    return { coupon, discount, finalTotal: orderSubtotal - discount };
+        : +((orderSubtotal * Number(coupon.discountValue)) / 100).toFixed(2);
+    return {
+      coupon: serializeCoupon(coupon),
+      discount,
+      finalTotal: +(orderSubtotal - discount).toFixed(2),
+    };
   }
 
   async createCoupon(dto: CreateCouponDto) {
+    const cleanCode = dto.code.trim().toUpperCase();
     const existing = await this.prisma.coupon.findUnique({
-      where: { code: dto.code.toUpperCase() },
+      where: { code: cleanCode },
     });
     if (existing) throw new ConflictException('Coupon code already exists');
-    return this.prisma.coupon.create({
+    const created = await this.prisma.coupon.create({
       data: {
-        code: dto.code.toUpperCase(),
-        description: dto.description || null,
+        code: cleanCode,
+        description: dto.description?.trim() || null,
         discountType: dto.discountType,
         discountValue: dto.discountValue,
-        minOrderValue: dto.minOrderValue || null,
-        maxUses: dto.maxUses || null,
-        expiresAt: dto.expiresAt ? new Date(dto.expiresAt) : null,
+        minOrderValue:
+          dto.minOrderValue !== undefined && dto.minOrderValue !== null && dto.minOrderValue > 0
+            ? dto.minOrderValue
+            : null,
+        maxUses:
+          dto.maxUses !== undefined && dto.maxUses !== null && dto.maxUses > 0
+            ? dto.maxUses
+            : null,
+        expiresAt: parseExpiryDate(dto.expiresAt),
       },
     });
+    return serializeCoupon(created);
   }
 
   async listCoupons() {
-    return this.prisma.coupon.findMany({ orderBy: { createdAt: 'desc' } });
+    const coupons = await this.prisma.coupon.findMany({ orderBy: { createdAt: 'desc' } });
+    return coupons.map(serializeCoupon);
   }
 
   async toggleCoupon(couponId: string) {
@@ -70,10 +117,11 @@ export class CouponService {
       where: { id: couponId },
     });
     if (!coupon) throw new NotFoundException('Coupon not found');
-    return this.prisma.coupon.update({
+    const updated = await this.prisma.coupon.update({
       where: { id: couponId },
       data: { isActive: !coupon.isActive },
     });
+    return serializeCoupon(updated);
   }
 
   async deleteCoupon(couponId: string) {

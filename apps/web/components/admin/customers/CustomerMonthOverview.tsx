@@ -192,22 +192,22 @@ export function CustomerMonthOverview({ customers, isLoading }: CustomerMonthOve
   return (
     <div className="space-y-6">
       {/* Month Picker Header & Controls Capsule */}
-      <div className="bg-white border border-gray-200/80 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white border border-[#A3B197]/50 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-emerald-50 text-[#074139] border border-emerald-100">
+            <span className="p-2 rounded-xl bg-[#EAF2EF] text-[#2A2720] border border-[#A3B197]/40">
               <CalendarIcon className="h-5 w-5" />
             </span>
             <div>
-              <h3 className={`${microgrammaBold.className} text-[1.125rem] font-bold text-gray-800 flex items-center gap-2`}>
+              <h3 className={`${microgrammaBold.className} text-[1.125rem] font-bold text-[#2A2720] flex items-center gap-2`}>
                 <span>{selectedMonthLabel}</span>
                 {isSelectedCurrent && (
-                  <span className="text-[0.625rem] px-2 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-800 tracking-normal font-sans">
+                  <span className="text-[0.625rem] px-2 py-0.5 rounded-full font-semibold bg-[#D5E24A]/35 text-[#2A2720] border border-[#A3B197]/50 tracking-normal font-sans">
                     Current Month
                   </span>
                 )}
               </h3>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-[#78857F]">
                 Monthly customer acquisition, engagement, and spend analytics
               </p>
             </div>
@@ -216,11 +216,11 @@ export function CustomerMonthOverview({ customers, isLoading }: CustomerMonthOve
 
         {/* Calendar & Navigation Controls */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center bg-gray-50 border border-gray-200 rounded-xl p-1 shadow-2xs">
+          <div className="flex items-center bg-[#EAF2EF] border border-[#A3B197]/50 rounded-xl p-1 shadow-2xs">
             <button
               onClick={handlePrevMonth}
               aria-label="Previous month"
-              className="p-1.5 rounded-lg text-gray-600 hover:text-[#074139] hover:bg-white transition-colors"
+              className="p-1.5 rounded-lg text-[#263431] hover:text-[#2A2720] hover:bg-white transition-colors"
               title="Previous Month"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -235,8 +235,8 @@ export function CustomerMonthOverview({ customers, isLoading }: CustomerMonthOve
                 className="opacity-0 absolute inset-0 w-full h-full cursor-pointer z-10"
                 title="Select month from calendar"
               />
-              <div className="px-3 py-1 bg-white border border-gray-200/90 rounded-lg text-xs font-semibold text-gray-700 shadow-2xs flex items-center gap-1.5 cursor-pointer hover:border-[#074139] transition-colors">
-                <CalendarIcon className="h-3.5 w-3.5 text-[#074139]" />
+              <div className="px-3 py-1 bg-white border border-[#A3B197]/50 rounded-lg text-xs font-semibold text-[#263431] shadow-2xs flex items-center gap-1.5 cursor-pointer hover:border-[#2A2720] transition-colors">
+                <CalendarIcon className="h-3.5 w-3.5 text-[#2A2720]" />
                 <span>Pick Month</span>
               </div>
             </div>
@@ -244,7 +244,7 @@ export function CustomerMonthOverview({ customers, isLoading }: CustomerMonthOve
             <button
               onClick={handleNextMonth}
               aria-label="Next month"
-              className="p-1.5 rounded-lg text-gray-600 hover:text-[#074139] hover:bg-white transition-colors"
+              className="p-1.5 rounded-lg text-[#263431] hover:text-[#2A2720] hover:bg-white transition-colors"
               title="Next Month"
             >
               <ChevronRight className="h-4 w-4" />
@@ -254,7 +254,7 @@ export function CustomerMonthOverview({ customers, isLoading }: CustomerMonthOve
           {!isSelectedCurrent && (
             <button
               onClick={handleResetToCurrentMonth}
-              className="px-3 py-1.5 text-xs font-medium text-[#074139] bg-emerald-50 hover:bg-emerald-100/70 border border-emerald-200 rounded-xl transition-colors shadow-2xs"
+              className="px-3 py-1.5 text-xs font-semibold text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] border border-[#A3B197]/60 rounded-xl transition-colors shadow-2xs"
             >
               Today
             </button>
@@ -270,7 +270,7 @@ export function CustomerMonthOverview({ customers, isLoading }: CustomerMonthOve
           icon={Users}
           isLoading={isLoading}
           subtitle={
-            <span className="text-[0.6875rem] text-emerald-800 font-medium flex items-center gap-1">
+            <span className="text-[0.6875rem] text-[#23865A] font-medium flex items-center gap-1">
               <TrendingUp className="h-3 w-3" />
               <span>Registered in {MONTH_NAMES[selectedMonth].slice(0, 3)} {selectedYear}</span>
             </span>
@@ -312,31 +312,31 @@ export function CustomerMonthOverview({ customers, isLoading }: CustomerMonthOve
       </div>
 
       {/* Main Area Chart: Daily Registration Trend across the Month */}
-      <div className="bg-white border border-gray-200/80 rounded-2xl p-6 shadow-xs">
+      <div className="bg-white border border-[#A3B197]/50 rounded-2xl p-6 shadow-xs">
         <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
           <div>
-            <h4 className={`${microgrammaBold.className} text-base font-bold text-gray-800`}>
+            <h4 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
               Daily Customer Registration Curve
             </h4>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-[#78857F]">
               Day 1 to Day {daysInMonth} of {selectedMonthLabel}
             </p>
           </div>
 
           <div className="flex items-center gap-3 text-xs">
             <div className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#074139]" />
-              <span className="text-gray-600 font-medium">Daily New Signups</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-[#2A2720]" />
+              <span className="text-[#263431] font-medium">Daily New Signups</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-              <span className="text-gray-400">Cumulative</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-[#839D92]" />
+              <span className="text-[#78857F]">Cumulative</span>
             </div>
           </div>
         </div>
 
         {isLoading ? (
-          <div className="h-56 flex items-center justify-center text-sm text-gray-400">
+          <div className="h-56 flex items-center justify-center text-sm text-[#78857F]">
             Loading monthly overview...
           </div>
         ) : (
@@ -345,21 +345,21 @@ export function CustomerMonthOverview({ customers, isLoading }: CustomerMonthOve
               <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="monthCustomerGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#074139" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#074139" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#D5E24A" stopOpacity={0.5} />
+                    <stop offset="95%" stopColor="#EAF2EF" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="monthCumulativeGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#59D0B5" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#59D0B5" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#839D92" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#839D92" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EAF2EF" />
                 <XAxis
                   dataKey="day"
                   axisLine={false}
                   tickLine={false}
                   fontSize={10}
-                  stroke="#94A3B8"
+                  stroke="#78857F"
                   interval={Math.floor(daysInMonth / 10)}
                   tickFormatter={(val) => `D${val}`}
                 />
@@ -367,7 +367,7 @@ export function CustomerMonthOverview({ customers, isLoading }: CustomerMonthOve
                   axisLine={false}
                   tickLine={false}
                   fontSize={10}
-                  stroke="#94A3B8"
+                  stroke="#78857F"
                   allowDecimals={false}
                 />
                 <Tooltip
@@ -375,19 +375,19 @@ export function CustomerMonthOverview({ customers, isLoading }: CustomerMonthOve
                     if (active && payload && payload.length) {
                       const data = payload[0].payload
                       return (
-                        <div className="bg-white/95 backdrop-blur-xs border border-gray-200 p-3 rounded-xl shadow-lg text-xs">
-                          <p className="font-bold text-gray-800">{data.dateLabel}, {selectedYear}</p>
+                        <div className="bg-white/95 backdrop-blur-xs border border-[#A3B197]/60 p-3 rounded-xl shadow-lg text-xs">
+                          <p className="font-bold text-[#263431]">{data.dateLabel}, {selectedYear}</p>
                           <div className="mt-1.5 space-y-1">
-                            <p className="text-emerald-800 font-semibold flex items-center justify-between gap-4">
+                            <p className="text-[#23865A] font-semibold flex items-center justify-between gap-4">
                               <span>New Signups:</span>
                               <span>{data.newUsers}</span>
                             </p>
-                            <p className="text-gray-500 flex items-center justify-between gap-4">
+                            <p className="text-[#78857F] flex items-center justify-between gap-4">
                               <span>Cumulative Total:</span>
                               <span>{data.cumulative}</span>
                             </p>
                             {data.spend > 0 && (
-                              <p className="text-amber-700 flex items-center justify-between gap-4 pt-1 border-t border-gray-100">
+                              <p className="text-[#B57018] flex items-center justify-between gap-4 pt-1 border-t border-[#A3B197]/25">
                                 <span>Day Spend:</span>
                                 <span>₹{data.spend.toLocaleString('en-IN')}</span>
                               </p>
@@ -402,7 +402,7 @@ export function CustomerMonthOverview({ customers, isLoading }: CustomerMonthOve
                 <Area
                   type="monotone"
                   dataKey="newUsers"
-                  stroke="#074139"
+                  stroke="#2A2720"
                   strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#monthCustomerGrad)"
@@ -410,7 +410,7 @@ export function CustomerMonthOverview({ customers, isLoading }: CustomerMonthOve
                 <Area
                   type="monotone"
                   dataKey="cumulative"
-                  stroke="#59D0B5"
+                  stroke="#839D92"
                   strokeWidth={1.5}
                   strokeDasharray="4 4"
                   fillOpacity={1}
@@ -425,13 +425,13 @@ export function CustomerMonthOverview({ customers, isLoading }: CustomerMonthOve
       {/* Secondary Row: Status Composition & Geographic Distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Status Distribution */}
-        <div className="bg-white border border-gray-200/80 rounded-2xl p-5 shadow-xs space-y-4">
+        <div className="bg-white border border-[#A3B197]/50 rounded-2xl p-5 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
-            <h4 className={`${microgrammaBold.className} text-sm font-bold text-gray-800 flex items-center gap-2`}>
-              <Sparkles className="h-4 w-4 text-[#074139]" />
+            <h4 className={`${microgrammaBold.className} text-sm font-bold text-[#2A2720] flex items-center gap-2`}>
+              <Sparkles className="h-4 w-4 text-[#2A2720]" />
               <span>Customer Status Breakdown</span>
             </h4>
-            <span className="text-xs text-gray-400">{selectedMonthLabel}</span>
+            <span className="text-xs text-[#78857F]">{selectedMonthLabel}</span>
           </div>
 
           <div className="space-y-3">
@@ -439,20 +439,20 @@ export function CustomerMonthOverview({ customers, isLoading }: CustomerMonthOve
               {
                 label: 'Active Customers',
                 count: statusBreakdown.Active,
-                color: 'bg-emerald-500',
-                badgeBg: 'bg-emerald-50 text-emerald-800',
+                color: 'bg-[#23865A]',
+                badgeBg: 'bg-[#23865A]/12 text-[#23865A]',
               },
               {
                 label: 'VIP Members',
                 count: statusBreakdown.VIP,
-                color: 'bg-amber-500',
-                badgeBg: 'bg-amber-50 text-amber-800',
+                color: 'bg-[#E99A35]',
+                badgeBg: 'bg-[#E99A35]/12 text-[#B57018]',
               },
               {
                 label: 'Inactive / Pending',
                 count: statusBreakdown.Inactive,
-                color: 'bg-gray-400',
-                badgeBg: 'bg-gray-50 text-gray-600',
+                color: 'bg-[#839D92]',
+                badgeBg: 'bg-[#EAF2EF] text-[#78857F]',
               },
             ].map((item) => {
               const pct = totalNewCustomers > 0
@@ -461,12 +461,12 @@ export function CustomerMonthOverview({ customers, isLoading }: CustomerMonthOve
               return (
                 <div key={item.label} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-gray-700">{item.label}</span>
-                    <span className="text-gray-500 font-mono">
+                    <span className="font-medium text-[#263431]">{item.label}</span>
+                    <span className="text-[#78857F] font-mono">
                       {item.count} ({pct}%)
                     </span>
                   </div>
-                  <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
+                  <div className="w-full bg-[#EAF2EF] rounded-full h-2 overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${item.color}`}
                       style={{ width: `${Math.max(pct, item.count > 0 ? 5 : 0)}%` }}
@@ -479,17 +479,17 @@ export function CustomerMonthOverview({ customers, isLoading }: CustomerMonthOve
         </div>
 
         {/* Geographic / Top Cities Distribution */}
-        <div className="bg-white border border-gray-200/80 rounded-2xl p-5 shadow-xs space-y-4">
+        <div className="bg-white border border-[#A3B197]/50 rounded-2xl p-5 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
-            <h4 className={`${microgrammaBold.className} text-sm font-bold text-gray-800 flex items-center gap-2`}>
-              <MapPin className="h-4 w-4 text-[#074139]" />
+            <h4 className={`${microgrammaBold.className} text-sm font-bold text-[#2A2720] flex items-center gap-2`}>
+              <MapPin className="h-4 w-4 text-[#2A2720]" />
               <span>Top Locations ({selectedMonthLabel})</span>
             </h4>
-            <span className="text-xs text-gray-400">By City</span>
+            <span className="text-xs text-[#78857F]">By City</span>
           </div>
 
           {cityBreakdown.length === 0 ? (
-            <p className="text-xs text-gray-400 py-6 text-center">
+            <p className="text-xs text-[#78857F] py-6 text-center">
               No geographical customer data recorded for this month
             </p>
           ) : (
@@ -500,12 +500,12 @@ export function CustomerMonthOverview({ customers, isLoading }: CustomerMonthOve
                 return (
                   <div key={city} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-gray-800">{city}</span>
-                      <span className="text-gray-500 font-mono">{count} customers</span>
+                      <span className="font-semibold text-[#263431]">{city}</span>
+                      <span className="text-[#78857F] font-mono">{count} customers</span>
                     </div>
-                    <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
+                    <div className="w-full bg-[#EAF2EF] rounded-full h-2 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#074139] transition-all duration-500"
+                        className="h-full rounded-full bg-[#2A2720] transition-all duration-500"
                         style={{ width: `${pct}%` }}
                       />
                     </div>

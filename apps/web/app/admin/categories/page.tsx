@@ -4,32 +4,29 @@ import { useState, useRef, useMemo, useCallback, useEffect } from 'react'
 import Image from 'next/image'
 import {
   Plus,
-  MoreVertical,
   Search,
-  Filter,
-  MoreHorizontal,
   Pencil,
   Trash2,
   X,
-  Download,
   Upload,
   Loader2,
   ImageIcon,
   CheckCircle2,
+  Eye,
 } from 'lucide-react'
 
 import {
   ColDef,
   ModuleRegistry,
   AllCommunityModule,
-  themeQuartz,
-  GridReadyEvent,
 } from 'ag-grid-community'
 import { AgGridReact, CustomCellRendererProps } from 'ag-grid-react'
 
 import { microgrammaBold } from '@/lib/fonts'
+import { createObparkGridTheme } from '@/lib/theme'
 import { Header } from '@/components/admin/layout/Header'
-import { getFullImageUrl } from '@/lib/utils'
+import { api } from '@/lib/api'
+import { getFullImageUrl, optimizeImageForUpload } from '@/lib/utils'
 import {
   useCategories,
   useCreateCategory,
@@ -37,25 +34,15 @@ import {
   useDeleteCategory,
   Category,
 } from '@/hooks/useCategories'
-import { useAuthStore } from '@/store/auth.store'
 import { dialog } from '@/lib/dialog'
 
 // Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule])
 
-// Custom AG Grid theme matching OBPARK branding
-const obparkGridTheme = themeQuartz.withParams({
-  accentColor: '#074139',
-  headerBackgroundColor: '#E6F5F2',
-  headerTextColor: '#074139',
-  headerFontWeight: 700,
+// Custom AG Grid theme matching OBPARK INC board palette
+const obparkGridTheme = createObparkGridTheme({
   headerFontSize: 12,
   fontSize: 12,
-  borderColor: '#CAEDE6',
-  borderRadius: 12,
-  browserColorScheme: 'light',
-  rowHoverColor: '#F0FAF5',
-  selectedRowBackgroundColor: '#E6F5F2',
   rowHeight: 56,
   headerHeight: 40,
 })
@@ -133,10 +120,11 @@ function CategoryImageUploadSlot({
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
+    const rawFile = e.target.files?.[0]
+    if (!rawFile) return
     setUploading(true)
     try {
+      const file = await optimizeImageForUpload(rawFile)
       const formData = new FormData()
       formData.append('file', file)
       formData.append('type', 'category')
@@ -144,20 +132,7 @@ function CategoryImageUploadSlot({
       formData.append('slug', categorySlug || 'general')
       formData.append('imageType', imageType)
 
-      const token = useAuthStore.getState().accessToken
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3055'}/admin/media/upload`,
-        {
-          method: 'POST',
-          credentials: 'include',
-          headers: {
-            ...(token && { Authorization: `Bearer ${token}` }),
-          },
-          body: formData,
-        }
-      )
-      if (!res.ok) throw new Error('Upload failed')
-      const data = await res.json()
+      const data = await api.post<{ url: string }>('/admin/media/upload', formData)
       onChange(data.url)
     } catch {
       dialog.alert({
@@ -171,45 +146,45 @@ function CategoryImageUploadSlot({
   }
 
   return (
-    <div className="rounded-xl border border-[#CAEDE6]/60 bg-white p-3 space-y-2">
+    <div className="rounded-xl border border-[#A3B197]/60 bg-white p-3 space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-xs font-semibold text-gray-800">{label}</p>
-          <p className="text-[11px] text-gray-500">{subtitle}</p>
+          <p className="text-xs font-semibold text-[#263431]">{label}</p>
+          <p className="text-[11px] text-[#78857F]">{subtitle}</p>
         </div>
         {imagePath && (
-          <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-100/80 border border-emerald-300 px-2 py-0.5 rounded-full flex items-center gap-1">
-            <CheckCircle2 className="w-3 h-3 text-emerald-700" /> Set
+          <span className="text-[10px] font-semibold text-[#23865A] bg-[#23865A]/12 border border-[#23865A]/30 px-2 py-0.5 rounded-full flex items-center gap-1">
+            <CheckCircle2 className="w-3 h-3 text-[#23865A]" /> Set
           </span>
         )}
       </div>
 
       <div className="flex items-center gap-3">
         {imagePath ? (
-          <div className="relative w-16 h-16 rounded-lg border border-gray-300 bg-white overflow-hidden shrink-0 group shadow-xs">
+          <div className="relative w-16 h-16 rounded-lg border border-[#A3B197] bg-white overflow-hidden shrink-0 group shadow-xs">
             <CategoryGridImage
               src={imagePath}
               alt=""
               sizes="64px"
               className="object-cover"
               fallback={
-                <div className="w-full h-full flex items-center justify-center bg-gray-100 text-gray-400">
-                  <ImageIcon className="h-6 w-6 text-gray-400" />
+                <div className="w-full h-full flex items-center justify-center bg-[#EAF2EF] text-[#78857F]">
+                  <ImageIcon className="h-6 w-6 text-[#78857F]" />
                 </div>
               }
             />
             <button
               type="button"
               onClick={() => onChange('')}
-              className="absolute inset-0 bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
+              className="absolute inset-0 bg-[#101817]/65 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
               title="Remove image"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         ) : (
-          <div className="w-16 h-16 rounded-lg bg-gray-100 border border-dashed border-gray-300 flex items-center justify-center text-gray-400 shrink-0">
-            <ImageIcon className="h-6 w-6 text-gray-400" />
+          <div className="w-16 h-16 rounded-lg bg-[#EAF2EF] border border-dashed border-[#A3B197] flex items-center justify-center text-[#78857F] shrink-0">
+            <ImageIcon className="h-6 w-6 text-[#78857F]" />
           </div>
         )}
 
@@ -226,16 +201,16 @@ function CategoryImageUploadSlot({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
-              className="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-1.5 disabled:opacity-50 shadow-2xs"
+              className="px-3 py-1.5 rounded-lg border border-[#A3B197] bg-white text-xs font-medium text-[#263431] hover:bg-[#EAF2EF] flex items-center gap-1.5 disabled:opacity-50 shadow-2xs"
             >
-              {uploading ? <Loader2 className="h-3 w-3 animate-spin text-emerald-700" /> : <Upload className="h-3 w-3 text-emerald-800" />}
+              {uploading ? <Loader2 className="h-3 w-3 animate-spin text-[#2A2720]" /> : <Upload className="h-3 w-3 text-[#2A2720]" />}
               <span>{uploading ? 'Uploading...' : imagePath ? 'Replace Image' : 'Upload Image'}</span>
             </button>
             {imagePath && (
               <button
                 type="button"
                 onClick={() => onChange('')}
-                className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors"
+                className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#D94B45] hover:bg-[#D94B45]/10 transition-colors"
               >
                 Clear
               </button>
@@ -245,7 +220,7 @@ function CategoryImageUploadSlot({
             value={imagePath}
             onChange={(e) => onChange(e.target.value)}
             placeholder="Or enter image URL (/uploads/...)"
-            className="w-full px-2.5 py-1 text-xs border border-gray-200 bg-white rounded-md outline-none focus:border-[#074139]"
+            className="w-full px-2.5 py-1 text-xs text-[#263431] border border-[#A3B197] bg-white rounded-md outline-none focus:border-[#2A2720]"
           />
         </div>
       </div>
@@ -283,50 +258,50 @@ function AddCategoryModal({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-4 sticky top-0 bg-white pb-2 border-b border-gray-100 z-10">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101817]/60 p-4 backdrop-blur-xs">
+      <div className="bg-white border border-[#A3B197]/60 rounded-2xl shadow-2xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-4 sticky top-0 bg-white pb-2 border-b border-[#A3B197]/40 z-10">
           <div>
-            <h3 className={`${microgrammaBold.className} text-[1.125rem] font-semibold text-gray-800`}>
+            <h3 className={`${microgrammaBold.className} text-[1.125rem] font-semibold text-[#2A2720]`}>
               Add Category
             </h3>
-            <p className="text-xs text-gray-500 mt-0.5">Configure category details and 3 visual assets</p>
+            <p className="text-xs text-[#78857F] mt-0.5">Configure category details and 3 visual assets</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1">
+          <button onClick={onClose} className="text-[#78857F] hover:text-[#2A2720] p-1">
             <X className="h-5 w-5" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-1.5">Category Name *</label>
+            <label className="block text-sm font-semibold text-[#263431] mb-1.5">Category Name *</label>
             <input
               autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Car Care Detailing"
-              className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139]"
+              className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]"
               required
             />
             {name && (
-              <p className="text-[0.6875rem] text-gray-500 mt-1 font-mono">Slug: {currentSlug}</p>
+              <p className="text-[0.6875rem] text-[#78857F] mt-1 font-mono">Slug: {currentSlug}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-1.5">Description (Optional)</label>
+            <label className="block text-sm font-semibold text-[#263431] mb-1.5">Description (Optional)</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
               placeholder="Brief summary of category items..."
-              className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139] resize-none"
+              className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] resize-none"
             />
           </div>
 
           {/* The 3 Category Images Sections */}
           <div className="space-y-3 pt-1">
-            <label className="block text-sm font-semibold text-gray-900 mb-1.5">
+            <label className="block text-sm font-semibold text-[#263431] mb-1.5">
               Category Images (3 Types Required)
             </label>
 
@@ -362,24 +337,23 @@ function AddCategoryModal({ onClose }: { onClose: () => void }) {
           </div>
 
           {createCategory.isError && (
-            <p className="text-xs text-red-500">
+            <p className="text-xs text-[#D94B45]">
               {(createCategory.error as Error)?.message || 'Failed to create category'}
             </p>
           )}
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-gray-100">
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#A3B197]/40">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 border hover:bg-gray-50 transition-colors"
+              className="px-4 py-2 rounded-lg text-sm font-medium text-[#263431] border border-[#A3B197] hover:bg-[#EAF2EF] transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!name.trim() || createCategory.isPending}
-              className="px-4 py-2 rounded-lg text-sm text-white font-medium disabled:opacity-50 flex items-center gap-1.5 transition-opacity"
-              style={{ backgroundColor: '#074139' }}
+              className="px-4 py-2 rounded-lg text-sm text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] font-bold disabled:opacity-50 flex items-center gap-1.5 transition-colors"
             >
               {createCategory.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>{createCategory.isPending ? 'Creating...' : 'Create Category'}</span>
@@ -429,23 +403,23 @@ function EditCategoryModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-4 sticky top-0 bg-white pb-2 border-b border-gray-100 z-10">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101817]/60 p-4 backdrop-blur-xs">
+      <div className="bg-white border border-[#A3B197]/60 rounded-2xl shadow-2xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-4 sticky top-0 bg-white pb-2 border-b border-[#A3B197]/40 z-10">
           <div>
-            <h3 className={`${microgrammaBold.className} text-[1.125rem] font-semibold text-gray-800`}>
+            <h3 className={`${microgrammaBold.className} text-[1.125rem] font-semibold text-[#2A2720]`}>
               Edit Category
             </h3>
-            <p className="text-xs text-gray-500 mt-0.5">Manage details and the 3 category images</p>
+            <p className="text-xs text-[#78857F] mt-0.5">Manage details and the 3 category images</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1">
+          <button onClick={onClose} className="text-[#78857F] hover:text-[#2A2720] p-1">
             <X className="h-5 w-5" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-1.5">Category Name *</label>
+            <label className="block text-sm font-semibold text-[#263431] mb-1.5">Category Name *</label>
             <input
               value={name}
               onChange={(e) => {
@@ -454,35 +428,35 @@ function EditCategoryModal({
                   setSlug(slugify(e.target.value))
                 }
               }}
-              className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139]"
+              className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-1.5">Slug *</label>
+            <label className="block text-sm font-semibold text-[#263431] mb-1.5">Slug *</label>
             <input
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border text-sm font-mono outline-none focus:border-[#074139]"
+              className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm font-mono text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-1.5">Description</label>
+            <label className="block text-sm font-semibold text-[#263431] mb-1.5">Description</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
               placeholder="Brief summary of category items..."
-              className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139] resize-none"
+              className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] resize-none"
             />
           </div>
 
           {/* 3 Category Images Upload Slots */}
           <div className="space-y-3 pt-1">
-            <label className="block text-sm font-semibold text-gray-900 mb-1.5">
+            <label className="block text-sm font-semibold text-[#263431] mb-1.5">
               Category Images (3 Types)
             </label>
 
@@ -518,24 +492,23 @@ function EditCategoryModal({
           </div>
 
           {updateCategory.isError && (
-            <p className="text-xs text-red-500">
+            <p className="text-xs text-[#D94B45]">
               {(updateCategory.error as Error)?.message || 'Failed to update category'}
             </p>
           )}
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-gray-100">
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#A3B197]/40">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 border hover:bg-gray-50 transition-colors"
+              className="px-4 py-2 rounded-lg text-sm font-medium text-[#263431] border border-[#A3B197] hover:bg-[#EAF2EF] transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!name.trim() || updateCategory.isPending}
-              className="px-4 py-2 rounded-lg text-sm text-white font-medium disabled:opacity-50 flex items-center gap-1.5 transition-opacity"
-              style={{ backgroundColor: '#074139' }}
+              className="px-4 py-2 rounded-lg text-sm text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] font-bold disabled:opacity-50 flex items-center gap-1.5 transition-colors"
             >
               {updateCategory.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>{updateCategory.isPending ? 'Saving...' : 'Save Changes'}</span>
@@ -551,7 +524,38 @@ export default function CategoriesPage() {
   const [activeTab, setActiveTab] = useState('All Product')
   const [modalOpen, setModalOpen] = useState(false)
   const [editingCategory, setEditingCategory] = useState<Category | null>(null)
+  const [previewSlug, setPreviewSlug] = useState<string | null>(null)
+  const [previewData, setPreviewData] = useState<{
+    categoryName?: string
+    name?: string
+    slug?: string
+    description?: string
+    products?: { id: string; productName?: string; name?: string; price?: number }[]
+  } | null>(null)
+  const [previewLoading, setPreviewLoading] = useState(false)
+  const [previewError, setPreviewError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
+
+  const handlePreview = useCallback(async (slug: string) => {
+    setPreviewSlug(slug)
+    setPreviewLoading(true)
+    setPreviewError(null)
+    setPreviewData(null)
+    try {
+      const res = await api.get<{
+        categoryName?: string
+        name?: string
+        slug?: string
+        description?: string
+        products?: { id: string; productName?: string; name?: string; price?: number }[]
+      }>(`/categories/${encodeURIComponent(slug)}`)
+      setPreviewData(res)
+    } catch (err: any) {
+      setPreviewError(err?.message || 'Failed to load category preview.')
+    } finally {
+      setPreviewLoading(false)
+    }
+  }, [])
 
   const { data: categories = [], isLoading, isError } = useCategories()
   const deleteCategory = useDeleteCategory()
@@ -595,19 +599,19 @@ export default function CategoriesPage() {
 
     return (
       <div className="flex items-center gap-3 w-full h-full py-1">
-        <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-emerald-50 border border-emerald-100/60 shrink-0 shadow-2xs flex items-center justify-center">
+        <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-[#EAF2EF] border border-[#A3B197]/60 shrink-0 shadow-2xs flex items-center justify-center">
           <CategoryGridImage
             src={image}
             alt={displayName}
             sizes="40px"
             fallback={
-              <span className="text-xs text-emerald-800 font-bold select-none">
+              <span className="text-xs text-[#2A2720] font-bold select-none">
                 {displayName.slice(0, 2).toUpperCase()}
               </span>
             }
           />
         </div>
-        <span className="text-gray-900 font-semibold text-sm truncate" title={displayName}>
+        <span className="text-[#263431] font-semibold text-sm truncate" title={displayName}>
           {displayName}
         </span>
       </div>
@@ -621,38 +625,38 @@ export default function CategoriesPage() {
       <div className="flex items-center gap-2 h-full w-full py-1">
         <div
           title="Shop Card Image (Square)"
-          className="w-8 h-8 rounded-lg border bg-gray-50 overflow-hidden relative shrink-0 shadow-2xs flex items-center justify-center"
-          style={{ borderColor: c.cardImage ? '#10B981' : '#E5E7EB' }}
+          className="w-8 h-8 rounded-lg border bg-[#EAF2EF] overflow-hidden relative shrink-0 shadow-2xs flex items-center justify-center"
+          style={{ borderColor: c.cardImage ? '#23865A' : '#A3B197' }}
         >
           <CategoryGridImage
             src={c.cardImage}
             alt="Card"
             sizes="32px"
-            fallback={<span className="text-[9px] text-gray-400 font-medium select-none">Card</span>}
+            fallback={<span className="text-[9px] text-[#78857F] font-medium select-none">Card</span>}
           />
         </div>
         <div
           title="Hero Banner Image (Wide)"
-          className="w-14 h-8 rounded-lg border bg-gray-50 overflow-hidden relative shrink-0 shadow-2xs flex items-center justify-center"
-          style={{ borderColor: c.bannerImage ? '#10B981' : '#E5E7EB' }}
+          className="w-14 h-8 rounded-lg border bg-[#EAF2EF] overflow-hidden relative shrink-0 shadow-2xs flex items-center justify-center"
+          style={{ borderColor: c.bannerImage ? '#23865A' : '#A3B197' }}
         >
           <CategoryGridImage
             src={c.bannerImage}
             alt="Banner"
             sizes="56px"
-            fallback={<span className="text-[9px] text-gray-400 font-medium select-none">Banner</span>}
+            fallback={<span className="text-[9px] text-[#78857F] font-medium select-none">Banner</span>}
           />
         </div>
         <div
           title="Slider Image (Square)"
-          className="w-8 h-8 rounded-lg border bg-gray-50 overflow-hidden relative shrink-0 shadow-2xs flex items-center justify-center"
-          style={{ borderColor: c.sliderImage ? '#10B981' : '#E5E7EB' }}
+          className="w-8 h-8 rounded-lg border bg-[#EAF2EF] overflow-hidden relative shrink-0 shadow-2xs flex items-center justify-center"
+          style={{ borderColor: c.sliderImage ? '#23865A' : '#A3B197' }}
         >
           <CategoryGridImage
             src={c.sliderImage}
             alt="Slider"
             sizes="32px"
-            fallback={<span className="text-[9px] text-gray-400 font-medium select-none">Slide</span>}
+            fallback={<span className="text-[9px] text-[#78857F] font-medium select-none">Slide</span>}
           />
         </div>
       </div>
@@ -663,7 +667,7 @@ export default function CategoriesPage() {
     const slug = props.value || '—'
     return (
       <div className="flex items-center w-full h-full">
-        <span className="inline-flex items-center font-mono text-xs font-semibold text-gray-800 bg-gray-100 px-2.5 py-1 rounded-md border border-gray-200/90 truncate">
+        <span className="inline-flex items-center font-mono text-xs font-semibold text-[#263431] bg-[#EAF2EF] px-2.5 py-1 rounded-md border border-[#A3B197]/60 truncate">
           {slug}
         </span>
       </div>
@@ -673,7 +677,7 @@ export default function CategoriesPage() {
   const DescriptionCellRenderer = useCallback((props: CustomCellRendererProps<Category>) => {
     const desc = props.value || '—'
     return (
-      <div className="flex items-center w-full h-full text-sm text-gray-700 truncate" title={desc}>
+      <div className="flex items-center w-full h-full text-sm text-[#263431] truncate" title={desc}>
         {desc}
       </div>
     )
@@ -688,8 +692,17 @@ export default function CategoriesPage() {
       return (
         <div className="flex items-center justify-center gap-1.5 w-full h-full">
           <button
+            onClick={() => handlePreview(c.slug)}
+            className="text-[#78857F] hover:text-[#2A2720] p-1.5 rounded-lg hover:bg-[#EAF2EF] transition-colors"
+            title="Preview category & products"
+            type="button"
+          >
+            <Eye className="h-4 w-4" />
+          </button>
+
+          <button
             onClick={() => setEditingCategory(c)}
-            className="text-gray-500 hover:text-emerald-700 p-1.5 rounded-lg hover:bg-emerald-50 transition-colors"
+            className="text-[#78857F] hover:text-[#2A2720] p-1.5 rounded-lg hover:bg-[#EAF2EF] transition-colors"
             title="Edit category"
             type="button"
           >
@@ -699,7 +712,7 @@ export default function CategoriesPage() {
           <button
             onClick={() => handleDelete(c.id, displayName)}
             disabled={deleteCategory.isPending}
-            className="text-gray-500 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors disabled:opacity-50"
+            className="text-[#78857F] hover:text-[#D94B45] p-1.5 rounded-lg hover:bg-[#D94B45]/10 transition-colors disabled:opacity-50"
             title="Delete category"
             type="button"
           >
@@ -708,7 +721,7 @@ export default function CategoriesPage() {
         </div>
       )
     },
-    [handleDelete, deleteCategory.isPending]
+    [handleDelete, handlePreview, deleteCategory.isPending]
   )
 
   const colDefs = useMemo<ColDef<Category>[]>(() => {
@@ -717,7 +730,7 @@ export default function CategoriesPage() {
         headerName: 'No.',
         width: 70,
         valueGetter: (params) => (params.node?.rowIndex != null ? params.node.rowIndex + 1 : ''),
-        cellClass: 'flex items-center justify-center text-gray-500 text-xs font-mono font-medium',
+        cellClass: 'flex items-center justify-center text-[#78857F] text-xs font-mono font-medium',
         headerClass: 'text-center',
         sortable: false,
         filter: false,
@@ -783,22 +796,22 @@ export default function CategoriesPage() {
   }, [])
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-[#FAFBFC] min-h-screen">
+    <div className="flex-1 flex flex-col min-w-0 bg-[#D0DDD4] min-h-screen">
       <Header title="Categories" />
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-4">
         {/* Top Header Card */}
-        <div className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-xs">
+        <div className="rounded-2xl border border-[#A3B197]/60 bg-white p-5 shadow-xs">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E6F5F2] text-[#074139] border border-[#CAEDE6] shrink-0">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#101817] text-[#D5E24A] border border-[#2A2720] shrink-0">
                 <ImageIcon className="h-5 w-5" />
               </div>
               <div>
-                <h1 className={`${microgrammaBold.className} text-lg font-bold text-[#074139] tracking-wide`}>
+                <h1 className={`${microgrammaBold.className} text-lg font-bold text-[#2A2720] tracking-wide`}>
                   Category Management
                 </h1>
-                <p className="text-xs text-gray-500 mt-0.5">
+                <p className="text-xs text-[#78857F] mt-0.5">
                   Organize categories with dedicated Shop Card, Banner, and Slider images.
                 </p>
               </div>
@@ -807,7 +820,7 @@ export default function CategoriesPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setModalOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#074139] hover:bg-[#06332d] shadow-xs transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] shadow-xs transition-all"
               >
                 <Plus className="h-4 w-4" />
                 <span>Add Category</span>
@@ -817,35 +830,35 @@ export default function CategoriesPage() {
         </div>
 
         {/* Main Content Card with AG Grid */}
-        <div className="rounded-2xl border border-gray-200/80 bg-white shadow-xs overflow-hidden">
+        <div className="rounded-2xl border border-[#A3B197]/60 bg-white shadow-xs overflow-hidden">
           {/* Controls Bar */}
-          <div className="p-4 border-b border-[#CAEDE6]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 border-b border-[#A3B197]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#78857F]" />
               <input
                 type="text"
                 placeholder="Search categories..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#CAEDE6] bg-white text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#074139] focus:ring-2 focus:ring-[#074139]/10 transition-all"
+                className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#A3B197] bg-white text-xs text-[#263431] placeholder-[#78857F] focus:outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50 transition-all"
               />
               {search && (
                 <button
                   onClick={() => setSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#78857F] hover:text-[#2A2720]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
 
-            <div className="text-xs text-gray-500 font-medium">
-              Showing <span className="font-semibold text-gray-800">{filtered.length}</span> categories
+            <div className="text-xs text-[#78857F] font-medium">
+              Showing <span className="font-semibold text-[#263431]">{filtered.length}</span> categories
             </div>
           </div>
 
           {/* AG Grid Table Container */}
-          <div className="ag-grid-categories w-full min-w-0 rounded-xl overflow-hidden border border-gray-200/80 bg-white" style={{ height: '560px' }}>
+          <div className="ag-grid-categories w-full min-w-0 rounded-xl overflow-hidden border border-[#A3B197]/40 bg-white" style={{ height: '560px' }}>
             <style jsx global>{`
               .ag-grid-categories .ag-cell {
                 display: flex !important;
@@ -891,8 +904,8 @@ export default function CategoriesPage() {
               loading={isLoading}
               animateRows={true}
               enableCellTextSelection={true}
-              overlayNoRowsTemplate="<div class='p-8 text-center text-gray-400 text-sm'>No categories found</div>"
-              overlayLoadingTemplate="<div class='p-8 text-center text-emerald-800 text-sm font-medium'>Loading categories...</div>"
+              overlayNoRowsTemplate="<div class='p-8 text-center text-[#78857F] text-sm'>No categories found</div>"
+              overlayLoadingTemplate="<div class='p-8 text-center text-[#2A2720] text-sm font-medium'>Loading categories...</div>"
             />
           </div>
         </div>
@@ -904,6 +917,68 @@ export default function CategoriesPage() {
           category={editingCategory}
           onClose={() => setEditingCategory(null)}
         />
+      )}
+
+      {previewSlug && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xl w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
+                Category Preview
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPreviewSlug(null)}
+                className="text-[#78857F] hover:text-[#2A2720]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {previewLoading ? (
+              <div className="py-8 flex items-center justify-center gap-2 text-xs text-[#78857F]">
+                <Loader2 className="w-4 h-4 animate-spin" /> Loading /{previewSlug}...
+              </div>
+            ) : previewError ? (
+              <p className="text-xs text-[#D94B45] bg-[#D94B45]/10 p-3 rounded-lg">{previewError}</p>
+            ) : previewData ? (
+              <div className="space-y-3 text-xs text-[#263431]">
+                <div>
+                  <p className="font-bold text-sm text-[#2A2720]">
+                    {previewData.categoryName || previewData.name}
+                  </p>
+                  <p className="font-mono text-[#78857F]">/{previewData.slug}</p>
+                  {previewData.description && (
+                    <p className="mt-1 text-[#78857F]">{previewData.description}</p>
+                  )}
+                </div>
+                <div className="border-t border-[#A3B197]/40 pt-3">
+                  <p className="font-semibold mb-2">
+                    Products ({previewData.products?.length ?? 0})
+                  </p>
+                  {previewData.products && previewData.products.length > 0 ? (
+                    <ul className="space-y-1.5 max-h-48 overflow-y-auto">
+                      {previewData.products.map((pr) => (
+                        <li
+                          key={pr.id}
+                          className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#EAF2EF]/60"
+                        >
+                          <span className="truncate font-medium">
+                            {pr.productName || pr.name}
+                          </span>
+                          <span className="font-mono font-bold text-[#2A2720] shrink-0 ml-2">
+                            ₹{Number(pr.price || 0).toLocaleString('en-IN')}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-[#78857F]">No products in this category yet.</p>
+                  )}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
       )}
     </div>
   )

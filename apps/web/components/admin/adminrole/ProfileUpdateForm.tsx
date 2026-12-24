@@ -1,12 +1,14 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Upload, Trash2, Pencil, Check, X, Loader2 } from 'lucide-react'
+import { Upload, Trash2, Pencil, Check, X, Loader2, User, Camera } from 'lucide-react'
 import { useUpdateProfile } from '@/hooks/useProfile'
 import type { AdminProfile } from './types'
 import { microgrammaBold } from '@/lib/fonts'
 import { useAuthStore } from '@/store/auth.store'
 import { dialog } from '@/lib/dialog'
+import { api } from '@/lib/api'
+import { getFullImageUrl } from '@/lib/utils'
 
 interface ProfileUpdateFormProps {
   profile?: AdminProfile
@@ -78,26 +80,10 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
     try {
       const formData = new FormData()
       formData.append('file', file)
-      const token = useAuthStore.getState().accessToken
-
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3055'}/admin/media/upload?folder=profile`,
-        {
-          method: 'POST',
-          credentials: 'include',
-          headers: {
-            ...(token && { Authorization: `Bearer ${token}` }),
-          },
-          body: formData,
-        }
+      const data = await api.post<{ url: string }>(
+        '/admin/media/upload?folder=profile',
+        formData,
       )
-
-      if (!res.ok) {
-        const errJson = await res.json().catch(() => null)
-        throw new Error(errJson?.message || 'Failed to upload image')
-      }
-
-      const data = await res.json()
       setProfileImage(data.url)
       dialog.alert({
         title: 'Image Uploaded',
@@ -186,19 +172,19 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
   }
 
   return (
-    <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-6 space-y-6 shadow-xs hover:border-[#074139]/20 transition-all">
-      <div className="flex items-center justify-between border-b border-[#CAEDE6]/40 pb-4">
+    <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-6 space-y-6 shadow-xs hover:border-[#2A2720]/30 transition-all">
+      <div className="flex items-center justify-between border-b border-[#A3B197]/40 pb-4">
         <div>
-          <h3 className={`font-bold text-[#074139] ${microgrammaBold.className}`}>
+          <h3 className={`font-bold text-[#2A2720] ${microgrammaBold.className}`}>
             Personal Information
           </h3>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-[#78857F] mt-0.5">
             Update your account details, contact info, and profile photo.
           </p>
         </div>
         <button
           onClick={() => (editing ? handleCancel() : setEditing(true))}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#CAEDE6] bg-[#E6F5F2] hover:bg-[#d6f0ea] text-xs font-semibold text-[#074139] transition-colors shadow-2xs"
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#A3B197] bg-[#EAF2EF] hover:bg-[#D5E24A]/40 text-xs font-semibold text-[#2A2720] transition-colors shadow-2xs"
         >
           {editing ? (
             <>
@@ -213,23 +199,38 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
       </div>
 
       {/* Avatar Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-gray-50/70 border border-gray-200">
-        <div className="relative w-16 h-16 rounded-full bg-gray-200 shrink-0 overflow-hidden border border-[#CAEDE6]">
-          {uploading ? (
-            <div className="w-full h-full flex items-center justify-center bg-gray-100">
-              <Loader2 className="h-6 w-6 animate-spin text-[#074139]" />
-            </div>
-          ) : profileImage ? (
-            <img
-              src={profileImage}
-              alt="Profile"
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full bg-[#074139] text-white flex items-center justify-center font-bold text-lg font-michroma">
-              {getInitials()}
-            </div>
-          )}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-[#EAF2EF]/70 border border-[#A3B197]/50">
+        <div className="relative shrink-0">
+          <div className="w-16 h-16 rounded-full bg-[#EAF2EF] overflow-hidden border border-[#A3B197]">
+            {uploading ? (
+              <div className="w-full h-full flex items-center justify-center bg-[#EAF2EF]">
+                <Loader2 className="h-6 w-6 animate-spin text-[#2A2720]" />
+              </div>
+            ) : profileImage ? (
+              <img
+                src={getFullImageUrl(profileImage)}
+                alt="Profile"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full bg-[#101817] text-[#D5E24A] flex items-center justify-center">
+                <User className="w-7 h-7" />
+              </div>
+            )}
+          </div>
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => {
+              if (!editing) setEditing(true)
+              fileInputRef.current?.click()
+            }}
+            title="Upload Photo"
+            aria-label="Upload profile photo"
+            className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#D5E24A] hover:bg-[#C6D43B] text-[#2A2720] border-2 border-white flex items-center justify-center shadow-2xs transition-colors disabled:opacity-50"
+          >
+            <Camera className="w-3 h-3" />
+          </button>
         </div>
 
         <input
@@ -245,8 +246,7 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
             type="button"
             disabled={!editing || uploading}
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-white font-medium disabled:opacity-50 transition-opacity"
-            style={{ backgroundColor: '#074139' }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] font-bold disabled:opacity-50 transition-colors"
           >
             {uploading ? (
               <>
@@ -263,11 +263,11 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
             type="button"
             disabled={!editing || !profileImage || uploading}
             onClick={handleDeleteImage}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs text-gray-600 hover:bg-gray-100 disabled:opacity-40 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#A3B197] text-xs text-[#263431] hover:bg-white disabled:opacity-40 transition-colors"
           >
             <Trash2 className="h-3.5 w-3.5" /> Remove
           </button>
-          <span className="text-[11px] text-gray-400 block sm:inline ml-1">
+          <span className="text-[11px] text-[#78857F] block sm:inline ml-1">
             PNG, JPG or WebP up to 5MB
           </span>
         </div>
@@ -276,77 +276,77 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
       {/* Profile Form Fields */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="text-sm font-semibold text-gray-900 mb-1.5 block">First Name</label>
+          <label className="text-sm font-semibold text-[#263431] mb-1.5 block">First Name</label>
           <input
             value={form.firstName}
             onChange={(e) => setForm({ ...form, firstName: e.target.value })}
             disabled={!editing}
             placeholder="First name"
-            className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139] focus:ring-1 focus:ring-[#074139] disabled:bg-gray-50 disabled:text-gray-500 transition-colors"
+            className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:bg-[#EAF2EF]/60 disabled:text-[#78857F] transition-colors"
           />
         </div>
         <div>
-          <label className="text-sm font-semibold text-gray-900 mb-1.5 block">Last Name</label>
+          <label className="text-sm font-semibold text-[#263431] mb-1.5 block">Last Name</label>
           <input
             value={form.lastName}
             onChange={(e) => setForm({ ...form, lastName: e.target.value })}
             disabled={!editing}
             placeholder="Last name"
-            className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139] focus:ring-1 focus:ring-[#074139] disabled:bg-gray-50 disabled:text-gray-500 transition-colors"
+            className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:bg-[#EAF2EF]/60 disabled:text-[#78857F] transition-colors"
           />
         </div>
         <div>
-          <label className="text-sm font-semibold text-gray-900 mb-1.5 block">Phone Number</label>
+          <label className="text-sm font-semibold text-[#263431] mb-1.5 block">Phone Number</label>
           <input
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
             disabled={!editing}
             placeholder="+91 98765 43210"
-            className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139] focus:ring-1 focus:ring-[#074139] disabled:bg-gray-50 disabled:text-gray-500 transition-colors"
+            className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:bg-[#EAF2EF]/60 disabled:text-[#78857F] transition-colors"
           />
         </div>
         <div>
-          <label className="text-sm font-semibold text-gray-900 mb-1.5 block">E-mail Address</label>
+          <label className="text-sm font-semibold text-[#263431] mb-1.5 block">E-mail Address</label>
           <input
             type="email"
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
             disabled={!editing}
             placeholder="admin@obpark.in"
-            className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139] focus:ring-1 focus:ring-[#074139] disabled:bg-gray-50 disabled:text-gray-500 transition-colors"
+            className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:bg-[#EAF2EF]/60 disabled:text-[#78857F] transition-colors"
           />
         </div>
         <div>
-          <label className="text-sm font-semibold text-gray-900 mb-1.5 block">Date of Birth</label>
+          <label className="text-sm font-semibold text-[#263431] mb-1.5 block">Date of Birth</label>
           <input
             type="date"
             value={form.dob}
             onChange={(e) => setForm({ ...form, dob: e.target.value })}
             disabled={!editing}
-            className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139] focus:ring-1 focus:ring-[#074139] disabled:bg-gray-50 disabled:text-gray-500 transition-colors"
+            className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:bg-[#EAF2EF]/60 disabled:text-[#78857F] transition-colors"
           />
         </div>
         <div>
-          <label className="text-sm font-semibold text-gray-900 mb-1.5 block">Location / City</label>
+          <label className="text-sm font-semibold text-[#263431] mb-1.5 block">Location / City</label>
           <input
             value={form.location}
             onChange={(e) => setForm({ ...form, location: e.target.value })}
             disabled={!editing}
             placeholder="e.g. New Delhi, India"
-            className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139] focus:ring-1 focus:ring-[#074139] disabled:bg-gray-50 disabled:text-gray-500 transition-colors"
+            className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:bg-[#EAF2EF]/60 disabled:text-[#78857F] transition-colors"
           />
         </div>
       </div>
 
       <div>
-        <label className="text-sm font-semibold text-gray-900 mb-1.5 block">About / Biography</label>
+        <label className="text-sm font-semibold text-[#263431] mb-1.5 block">About / Biography</label>
         <textarea
           value={form.bio}
           onChange={(e) => setForm({ ...form, bio: e.target.value })}
           disabled={!editing}
           rows={3}
           placeholder="Brief description about your role, responsibilities, or background..."
-          className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#074139] focus:ring-1 focus:ring-[#074139] resize-none disabled:bg-gray-50 disabled:text-gray-500 transition-colors"
+          className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] resize-none disabled:bg-[#EAF2EF]/60 disabled:text-[#78857F] transition-colors"
         />
       </div>
 
@@ -355,7 +355,7 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
           <button
             onClick={handleSave}
             disabled={updateProfile.isPending || uploading}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#074139] hover:bg-[#06332d] disabled:opacity-50 transition-all shadow-xs"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] disabled:opacity-50 transition-all shadow-xs"
           >
             {updateProfile.isPending ? (
               <>
@@ -371,7 +371,7 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
             type="button"
             onClick={handleCancel}
             disabled={updateProfile.isPending}
-            className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#074139] border border-[#CAEDE6] bg-[#E6F5F2] hover:bg-[#d6f0ea] transition-colors"
+            className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#263431] border border-[#A3B197] bg-[#EAF2EF] hover:bg-[#D0DDD4]/50 transition-colors"
           >
             Cancel
           </button>

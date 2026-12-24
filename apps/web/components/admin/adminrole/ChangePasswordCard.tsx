@@ -73,30 +73,30 @@ export function ChangePasswordCard() {
   }
 
   return (
-    <form onSubmit={handleSave} className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-6 space-y-4 shadow-xs hover:border-[#074139]/20 transition-all">
+    <form onSubmit={handleSave} className="bg-white border border-[#A3B197]/60 rounded-2xl p-6 space-y-4 shadow-xs hover:border-[#2A2720]/30 transition-all">
       <div className="flex items-center justify-between">
-        <h3 className={`font-bold text-[#074139] ${microgrammaBold.className}`}>
+        <h3 className={`font-bold text-[#2A2720] ${microgrammaBold.className}`}>
           Change Password
         </h3>
-        <span className="text-[11px] text-gray-400 flex items-center gap-1 font-medium">
+        <span className="text-[11px] text-[#78857F] flex items-center gap-1 font-medium">
           <Lock className="h-3 w-3" /> Security
         </span>
       </div>
 
       <div>
-        <label className="text-xs font-semibold text-gray-800 mb-1.5 block">Current Password</label>
+        <label className="text-xs font-semibold text-[#263431] mb-1.5 block">Current Password</label>
         <div className="relative">
           <input
             type={showCurrent ? 'text' : 'password'}
             value={form.current}
             onChange={(e) => setForm({ ...form, current: e.target.value })}
             placeholder="Enter current password"
-            className="w-full px-3 py-2 pr-9 rounded-xl border border-[#CAEDE6] text-xs outline-none focus:border-[#074139] focus:ring-2 focus:ring-[#074139]/10 transition-colors"
+            className="w-full px-3 py-2 pr-9 rounded-xl border border-[#A3B197] text-xs text-[#263431] placeholder:text-[#78857F] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50 transition-colors"
           />
           <button
             type="button"
             onClick={() => setShowCurrent(!showCurrent)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78857F] hover:text-[#2A2720] transition-colors"
             aria-label={showCurrent ? 'Hide current password' : 'Show current password'}
           >
             {showCurrent ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -105,52 +105,52 @@ export function ChangePasswordCard() {
       </div>
 
       <div>
-        <label className="text-xs font-semibold text-gray-800 mb-1.5 block">New Password</label>
+        <label className="text-xs font-semibold text-[#263431] mb-1.5 block">New Password</label>
         <div className="relative">
           <input
             type={showNew ? 'text' : 'password'}
             value={form.next}
             onChange={(e) => setForm({ ...form, next: e.target.value })}
             placeholder="At least 6 characters"
-            className="w-full px-3 py-2 pr-9 rounded-xl border border-[#CAEDE6] text-xs outline-none focus:border-[#074139] focus:ring-2 focus:ring-[#074139]/10 transition-colors"
+            className="w-full px-3 py-2 pr-9 rounded-xl border border-[#A3B197] text-xs text-[#263431] placeholder:text-[#78857F] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50 transition-colors"
           />
           <button
             type="button"
             onClick={() => setShowNew(!showNew)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78857F] hover:text-[#2A2720] transition-colors"
             aria-label={showNew ? 'Hide new password' : 'Show new password'}
           >
             {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
         {form.next && !isLengthValid && (
-          <p className="text-[11px] text-amber-600 mt-1 flex items-center gap-1">
+          <p className="text-[11px] text-[#E99A35] mt-1 flex items-center gap-1">
             <AlertCircle className="h-3 w-3" /> Password must be at least 6 characters
           </p>
         )}
       </div>
 
       <div>
-        <label className="text-xs font-semibold text-gray-800 mb-1.5 block">Confirm New Password</label>
+        <label className="text-xs font-semibold text-[#263431] mb-1.5 block">Confirm New Password</label>
         <div className="relative">
           <input
             type={showConfirm ? 'text' : 'password'}
             value={form.confirm}
             onChange={(e) => setForm({ ...form, confirm: e.target.value })}
             placeholder="Re-enter new password"
-            className="w-full px-3 py-2 pr-9 rounded-xl border border-[#CAEDE6] text-xs outline-none focus:border-[#074139] focus:ring-2 focus:ring-[#074139]/10 transition-colors"
+            className="w-full px-3 py-2 pr-9 rounded-xl border border-[#A3B197] text-xs text-[#263431] placeholder:text-[#78857F] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50 transition-colors"
           />
           <button
             type="button"
             onClick={() => setShowConfirm(!showConfirm)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78857F] hover:text-[#2A2720] transition-colors"
             aria-label={showConfirm ? 'Hide confirmation password' : 'Show confirmation password'}
           >
             {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
         {form.confirm && (
-          <p className={`text-[11px] mt-1 flex items-center gap-1 ${passwordsMatch ? 'text-emerald-600' : 'text-red-500'}`}>
+          <p className={`text-[11px] mt-1 flex items-center gap-1 ${passwordsMatch ? 'text-[#23865A]' : 'text-[#D94B45]'}`}>
             {passwordsMatch ? (
               <>
                 <CheckCircle2 className="h-3 w-3" /> Passwords match
@@ -167,11 +167,11 @@ export function ChangePasswordCard() {
       <button
         type="submit"
         disabled={changePassword.isPending || !isFormValid}
-        className="w-full py-2.5 rounded-xl text-xs font-semibold text-white bg-[#074139] hover:bg-[#06332d] disabled:opacity-50 transition-all flex items-center justify-center gap-2 shadow-xs"
+        className="w-full py-2.5 rounded-xl text-xs font-bold text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] disabled:opacity-50 transition-all flex items-center justify-center gap-2 shadow-xs"
       >
         {changePassword.isPending ? (
           <>
-            <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+            <span className="w-4 h-4 border-2 border-[#2A2720]/30 border-t-[#2A2720] rounded-full animate-spin" />
             Updating Password...
           </>
         ) : (

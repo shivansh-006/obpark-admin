@@ -8,15 +8,15 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { ReturnsService } from './returns.service';
 import {
-  ReturnsService,
   CreateReturnDto,
   UpdateReturnStatusDto,
   InspectReturnDto,
   ProcessRefundDto,
   CreateWarrantyClaimDto,
   ResolveWarrantyClaimDto,
-} from './returns.service';
+} from './returns.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';

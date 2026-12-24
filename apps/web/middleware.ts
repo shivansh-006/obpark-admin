@@ -1,35 +1,47 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { hasValidAdminSession, sanitizeRedirectTarget } from '@/lib/session-middleware'
 
-export function middleware(request: NextRequest) {
+function clearSessionCookies(response: NextResponse) {
+  const isProd = process.env.NODE_ENV === 'production'
+  const cookieOptions = {
+    path: '/',
+    ...(isProd ? { domain: '.obpark.in' } : {}),
+  }
+  response.cookies.delete({ name: 'admin_session', ...cookieOptions })
+  response.cookies.delete({ name: 'refreshToken', ...cookieOptions })
+  return response
+}
+
+export async function middleware(request: NextRequest) {
   const url = request.nextUrl
   const path = url.pathname
 
-  // Check for admin session cookie
-  const hasSession = request.cookies.has('admin_session')
+  // Verify signed admin_session (and refreshToken if present) cryptographically
+  const hasSession = await hasValidAdminSession(request.cookies)
+  const hasStaleCookies =
+    !hasSession &&
+    (request.cookies.has('admin_session') || request.cookies.has('refreshToken'))
 
   // 1. Root route: Landing page logic
   if (path === '/') {
     if (hasSession) {
       return NextResponse.redirect(new URL('/admin', request.url))
     }
-    return NextResponse.redirect(new URL('/login', request.url))
+    const response = NextResponse.redirect(new URL('/login', request.url))
+    return hasStaleCookies ? clearSessionCookies(response) : response
   }
 
   // 2. Login page
   if (path === '/login') {
     const isSessionExpired = url.searchParams.get('session_expired') === 'true'
-    if (isSessionExpired) {
-      const response = NextResponse.next()
-      response.cookies.delete('admin_session')
-      response.cookies.delete('refreshToken')
-      return response
+    if (isSessionExpired || hasStaleCookies) {
+      return clearSessionCookies(NextResponse.next())
     }
 
     if (hasSession) {
       // Already authenticated, redirect to /admin or requested 'next' target
-      const nextTarget = url.searchParams.get('next') || '/admin'
-      const destination = nextTarget.startsWith('/') ? nextTarget : '/admin'
+      const destination = sanitizeRedirectTarget(url.searchParams.get('next'))
       return NextResponse.redirect(new URL(destination, request.url))
     }
     return NextResponse.next()
@@ -46,14 +58,16 @@ export function middleware(request: NextRequest) {
       const loginUrl = new URL('/login', request.url)
       const currentFullUrl = path + (url.search || '')
       loginUrl.searchParams.set('next', currentFullUrl)
-      return NextResponse.redirect(loginUrl)
+      const response = NextResponse.redirect(loginUrl)
+      return hasStaleCookies ? clearSessionCookies(response) : response
     }
     return NextResponse.next()
   }
 
   // 5. Any other non-static route
   if (!hasSession) {
-    return NextResponse.redirect(new URL('/login', request.url))
+    const response = NextResponse.redirect(new URL('/login', request.url))
+    return hasStaleCookies ? clearSessionCookies(response) : response
   }
 
   return NextResponse.redirect(new URL('/admin', request.url))

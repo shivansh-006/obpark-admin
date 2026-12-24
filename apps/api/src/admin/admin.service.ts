@@ -7,9 +7,48 @@ import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { OrderStatus } from '@prisma/client';
 
+const PRODUCT_SAFE_SELECT = {
+  id: true,
+  productId: true,
+  productHeading: true,
+  productName: true,
+  title: true,
+  brand: true,
+  productDescription: true,
+  longDescription: true,
+  productFeatures: true,
+  productCost: true,
+  price: true,
+  platformCharges: true,
+  discountCoupon: true,
+  currencySymbol: true,
+  taxCode: true,
+  gst: true,
+  gstRate: true,
+  hsnCode: true,
+  imagePath: true,
+  images: true,
+  galleryImages: true,
+  discountText: true,
+  productRating: true,
+  averageRating: true,
+  totalReviewsCount: true,
+  boughtPastMonthText: true,
+  soldLastWeekText: true,
+  categoryId: true,
+  attributes: true,
+  aboutSections: true,
+  shippingInformation: true,
+  shippingBadges: true,
+  reviewsBreakdown: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
 const PAID_STATUSES: OrderStatus[] = [
   OrderStatus.CONFIRMED,
   OrderStatus.PROCESSING,
+  OrderStatus.PARTIALLY_SHIPPED,
   OrderStatus.SHIPPED,
   OrderStatus.DELIVERED,
 ];
@@ -75,7 +114,8 @@ export class AdminService {
       totalUsers,
       totalProducts,
       recentOrdersRaw,
-      productsWithOrders,
+      paidOrdersForStates,
+      topOrderItems,
     ] = await Promise.all([
       this.prisma.order.aggregate({
         where: { createdAt: { gte: since }, status: { in: PAID_STATUSES } },
@@ -97,26 +137,60 @@ export class AdminService {
           orderNumber: true,
         },
       }),
-      this.prisma.product.findMany({
+      this.prisma.order.findMany({
+        where: { createdAt: { gte: since }, status: { in: PAID_STATUSES } },
+        select: { shippingAddress: true, totalAmount: true },
+      }),
+      this.prisma.orderItem.groupBy({
+        by: ['productId', 'productName'],
+        _sum: { quantity: true },
+        _avg: { unitPrice: true },
+        orderBy: { _sum: { quantity: 'desc' } },
+        take: 4,
+      }),
+    ]);
+
+    let bestSelling = topOrderItems.map((item) => ({
+      id: item.productId,
+      name: item.productName,
+      orders: item._sum?.quantity ?? 0,
+      inStock: true,
+      price: Number(item._avg?.unitPrice ?? 0),
+    }));
+
+    if (bestSelling.length === 0) {
+      const fallbackProducts = await this.prisma.product.findMany({
         take: 4,
         orderBy: { createdAt: 'desc' },
         select: {
           id: true,
-          productId: true,
           productName: true,
-          productCost: true,
           price: true,
         },
-      }),
-    ]);
+      });
+      bestSelling = fallbackProducts.map((p) => ({
+        id: p.id,
+        name: p.productName,
+        orders: 0,
+        inStock: true,
+        price: Number(p.price),
+      }));
+    }
 
-    const bestSelling = productsWithOrders.map((p) => ({
-      id: p.id,
-      name: p.productName,
-      orders: 0,
-      inStock: true,
-      price: Number(p.price),
-    }));
+    const stateTotals = new Map<string, number>();
+    for (const order of paidOrdersForStates) {
+      const addr = order.shippingAddress as Record<string, unknown> | null;
+      const rawState =
+        addr && typeof addr.state === 'string' ? addr.state.trim() : '';
+      if (!rawState) continue;
+      stateTotals.set(
+        rawState,
+        (stateTotals.get(rawState) ?? 0) + Number(order.totalAmount),
+      );
+    }
+    const salesByState = Array.from(stateTotals.entries())
+      .map(([state, total]) => ({ state, total }))
+      .sort((a, b) => b.total - a.total);
 
     return {
       totalRevenue: Number(revenueAgg._sum?.totalAmount ?? 0),
@@ -134,7 +208,7 @@ export class AdminService {
         status: o.status,
         createdAt: o.createdAt,
       })),
-      salesByState: [],
+      salesByState,
       bestSelling,
     };
   }
@@ -249,17 +323,10 @@ export class AdminService {
         take: Number(limit),
         skip: (Number(page) - 1) * Number(limit),
         orderBy: { createdAt: 'desc' },
-        include: {
+        select: {
+          ...PRODUCT_SAFE_SELECT,
           category: { select: { id: true, categoryName: true, slug: true } },
           tax: true,
-          vendor: {
-            select: {
-              id: true,
-              businessName: true,
-              email: true,
-              commissionRate: true,
-            },
-          },
         },
       }),
       this.prisma.product.count({ where }),
@@ -292,14 +359,7 @@ export class AdminService {
             categoryName: 'General',
             slug: 'general',
           },
-      vendor: p.vendor
-        ? {
-            id: p.vendor.id,
-            businessName: p.vendor.businessName,
-            email: p.vendor.email,
-            commissionRate: Number(p.vendor.commissionRate || 0),
-          }
-        : undefined,
+      vendor: undefined,
     }));
 
     return { products: mapped, total };
@@ -310,10 +370,10 @@ export class AdminService {
       where: {
         OR: [{ id }, { productId: id }],
       },
-      include: {
+      select: {
+        ...PRODUCT_SAFE_SELECT,
         category: true,
         tax: true,
-        vendor: true,
       },
     });
 
@@ -345,7 +405,7 @@ export class AdminService {
   }
 
   async createProduct(dto: CreateProductDto) {
-    const productName = dto.productName || dto.name || dto.title;
+    const productName = (dto.productName || dto.name || dto.title || '').trim();
     if (!productName) {
       throw new BadRequestException('productName is required');
     }
@@ -377,7 +437,7 @@ export class AdminService {
     }
 
     // Tax calculation
-    const rawHsn = dto.hsnCode || dto.taxCode || null;
+    const rawHsn = (dto.hsnCode || dto.taxCode || '').trim() || null;
     let validTaxCode: string | null = null;
     let taxMasterGstRate: number | null = null;
 
@@ -409,16 +469,8 @@ export class AdminService {
       ? Number(dto.price)
       : Number((baseCost + gstAmount).toFixed(2));
 
-    // Parse features array
-    let features: string[] = [];
-    if (Array.isArray(dto.productFeatures)) {
-      features = dto.productFeatures;
-    } else if (typeof dto.productFeatures === 'string') {
-      features = dto.productFeatures
-        .split(';')
-        .map((s) => s.trim())
-        .filter(Boolean);
-    }
+    // Normalize 4-pill feature highlights (supports ;, newline, and single comma-joined strings)
+    const features = this.normalizeFeatures(dto.productFeatures);
 
     // Images
     const imageList =
@@ -430,22 +482,44 @@ export class AdminService {
     const primaryImage =
       dto.imagePath || (imageList.length > 0 ? imageList[0] : null);
 
-    const productId = dto.productId || `OB-${Date.now().toString().slice(-6)}`;
+    // Generate clean kebab-case slug productId matching seeded OBPARK products
+    const productId = await this.resolveUniqueProductId(
+      dto.productId,
+      productName,
+    );
+
+    const brand = (dto.brand || 'OBPARK').trim() || 'OBPARK';
+    const shortDesc = (dto.productDescription || dto.description || '').trim();
+    const longDesc = (dto.longDescription || '').trim();
+    const resolvedShortDesc =
+      shortDesc || (longDesc ? longDesc.slice(0, 220) : '');
+    const resolvedLongDesc = longDesc || shortDesc;
+    const resolvedHeading =
+      (dto.productHeading || '').trim() ||
+      (brand.toUpperCase() !== 'OBPARK'
+        ? `${brand} ${productName}`
+        : `Premium ${productName}`);
+    const rating =
+      dto.productRating !== undefined &&
+      dto.productRating !== null &&
+      !Number.isNaN(Number(dto.productRating))
+        ? Math.min(5, Math.max(0, Number(dto.productRating)))
+        : 4.5;
 
     const created = await this.prisma.product.create({
       data: {
         productId,
         productName,
-        title: dto.title || productName,
-        productHeading: dto.productHeading || null,
-        brand: dto.brand || 'OBPARK',
-        productDescription: dto.productDescription || dto.description || null,
-        longDescription: dto.longDescription || null,
+        title: (dto.title || productName).trim(),
+        productHeading: resolvedHeading,
+        brand,
+        productDescription: resolvedShortDesc || null,
+        longDescription: resolvedLongDesc || null,
         productFeatures: features,
         productCost: baseCost,
         price: finalPrice,
         platformCharges: dto.platformCharges ? Number(dto.platformCharges) : 0,
-        discountCoupon: dto.discountCoupon || null,
+        discountCoupon: dto.discountCoupon?.trim() || null,
         currencySymbol: dto.currencySymbol || '₹',
         taxCode: validTaxCode,
         hsnCode: rawHsn,
@@ -454,30 +528,26 @@ export class AdminService {
         imagePath: primaryImage,
         images: imageList,
         galleryImages: imageList,
-        discountText: dto.discountText || null,
-        productRating: dto.productRating ? Number(dto.productRating) : 0,
+        discountText: dto.discountText?.trim() || null,
+        productRating: rating,
+        averageRating: rating,
         totalReviewsCount: dto.totalReviewsCount ?? 0,
         boughtPastMonthText: dto.boughtPastMonthText || null,
         soldLastWeekText: dto.soldLastWeekText || null,
         categoryId: dto.categoryId,
-        shippingInformation: dto.shippingInformation || null,
+        shippingInformation:
+          dto.shippingInformation?.trim() ||
+          'Free delivery, depends on PIN code',
         shippingBadges: dto.shippingBadges || [],
         attributes: dto.attributes || null,
         aboutSections: dto.aboutSections || null,
         reviewsBreakdown: dto.reviewsBreakdown || null,
-        vendorId: dto.vendorId || null,
+        ...(dto.vendorId ? { vendorId: dto.vendorId } : {}),
       },
-      include: {
+      select: {
+        ...PRODUCT_SAFE_SELECT,
         category: { select: { id: true, categoryName: true, slug: true } },
         tax: true,
-        vendor: {
-          select: {
-            id: true,
-            businessName: true,
-            email: true,
-            commissionRate: true,
-          },
-        },
       },
     });
 
@@ -495,9 +565,54 @@ export class AdminService {
     };
   }
 
+  normalizeFeatures(raw?: string[] | string): string[] {
+    if (!raw) return [];
+    const initialList = Array.isArray(raw) ? raw : raw.split(/[;\n]+/);
+
+    const expanded: string[] = [];
+    for (const entry of initialList) {
+      const cleaned = String(entry || '').trim();
+      if (!cleaned) continue;
+      // Split comma-separated feature strings (e.g. when user entered "A, B, C, D")
+      if (cleaned.includes(',') && initialList.length <= 2) {
+        for (const part of cleaned.split(',')) {
+          const p = part.trim();
+          if (p) expanded.push(p);
+        }
+      } else {
+        expanded.push(cleaned);
+      }
+    }
+    return Array.from(new Set(expanded));
+  }
+
+  private async resolveUniqueProductId(
+    requestedId: string | undefined,
+    productName: string,
+  ): Promise<string> {
+    const raw = (requestedId || '').trim();
+    const baseSlug =
+      raw ||
+      productName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 64) ||
+      `ob-${Date.now().toString().slice(-6)}`;
+
+    const existing = await this.prisma.product.findUnique({
+      where: { productId: baseSlug },
+      select: { id: true },
+    });
+    if (!existing) return baseSlug;
+
+    return `${baseSlug}-${Date.now().toString().slice(-4)}`;
+  }
+
   async updateProduct(id: string, dto: UpdateProductDto) {
     const existing = await this.prisma.product.findFirst({
       where: { OR: [{ id }, { productId: id }] },
+      select: { id: true, productId: true, productCost: true, gstRate: true, hsnCode: true, images: true },
     });
     if (!existing) throw new NotFoundException('Product not found');
 
@@ -507,27 +622,32 @@ export class AdminService {
       data.productId = dto.productId.trim();
     }
     if (dto.productName || dto.name) {
-      data.productName = dto.productName || dto.name;
-      data.title = dto.title || data.productName;
+      data.productName = (dto.productName || dto.name || '').trim();
+      data.title = (dto.title || data.productName).trim();
     }
     if (dto.productHeading !== undefined)
-      data.productHeading = dto.productHeading;
-    if (dto.brand !== undefined) data.brand = dto.brand;
+      data.productHeading = dto.productHeading.trim() || null;
+    if (dto.brand !== undefined) data.brand = dto.brand.trim() || 'OBPARK';
     if (dto.productDescription !== undefined || dto.description !== undefined) {
-      data.productDescription = dto.productDescription ?? dto.description;
+      data.productDescription =
+        (dto.productDescription ?? dto.description ?? '').trim() || null;
     }
     if (dto.longDescription !== undefined)
-      data.longDescription = dto.longDescription;
+      data.longDescription = dto.longDescription.trim() || null;
 
     if (dto.productFeatures !== undefined) {
-      if (Array.isArray(dto.productFeatures)) {
-        data.productFeatures = dto.productFeatures;
-      } else if (typeof dto.productFeatures === 'string') {
-        data.productFeatures = dto.productFeatures
-          .split(';')
-          .map((s) => s.trim())
-          .filter(Boolean);
+      data.productFeatures = this.normalizeFeatures(dto.productFeatures);
+    }
+
+    if (dto.productRating !== undefined && dto.productRating !== null) {
+      const rating = Math.min(5, Math.max(0, Number(dto.productRating)));
+      if (!Number.isNaN(rating)) {
+        data.productRating = rating;
+        data.averageRating = rating;
       }
+    }
+    if (dto.totalReviewsCount !== undefined) {
+      data.totalReviewsCount = Number(dto.totalReviewsCount) || 0;
     }
 
     if (dto.categoryId) {
@@ -537,9 +657,9 @@ export class AdminService {
     // Pricing & Tax updates
     const rawHsn =
       dto.hsnCode !== undefined
-        ? dto.hsnCode
+        ? dto.hsnCode.trim() || null
         : dto.taxCode !== undefined
-          ? dto.taxCode
+          ? dto.taxCode.trim() || null
           : existing.hsnCode;
     data.hsnCode = rawHsn;
 
@@ -607,18 +727,16 @@ export class AdminService {
       data.shippingInformation = dto.shippingInformation;
     if (dto.attributes !== undefined) data.attributes = dto.attributes;
 
-    if (dto.vendorId !== undefined) {
-      if (dto.vendorId) {
-        const vendorExists = await this.prisma.vendor.findUnique({
-          where: { id: dto.vendorId },
-        });
-        if (!vendorExists) {
-          throw new BadRequestException(
-            `Vendor with id ${dto.vendorId} not found`,
-          );
-        }
+    if (dto.vendorId) {
+      const vendorExists = await this.prisma.vendor.findUnique({
+        where: { id: dto.vendorId },
+      });
+      if (!vendorExists) {
+        throw new BadRequestException(
+          `Vendor with id ${dto.vendorId} not found`,
+        );
       }
-      data.vendorId = dto.vendorId || null;
+      data.vendorId = dto.vendorId;
     }
 
     if (dto.images && Array.isArray(dto.images) && existing.images) {
@@ -628,17 +746,10 @@ export class AdminService {
     const updated = await this.prisma.product.update({
       where: { id: existing.id },
       data,
-      include: {
+      select: {
+        ...PRODUCT_SAFE_SELECT,
         category: { select: { id: true, categoryName: true, slug: true } },
         tax: true,
-        vendor: {
-          select: {
-            id: true,
-            businessName: true,
-            email: true,
-            commissionRate: true,
-          },
-        },
       },
     });
 
@@ -659,6 +770,7 @@ export class AdminService {
   async deleteProduct(id: string) {
     const existing = await this.prisma.product.findFirst({
       where: { OR: [{ id }, { productId: id }] },
+      select: { id: true, productId: true, images: true },
     });
     if (!existing) throw new NotFoundException('Product not found');
 

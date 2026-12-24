@@ -4,6 +4,7 @@ import {
   BadRequestException,
   Logger,
 } from '@nestjs/common';
+import * as crypto from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { QueueService } from '../queue/queue.service';
 import {
@@ -65,7 +66,7 @@ export class TicketsService {
     if (!customer)
       throw new NotFoundException(`Customer ${dto.customerId} not found`);
 
-    const ticketNumber = `TCK-${Date.now().toString().slice(-6)}`;
+    const ticketNumber = `TCK-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 
     const ticket = await this.prisma.supportTicket.create({
       data: {
@@ -73,7 +74,7 @@ export class TicketsService {
         customerId: dto.customerId,
         orderId: dto.orderId || null,
         vendorId: dto.vendorId || null,
-        subject: dto.subject.trim(),
+        subject: (dto?.subject || '').trim(),
         category: dto.category || TicketCategory.ORDER_ISSUE,
         priority: dto.priority || TicketPriority.MEDIUM,
         status: TicketStatus.OPEN,
@@ -85,7 +86,7 @@ export class TicketsService {
               `${customer.firstName || ''} ${customer.lastName || ''}`.trim() ||
               customer.email ||
               'Customer',
-            message: dto.initialMessage.trim(),
+            message: (dto?.initialMessage || '').trim(),
             attachments: dto.attachments || [],
             isInternalNote: false,
           },
@@ -256,8 +257,8 @@ export class TicketsService {
           ticketId,
           senderType: dto.senderType,
           senderId: dto.senderId,
-          senderName: dto.senderName.trim(),
-          message: dto.message.trim(),
+          senderName: (dto?.senderName || 'Support Team').trim(),
+          message: (dto?.message || '').trim(),
           attachments: dto.attachments || [],
           isInternalNote: dto.isInternalNote || false,
         },

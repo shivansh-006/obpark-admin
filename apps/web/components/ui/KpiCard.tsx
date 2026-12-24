@@ -27,34 +27,34 @@ export interface KpiCardProps {
 
 const VARIANTS = {
   default: {
-    title: 'text-[#074139]/70',
-    iconBox: 'bg-[#E6F5F2] text-[#074139] border border-[#CAEDE6]/40',
-    value: 'text-[#074139]',
+    title: 'text-[#78857F]',
+    iconBox: 'bg-[#EAF2EF] text-[#2A2720] border border-[#A3B197]/40',
+    value: 'text-[#263431]',
   },
   amber: {
-    title: 'text-amber-700',
-    iconBox: 'bg-amber-50 text-amber-700 border border-amber-200/50',
-    value: 'text-amber-700',
+    title: 'text-[#E99A35]',
+    iconBox: 'bg-[#E99A35]/12 text-[#B57018] border border-[#E99A35]/30',
+    value: 'text-[#B57018]',
   },
   emerald: {
-    title: 'text-emerald-700',
-    iconBox: 'bg-emerald-50 text-emerald-700 border border-emerald-200/50',
-    value: 'text-emerald-800',
+    title: 'text-[#23865A]',
+    iconBox: 'bg-[#23865A]/12 text-[#23865A] border border-[#23865A]/30',
+    value: 'text-[#23865A]',
   },
   rose: {
-    title: 'text-rose-700',
-    iconBox: 'bg-rose-50 text-rose-700 border border-rose-200/50',
-    value: 'text-rose-700',
+    title: 'text-[#D94B45]',
+    iconBox: 'bg-[#D94B45]/12 text-[#D94B45] border border-[#D94B45]/30',
+    value: 'text-[#D94B45]',
   },
   blue: {
-    title: 'text-blue-700',
-    iconBox: 'bg-blue-50 text-blue-700 border border-blue-200/50',
-    value: 'text-blue-700',
+    title: 'text-[#2A2720]',
+    iconBox: 'bg-[#D5E24A]/35 text-[#2A2720] border border-[#A3B197]/50',
+    value: 'text-[#263431]',
   },
   gray: {
-    title: 'text-gray-400',
-    iconBox: 'bg-gray-50 text-gray-400 border border-gray-200',
-    value: 'text-gray-400',
+    title: 'text-[#78857F]',
+    iconBox: 'bg-[#EAF2EF] text-[#78857F] border border-[#A3B197]/40',
+    value: 'text-[#78857F]',
   },
 }
 
@@ -82,7 +82,7 @@ export function KpiCard({
 
   return (
     <div
-      className={`bg-white border border-[#CAEDE6]/60 rounded-2xl px-4.5 py-3.5 sm:px-5 sm:py-4 shadow-xs hover:border-[#074139]/20 transition-all ${className}`}
+      className={`bg-white border border-[#A3B197]/50 rounded-2xl px-4.5 py-3.5 sm:px-5 sm:py-4 shadow-xs hover:border-[#2A2720]/35 transition-all ${className}`}
     >
       <div className="flex items-start justify-between gap-2">
         <p className={`text-[10px] font-bold uppercase tracking-wider font-michroma leading-tight break-words flex-1 min-w-0 ${v.title}`}>
@@ -100,11 +100,11 @@ export function KpiCard({
       </p>
 
       {(subtitle || action) ? (
-        <div className="mt-0.5 flex items-center justify-between text-[0.6875rem] text-gray-400 gap-2">
+        <div className="mt-0.5 flex items-center justify-between text-[0.6875rem] text-[#78857F] gap-2">
           {subtitle && (
             <div className="truncate">
               {typeof subtitle === 'string' ? (
-                <span className="text-[0.6875rem] text-gray-400">{subtitle}</span>
+                <span className="text-[0.6875rem] text-[#78857F]">{subtitle}</span>
               ) : (
                 subtitle
               )}

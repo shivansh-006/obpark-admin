@@ -26,10 +26,10 @@ interface Coupon {
 }
 
 const STATUS_COLOR: Record<string, string> = {
-  DELIVERED: '#22c55e',
-  PENDING: '#f59e0b',
-  PROCESSING: '#3b82f6',
-  CANCELLED: '#ef4444',
+  DELIVERED: '#23865A',
+  PENDING: '#E99A35',
+  PROCESSING: '#2A2720',
+  CANCELLED: '#D94B45',
 }
 
 const STATUS_LABEL: Record<string, string> = {
@@ -74,12 +74,12 @@ export default function AnalyticsPage() {
   const statusData = (statusBreakdown ?? []).map((s) => ({
     name: STATUS_LABEL[s.name] ?? s.name,
     value: s.value,
-    color: STATUS_COLOR[s.name] ?? '#9ca3af',
+    color: STATUS_COLOR[s.name] ?? '#839D92',
   }))
   const hasOrders = statusData.some((s) => s.value > 0)
 
   return (
-    <div className="min-h-screen bg-[#FAFBFC]">
+    <div className="min-h-screen bg-[#D0DDD4]">
       <Header
         title="Analytics"
         onMenuClick={() => setDrawerOpen(true)}
@@ -122,10 +122,10 @@ export default function AnalyticsPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Revenue trend — real, from AnalyticsService.getRevenueTrend */}
-          <div className="lg:col-span-2 bg-white border border-[#CAEDE6]/60 rounded-2xl p-6 shadow-xs hover:border-[#074139]/20 transition-all">
+          <div className="lg:col-span-2 bg-white border border-[#A3B197]/60 rounded-2xl p-6 shadow-xs hover:border-[#2A2720]/30 transition-all">
             <div className="flex items-center justify-between mb-4">
-              <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#074139]`}>Revenue Trend</h2>
-              <Link href="/admin/orders" className="text-xs font-semibold text-[#074139] hover:text-[#06332d] flex items-center gap-1">
+              <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#2A2720]`}>Revenue Trend</h2>
+              <Link href="/admin/orders" className="text-xs font-semibold text-[#2A2720] hover:underline flex items-center gap-1">
                 View Orders <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
@@ -133,33 +133,33 @@ export default function AnalyticsPage() {
               <AreaChart data={chartData}>
                 <defs>
                   <linearGradient id="analyticsRev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#A2F1DF" stopOpacity={0.6} />
-                    <stop offset="100%" stopColor="#A2F1DF" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#D5E24A" stopOpacity={0.65} />
+                    <stop offset="100%" stopColor="#EAF2EF" stopOpacity={0.05} />
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="day" axisLine={false} tickLine={false} fontSize={8} />
-                <YAxis axisLine={false} tickLine={false} fontSize={8} tickFormatter={(v) => `${v / 1000}k`} />
+                <XAxis dataKey="day" axisLine={false} tickLine={false} fontSize={8} tick={{ fill: '#78857F' }} />
+                <YAxis axisLine={false} tickLine={false} fontSize={8} tick={{ fill: '#78857F' }} tickFormatter={(v) => `${v / 1000}k`} />
                 <Tooltip formatter={(v: any) => `₹${Number(v).toLocaleString('en-IN')}`} />
-                <Area type="monotone" dataKey="value" stroke="#074139" fill="url(#analyticsRev)" strokeWidth={2} />
+                <Area type="monotone" dataKey="value" stroke="#2A2720" fill="url(#analyticsRev)" strokeWidth={2} />
               </AreaChart>
             </ResponsiveContainer>
             {!trendLoading && chartData.every((d) => d.value === 0) && (
-              <p className="text-xs text-gray-400 text-center mt-2">No paid orders in the last 7 days yet</p>
+              <p className="text-xs text-[#78857F] text-center mt-2">No paid orders in the last 7 days yet</p>
             )}
           </div>
 
           {/* Order status breakdown — real, from AnalyticsService.getOrderStatusBreakdown */}
-          <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-6 shadow-xs hover:border-[#074139]/20 transition-all">
+          <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-6 shadow-xs hover:border-[#2A2720]/30 transition-all">
             <div className="flex items-center justify-between mb-2">
-              <h2 className={`${microgrammaBold.className} font-bold text-[1rem] text-[#074139]`}>Order Status</h2>
-              <Link href="/admin/orders" className="text-xs font-semibold text-[#074139] hover:text-[#06332d] flex items-center gap-1">
+              <h2 className={`${microgrammaBold.className} font-bold text-[1rem] text-[#2A2720]`}>Order Status</h2>
+              <Link href="/admin/orders" className="text-xs font-semibold text-[#2A2720] hover:underline flex items-center gap-1">
                 View <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
             {statusLoading ? (
-              <div className="h-40 flex items-center justify-center text-sm text-gray-400">Loading...</div>
+              <div className="h-40 flex items-center justify-center text-sm text-[#78857F]">Loading...</div>
             ) : !hasOrders ? (
-              <div className="h-40 flex items-center justify-center text-sm text-gray-400">No orders yet</div>
+              <div className="h-40 flex items-center justify-center text-sm text-[#78857F]">No orders yet</div>
             ) : (
               <>
                 <ResponsiveContainer width="100%" height={112}>
@@ -176,7 +176,7 @@ export default function AnalyticsPage() {
                   {statusData.map((s) => (
                     <div key={s.name} className="flex items-center gap-1.5 text-xs">
                       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: s.color }} />
-                      <span className="text-gray-600">{s.name} ({s.value}%)</span>
+                      <span className="text-[#263431]">{s.name} ({s.value}%)</span>
                     </div>
                   ))}
                 </div>
@@ -187,53 +187,53 @@ export default function AnalyticsPage() {
 
         {/* Bottom row: Top products (real) + Coupon performance (real) */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-6 shadow-xs hover:border-[#074139]/20 transition-all">
+          <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-6 shadow-xs hover:border-[#2A2720]/30 transition-all">
             <div className="flex items-center justify-between mb-4">
-              <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#074139]`}>Top Products</h2>
-              <Link href="/admin/products" className="text-xs font-semibold text-[#074139] hover:text-[#06332d] flex items-center gap-1">
+              <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#2A2720]`}>Top Products</h2>
+              <Link href="/admin/products" className="text-xs font-semibold text-[#2A2720] hover:underline flex items-center gap-1">
                 View Products <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
             <div className="space-y-3">
               {productsLoading ? (
-                [...Array(5)].map((_, i) => <div key={i} className="h-10 bg-gray-100 rounded animate-pulse" />)
+                [...Array(5)].map((_, i) => <div key={i} className="h-10 bg-[#EAF2EF] rounded animate-pulse" />)
               ) : !productsData?.products?.length ? (
-                <p className="text-sm text-gray-400 text-center py-6">No products yet</p>
+                <p className="text-sm text-[#78857F] text-center py-6">No products yet</p>
               ) : (
                 productsData.products.slice(0, 5).map((p: any) => (
-                  <div key={p.id} className="flex items-center gap-3 border-b border-gray-100 pb-3 last:border-0">
-                    <div className="h-9 w-9 rounded-lg bg-[#E6F5F2] border border-[#CAEDE6] shrink-0" />
+                  <div key={p.id} className="flex items-center gap-3 border-b border-[#A3B197]/30 pb-3 last:border-0">
+                    <div className="h-9 w-9 rounded-lg bg-[#EAF2EF] border border-[#A3B197]/60 shrink-0" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold truncate text-[#074139]">{p.name}</p>
-                      <p className="text-xs text-gray-400 font-mono">SKU: {p.sku}</p>
+                      <p className="text-sm font-semibold truncate text-[#263431]">{p.name}</p>
+                      <p className="text-xs text-[#78857F] font-mono">SKU: {p.sku}</p>
                     </div>
-                    <p className="text-sm font-bold text-[#074139]">₹{Number(p.basePrice).toLocaleString('en-IN')}</p>
+                    <p className="text-sm font-bold text-[#2A2720] font-mono">₹{Number(p.basePrice).toLocaleString('en-IN')}</p>
                   </div>
                 ))
               )}
             </div>
           </div>
 
-          <div className="bg-white border border-[#CAEDE6]/60 rounded-2xl p-6 shadow-xs hover:border-[#074139]/20 transition-all">
+          <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-6 shadow-xs hover:border-[#2A2720]/30 transition-all">
             <div className="flex items-center justify-between mb-4">
-              <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#074139]`}>Coupon Performance</h2>
-              <Link href="/admin/coupons" className="text-xs font-semibold text-[#074139] hover:text-[#06332d] flex items-center gap-1">
+              <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#2A2720]`}>Coupon Performance</h2>
+              <Link href="/admin/coupons" className="text-xs font-semibold text-[#2A2720] hover:underline flex items-center gap-1">
                 View Coupons <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
             {couponsLoading ? (
-              <div className="space-y-3">{[...Array(4)].map((_, i) => <div key={i} className="h-10 bg-gray-100 rounded animate-pulse" />)}</div>
+              <div className="space-y-3">{[...Array(4)].map((_, i) => <div key={i} className="h-10 bg-[#EAF2EF] rounded animate-pulse" />)}</div>
             ) : !coupons?.length ? (
-              <p className="text-sm text-gray-400 text-center py-6">No coupons created yet</p>
+              <p className="text-sm text-[#78857F] text-center py-6">No coupons created yet</p>
             ) : (
               <div className="space-y-3">
                 {coupons.slice(0, 5).map((c: any) => (
-                  <div key={c.id} className="flex items-center justify-between border-b border-gray-100 pb-3 last:border-0">
+                  <div key={c.id} className="flex items-center justify-between border-b border-[#A3B197]/30 pb-3 last:border-0">
                     <div>
-                      <p className="text-sm font-mono font-bold text-[#074139]">{c.code}</p>
-                      <p className="text-xs text-gray-400">{c.usedCount} redemption{c.usedCount !== 1 ? 's' : ''}</p>
+                      <p className="text-sm font-mono font-bold text-[#2A2720]">{c.code}</p>
+                      <p className="text-xs text-[#78857F]">{c.usedCount} redemption{c.usedCount !== 1 ? 's' : ''}</p>
                     </div>
-                    <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${c.isActive ? 'bg-[#E6F5F2] text-[#074139] border border-[#CAEDE6]' : 'bg-gray-100 text-gray-500'}`}>
+                    <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${c.isActive ? 'bg-[#D5E24A]/35 text-[#2A2720] border border-[#A3B197]' : 'bg-[#EAF2EF] text-[#78857F]'}`}>
                       {c.isActive ? 'Active' : 'Disabled'}
                     </span>
                   </div>
