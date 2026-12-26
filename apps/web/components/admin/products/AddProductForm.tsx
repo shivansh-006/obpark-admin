@@ -744,7 +744,7 @@ export function AddProductForm() {
                     ))}
                   </div>
 
-                  <div className="bg-white rounded-xl px-3 py-2 flex items-center justify-between shadow-2xs text-xs">
+                  <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 rounded-xl px-3 py-2 flex items-center justify-between shadow-2xs text-xs">
                     <span className="text-[#074139] font-medium">1 Unit</span>
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-[#074139]">₹{calculations.finalPrice.toFixed(2)}</span>

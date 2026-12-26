@@ -162,7 +162,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <Link
           href="/admin/adminrole"
           onClick={onNavigate}
-          className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white border border-transparent hover:border-[#A3B197]/50 hover:shadow-xs transition-[background-color,border-color,box-shadow] duration-150 group"
+          className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/75 border border-transparent hover:border-white/80 hover:shadow-xs transition-[background-color,border-color,box-shadow] duration-150 group"
         >
           <div className="w-9 h-9 rounded-full bg-[#101817] text-[#D5E24A] flex items-center justify-center font-bold text-sm shrink-0 ring-2 ring-[#D5E24A]/65">
             {userInitial}

@@ -252,7 +252,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
   return (
     <div className="space-y-6">
       {/* Month Selection Bar */}
-      <div className="bg-white border border-[#A3B197]/50 rounded-xl p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/85 ring-1 ring-[#101817]/[0.06] rounded-xl p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-[#EAF2EF] text-[#2A2720] border border-[#A3B197]/40">
             <CalendarIcon className="h-5 w-5" />
@@ -517,7 +517,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
         </div>
 
         {/* Right (1 col): Order Statuses Pie / Donut Chart */}
-        <div className="bg-white border border-[#A3B197]/50 rounded-xl p-5 shadow-xs space-y-4 flex flex-col justify-between">
+        <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/85 ring-1 ring-[#101817]/[0.06] rounded-xl p-5 shadow-xs space-y-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
               <h4 className={`${microgrammaBold.className} text-[1rem] font-bold text-[#2A2720]`}>
@@ -615,7 +615,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
       {/* Bottom Row: Payment Breakdown & Action Items List */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Payment Summary */}
-        <div className="bg-white border border-[#A3B197]/50 rounded-xl p-5 shadow-xs space-y-3">
+        <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/85 ring-1 ring-[#101817]/[0.06] rounded-xl p-5 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <h4 className={`${microgrammaBold.className} text-[0.9375rem] font-bold text-[#2A2720]`}>
               Payment Reconciliation
@@ -660,7 +660,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
         </div>
 
         {/* Action Items: Orders Needing Attention */}
-        <div className="bg-white border border-[#A3B197]/50 rounded-xl p-5 shadow-xs space-y-3">
+        <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/85 ring-1 ring-[#101817]/[0.06] rounded-xl p-5 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <div>
               <h4 className={`${microgrammaBold.className} text-[0.9375rem] font-bold text-[#2A2720]`}>

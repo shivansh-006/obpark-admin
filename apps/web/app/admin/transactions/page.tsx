@@ -333,7 +333,7 @@ export default function TransactionsPage() {
         </div>
 
         {/* Filter tabs + table */}
-        <div className="bg-white border border-[#A3B197]/55 rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,23,0.04),0_8px_24px_-16px_rgba(16,24,23,0.14)] space-y-4">
+        <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/85 ring-1 ring-[#101817]/[0.06] rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,23,0.04),0_8px_24px_-16px_rgba(16,24,23,0.14)] space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="flex bg-[#EAF2EF] border border-[#A3B197]/60 rounded-2xl p-1.5 text-xs font-semibold overflow-x-auto gap-1">
               {TABS.map((tab) => (

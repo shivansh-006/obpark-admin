@@ -338,7 +338,7 @@ export function CustomerTable({
   )
 
   return (
-    <div className="lg:col-span-2 bg-white border border-[#A3B197]/55 rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,23,0.04),0_8px_24px_-16px_rgba(16,24,23,0.14)] space-y-4">
+    <div className="lg:col-span-2 bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/85 ring-1 ring-[#101817]/[0.06] rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,23,0.04),0_8px_24px_-16px_rgba(16,24,23,0.14)] space-y-4">
       {/* Top Action Bar */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-2.5 flex-wrap">

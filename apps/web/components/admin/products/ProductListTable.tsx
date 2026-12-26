@@ -377,7 +377,7 @@ export function ProductListTable() {
   const totalProducts = data?.total ?? products.length
 
   return (
-    <div className="bg-white border border-[#A3B197]/55 rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,23,0.04),0_8px_24px_-16px_rgba(16,24,23,0.14)] space-y-4">
+    <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/85 ring-1 ring-[#101817]/[0.06] rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,23,0.04),0_8px_24px_-16px_rgba(16,24,23,0.14)] space-y-4">
       {/* Error alert banner */}
       {isError && (
         <div className="p-3.5 rounded-xl bg-[#D94B45]/10 border border-[#D94B45]/30 text-[#D94B45] text-xs flex items-center justify-between gap-3">

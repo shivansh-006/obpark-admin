@@ -801,7 +801,7 @@ export default function CategoriesPage() {
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-4">
         {/* Top Header Card */}
-        <div className="rounded-2xl border border-[#A3B197]/60 bg-white p-5 shadow-xs">
+        <div className="rounded-2xl border border-[#A3B197]/60 bg-white/62 backdrop-blur-xl backdrop-saturate-150 p-5 shadow-xs">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#101817] text-[#D5E24A] border border-[#2A2720] shrink-0">
@@ -830,7 +830,7 @@ export default function CategoriesPage() {
         </div>
 
         {/* Main Content Card with AG Grid */}
-        <div className="rounded-2xl border border-[#A3B197]/60 bg-white shadow-xs overflow-hidden">
+        <div className="rounded-2xl border border-[#A3B197]/60 bg-white/62 backdrop-blur-xl backdrop-saturate-150 shadow-xs overflow-hidden">
           {/* Controls Bar */}
           <div className="p-4 border-b border-[#A3B197]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-sm">

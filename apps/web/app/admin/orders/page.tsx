@@ -22,6 +22,7 @@ import {
   Clock,
   RefreshCw,
   FileText,
+  Package,
 } from 'lucide-react'
 import {
   ColDef,
@@ -334,8 +335,8 @@ export default function OrdersPage() {
 
     return (
       <div className="flex items-center gap-2.5 w-full h-full py-1">
-        <div className="w-8 h-8 rounded-lg bg-gray-100 border border-gray-200 shrink-0 flex items-center justify-center text-[0.6875rem] text-gray-500 font-bold">
-          PKG
+        <div className="w-8 h-8 rounded-lg bg-[#EAF2EF]/80 border border-[#A3B197]/50 shrink-0 flex items-center justify-center text-[#52615B]">
+          <Package className="w-4 h-4" />
         </div>
         <div className="min-w-0 flex-1 flex flex-col justify-center leading-tight">
           <p className="text-gray-900 font-semibold text-sm truncate" title={firstItem + moreItems}>
@@ -521,7 +522,9 @@ export default function OrdersPage() {
     return [
       {
         headerName: 'No',
-        width: 60,
+        width: 58,
+        minWidth: 54,
+        maxWidth: 68,
         valueGetter: (params) => (params.node?.rowIndex != null ? params.node.rowIndex + 1 : ''),
         cellClass: 'flex items-center text-gray-500 text-xs font-mono',
         sortable: false,
@@ -530,8 +533,8 @@ export default function OrdersPage() {
       {
         headerName: 'Order Number',
         field: 'orderNumber',
-        flex: 1.1,
-        minWidth: 125,
+        flex: 1.25,
+        minWidth: 165,
         cellRenderer: OrderNumberCellRenderer,
         cellClass: 'flex items-center',
         filter: 'agTextColumnFilter',
@@ -539,8 +542,8 @@ export default function OrdersPage() {
       {
         headerName: 'Customer / Product',
         field: 'customerName',
-        flex: 1.8,
-        minWidth: 180,
+        flex: 1.7,
+        minWidth: 195,
         cellRenderer: CustomerProductCellRenderer,
         cellClass: 'flex items-center',
         filter: 'agTextColumnFilter',
@@ -549,8 +552,8 @@ export default function OrdersPage() {
         headerName: 'Delivery Address',
         field: 'shippingAddress',
         colId: 'shippingAddress',
-        flex: 1.6,
-        minWidth: 160,
+        flex: 1.45,
+        minWidth: 165,
         valueGetter: (params) => formatDeliveryAddress(params.data?.shippingAddress),
         cellRenderer: AddressCellRenderer,
         cellClass: 'flex items-center',
@@ -559,7 +562,7 @@ export default function OrdersPage() {
       {
         headerName: 'Date',
         field: 'createdAt',
-        flex: 1,
+        flex: 0.85,
         minWidth: 105,
         cellRenderer: DateCellRenderer,
         cellClass: 'flex items-center',
@@ -568,8 +571,8 @@ export default function OrdersPage() {
       {
         headerName: 'Price',
         field: 'total',
-        flex: 1,
-        minWidth: 105,
+        flex: 0.85,
+        minWidth: 100,
         cellRenderer: PriceCellRenderer,
         cellClass: 'flex items-center',
         filter: 'agNumberColumnFilter',
@@ -577,8 +580,8 @@ export default function OrdersPage() {
       {
         headerName: 'Payment',
         field: 'paymentStatus',
-        flex: 1,
-        minWidth: 105,
+        flex: 0.9,
+        minWidth: 112,
         cellRenderer: PaymentCellRenderer,
         cellClass: 'flex items-center',
         filter: 'agTextColumnFilter',
@@ -586,16 +589,17 @@ export default function OrdersPage() {
       {
         headerName: 'Status (Update)',
         field: 'status',
-        width: 175,
-        pinned: 'right',
+        flex: 1.1,
+        minWidth: 158,
         cellRenderer: StatusActionCellRenderer,
         cellClass: 'flex items-center',
         filter: 'agTextColumnFilter',
       },
       {
         headerName: 'Invoice',
-        width: 90,
-        pinned: 'right',
+        width: 92,
+        minWidth: 88,
+        maxWidth: 104,
         sortable: false,
         filter: false,
         resizable: false,
@@ -688,10 +692,10 @@ export default function OrdersPage() {
             <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
               <KpiCard
                 title="Total Orders"
-                value={dash?.totalOrders ?? '—'}
+                value={data?.total ?? data?.orders?.length ?? dash?.totalOrders ?? '—'}
                 icon={ShoppingBag}
                 isLoading={isLoading}
-                subtitle="All active orders"
+                subtitle="All orders in catalog"
               />
               <KpiCard
                 title="New Orders"
@@ -699,7 +703,7 @@ export default function OrdersPage() {
                 icon={Clock}
                 variant="amber"
                 isLoading={isLoading}
-                subtitle="Requires processing"
+                subtitle="Placed in last 7 days"
               />
               <KpiCard
                 title="Completed Orders"
@@ -720,7 +724,7 @@ export default function OrdersPage() {
             </div>
 
             {/* Filter tabs + search row */}
-            <div className="bg-white border border-[#A3B197]/55 rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,23,0.04),0_8px_24px_-16px_rgba(16,24,23,0.14)] space-y-4">
+            <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/85 ring-1 ring-[#101817]/[0.06] rounded-2xl p-5 shadow-[0_10px_30px_-14px_rgba(16,24,23,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <Tabs
                   layoutId="orders-status-tabs"

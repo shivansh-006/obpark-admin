@@ -194,7 +194,7 @@ export default function VendorsPage() {
 
       <div className="p-4 sm:p-6 space-y-6">
         {/* Page Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-2xl border border-[#A3B197]/60 shadow-xs">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white/62 backdrop-blur-xl backdrop-saturate-150 p-6 rounded-2xl border border-[#A3B197]/60 shadow-xs">
           <div>
             <h1 className={`${microgrammaBold.className} text-2xl font-bold text-[#2A2720] tracking-tight flex items-center gap-2`}>
               <Store className="w-7 h-7 text-[#2A2720]" />
@@ -252,7 +252,7 @@ export default function VendorsPage() {
         </div>
 
       {/* Filters Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-[#A3B197]/60 shadow-xs flex flex-col sm:flex-row gap-4 justify-between items-center">
+      <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 p-4 rounded-2xl border border-[#A3B197]/60 shadow-xs flex flex-col sm:flex-row gap-4 justify-between items-center">
         <div className="relative w-full sm:w-96">
           <Search className="w-4 h-4 text-[#52615B] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input

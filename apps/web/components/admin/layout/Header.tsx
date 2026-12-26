@@ -105,7 +105,7 @@ export function Header({ title, onMenuClick }: HeaderProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-20 obpark-glass border-b border-[#A3B197]/45">
+      <header className="sticky top-0 z-20 obpark-header-glass border-b border-white/80">
         <div className="px-4 sm:px-6 lg:px-7 h-16 flex items-center justify-between gap-3 sm:gap-4">
           {/* Left: Mobile Menu + Page Title */}
           <div className="flex items-center gap-3 min-w-0">
@@ -284,7 +284,7 @@ export function Header({ title, onMenuClick }: HeaderProps) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.98 }}
               transition={{ duration: 0.16 }}
-              className="relative z-10 w-full max-w-md bg-white rounded-2xl border border-[#A3B197]/70 shadow-2xl overflow-hidden"
+              className="relative z-10 w-full max-w-md bg-white/86 backdrop-blur-2xl backdrop-saturate-150 rounded-2xl border border-white/85 shadow-2xl overflow-hidden"
             >
               <div className="flex items-center gap-2 px-3.5 py-2.5 border-b border-[#A3B197]/40">
                 <Search className="h-4.5 w-4.5 text-[#52615B] shrink-0" />
