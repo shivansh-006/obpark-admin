@@ -46,12 +46,12 @@ export function ProfileCard({ profile, isLoading, onEdit }: ProfileCardProps) {
   const fullName = [profile?.firstName, profile?.lastName].filter(Boolean).join(' ') || 'Admin User'
 
   return (
-    <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-6 shadow-xs hover:border-[#2A2720]/30 transition-all">
+    <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/85 ring-1 ring-[#101817]/[0.06] rounded-2xl p-6 shadow-xs hover:border-[#2A2720]/30 transition-colors">
       <div className="flex items-center justify-between mb-5">
         <h3 className={`text-base font-bold text-[#2A2720] ${microgrammaBold.className}`}>
           Profile Overview
         </h3>
-        <div className="flex items-center gap-1.5 text-[#78857F]">
+        <div className="flex items-center gap-1.5 text-[#52615B]">
           {onEdit && (
             <button
               onClick={onEdit}
@@ -113,7 +113,7 @@ export function ProfileCard({ profile, isLoading, onEdit }: ProfileCardProps) {
           </div>
 
           <h4 className="text-base font-bold text-[#2A2720] font-michroma">{fullName}</h4>
-          <p className="text-xs text-[#78857F] mb-3 flex items-center gap-1">
+          <p className="text-xs text-[#52615B] mb-3 flex items-center gap-1">
             <Mail className="h-3 w-3" />
             {profile?.email || 'No email provided'}
           </p>
@@ -125,13 +125,13 @@ export function ProfileCard({ profile, isLoading, onEdit }: ProfileCardProps) {
 
           <div className="w-full border-t border-[#A3B197]/40 pt-4 space-y-2 text-xs text-[#263431] text-left">
             <div className="flex items-center justify-between">
-              <span className="text-[#78857F] flex items-center gap-1.5">
+              <span className="text-[#52615B] flex items-center gap-1.5">
                 <Phone className="h-3.5 w-3.5" /> Phone
               </span>
               <span className="font-medium text-[#263431]">{profile?.phone || 'Not set'}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[#78857F] flex items-center gap-1.5">
+              <span className="text-[#52615B] flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5" /> Location
               </span>
               <span className="font-medium text-[#263431]">{profile?.location || 'Not set'}</span>

@@ -31,12 +31,11 @@ import { EditProductModal } from './EditProductModal'
 // Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule])
 
-// Custom AG Grid theme matching OBPARK INC board palette
 const obparkGridTheme = createObparkGridTheme({
   headerFontSize: 12,
-  fontSize: 12,
-  rowHeight: 52,
-  headerHeight: 40,
+  fontSize: 13,
+  rowHeight: 54,
+  headerHeight: 42,
 })
 
 export function ProductListTable() {
@@ -120,8 +119,8 @@ export function ProductListTable() {
               />
             </div>
           ) : (
-            <div className="w-7 h-7 rounded-md bg-[#EAF2EF] border border-[#A3B197]/60 flex items-center justify-center text-xs text-[#78857F] shrink-0">
-              <Package className="h-3.5 w-3.5 text-[#78857F]" />
+            <div className="w-7 h-7 rounded-md bg-[#EAF2EF] border border-[#A3B197]/60 flex items-center justify-center text-xs text-[#52615B] shrink-0">
+              <Package className="h-3.5 w-3.5 text-[#52615B]" />
             </div>
           )}
           <div className="min-w-0 flex-1 flex flex-col justify-center leading-tight">
@@ -129,11 +128,11 @@ export function ProductListTable() {
               {displayName}
             </p>
             {p.productHeading ? (
-              <p className="text-xs text-[#78857F] truncate mt-0.5" title={p.productHeading}>
+              <p className="text-xs text-[#52615B] truncate mt-0.5" title={p.productHeading}>
                 {p.productHeading}
               </p>
             ) : p.brand ? (
-              <p className="text-xs text-[#78857F] truncate mt-0.5">{p.brand}</p>
+              <p className="text-xs text-[#52615B] truncate mt-0.5">{p.brand}</p>
             ) : null}
           </div>
         </div>
@@ -221,7 +220,7 @@ export function ProductListTable() {
         <div className="flex items-center justify-center gap-1.5 w-full h-full">
           <button
             onClick={() => setEditingProduct(p)}
-            className="text-[#78857F] hover:text-[#2A2720] p-1.5 rounded-lg hover:bg-[#EAF2EF] transition-colors"
+            className="text-[#52615B] hover:text-[#2A2720] p-1.5 rounded-lg hover:bg-[#EAF2EF] transition-colors"
             title="Edit Product"
             type="button"
           >
@@ -230,7 +229,7 @@ export function ProductListTable() {
           <button
             onClick={() => handleDelete(p.id, displayName)}
             disabled={deleteProduct.isPending}
-            className="text-[#78857F] hover:text-[#D94B45] p-1.5 rounded-lg hover:bg-[#D94B45]/10 transition-colors disabled:opacity-50"
+            className="text-[#52615B] hover:text-[#D94B45] p-1.5 rounded-lg hover:bg-[#D94B45]/10 transition-colors disabled:opacity-50"
             title="Delete Product"
             type="button"
           >
@@ -297,7 +296,7 @@ export function ProductListTable() {
                   {v.businessName || v.contactPerson}
                 </span>
               ) : (
-                <span className="px-2 py-0.5 rounded-md text-[0.6875rem] font-medium bg-[#EAF2EF] text-[#78857F] truncate">
+                <span className="px-2 py-0.5 rounded-md text-[0.6875rem] font-medium bg-[#EAF2EF] text-[#52615B] truncate">
                   OBPARK Direct
                 </span>
               )}
@@ -378,38 +377,7 @@ export function ProductListTable() {
   const totalProducts = data?.total ?? products.length
 
   return (
-    <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-5 shadow-xs space-y-4">
-      {/* Scoped CSS to enforce exact vertical Y-axis centering across all AG Grid cells & wrappers */}
-      <style>{`
-        .ag-grid-obpark .ag-cell {
-          display: flex !important;
-          align-items: center !important;
-        }
-        .ag-grid-obpark .ag-cell-wrapper {
-          display: flex !important;
-          align-items: center !important;
-          height: 100% !important;
-          width: 100% !important;
-        }
-        .ag-grid-obpark .ag-cell-value {
-          display: flex !important;
-          align-items: center !important;
-          height: 100% !important;
-          width: 100% !important;
-        }
-        .ag-grid-obpark .ag-react-container {
-          display: flex !important;
-          align-items: center !important;
-          height: 100% !important;
-          width: 100% !important;
-        }
-        .ag-grid-obpark .ag-header-cell-label {
-          display: flex !important;
-          align-items: center !important;
-          height: 100% !important;
-        }
-      `}</style>
-
+    <div className="bg-white border border-[#A3B197]/55 rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,23,0.04),0_8px_24px_-16px_rgba(16,24,23,0.14)] space-y-4">
       {/* Error alert banner */}
       {isError && (
         <div className="p-3.5 rounded-xl bg-[#D94B45]/10 border border-[#D94B45]/30 text-[#D94B45] text-xs flex items-center justify-between gap-3">
@@ -432,17 +400,17 @@ export function ProductListTable() {
         <div className="flex items-center gap-3 flex-wrap">
           {/* Quick Filter Search Input */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#78857F]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#52615B]" />
             <input
               value={quickFilterText}
               onChange={(e) => setQuickFilterText(e.target.value)}
               placeholder="Search products across all columns..."
-              className="pl-9 pr-7 py-2 rounded-xl bg-white border border-[#A3B197] text-xs text-[#263431] placeholder:text-[#78857F] outline-none w-72 focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50 transition-all shadow-2xs"
+              className="pl-9 pr-7 py-2 rounded-xl bg-white border border-[#A3B197] text-xs text-[#263431] placeholder:text-[#52615B] outline-none w-72 focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50 transition-colors shadow-2xs"
             />
             {quickFilterText && (
               <button
                 onClick={() => setQuickFilterText('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#78857F] hover:text-[#2A2720]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#52615B] hover:text-[#2A2720]"
                 type="button"
               >
                 <X className="h-3.5 w-3.5" />
@@ -491,7 +459,7 @@ export function ProductListTable() {
 
         <div className="flex items-center gap-3">
           {/* Badge count */}
-          <div className="text-xs text-[#78857F] font-medium">
+          <div className="text-xs text-[#52615B] font-medium">
             {filteredCount !== null && filteredCount !== products.length ? (
               <span>
                 Filtered: <strong className="text-[#2A2720]">{filteredCount}</strong> of{' '}
@@ -506,7 +474,7 @@ export function ProductListTable() {
 
           <Link
             href="/admin/products/add"
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] transition-all shadow-xs"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] transition-colors shadow-xs"
           >
             <Plus className="h-4 w-4" /> Add Product
           </Link>
@@ -515,8 +483,8 @@ export function ProductListTable() {
 
       {/* AG Grid Container */}
       <div
-        className="ag-grid-obpark w-full min-w-0 rounded-2xl overflow-hidden border border-[#A3B197]/60"
-        style={{ height: 'calc(100vh - 168px)', minHeight: '364px' }}
+        className="obpark-grid w-full min-w-0 rounded-xl overflow-hidden border border-[#A3B197]/55"
+        style={{ height: 'calc(100vh - 210px)', minHeight: '420px' }}
       >
         <AgGridReact<AdminProduct>
           ref={gridRef}
@@ -524,20 +492,20 @@ export function ProductListTable() {
           rowData={products}
           columnDefs={colDefs}
           defaultColDef={defaultColDef}
-          autoSizeStrategy={{ type: 'fitGridWidth', defaultMinWidth: 75 }}
+          autoSizeStrategy={{ type: 'fitGridWidth', defaultMinWidth: 80 }}
           quickFilterText={quickFilterText}
           pagination={true}
           paginationPageSize={20}
           paginationPageSizeSelector={[10, 20, 50, 100]}
-          rowHeight={52}
-          headerHeight={36}
+          rowHeight={54}
+          headerHeight={42}
           loading={isLoading}
           onGridReady={onGridReady}
           onFilterChanged={onFilterChanged}
           animateRows={true}
           enableCellTextSelection={true}
-          overlayNoRowsTemplate="<div class='p-8 text-center text-[#78857F] text-sm'>No products found</div>"
-          overlayLoadingTemplate="<div class='p-8 text-center text-[#2A2720] text-sm font-medium'>Loading products...</div>"
+          overlayNoRowsTemplate="<div class='p-8 text-center text-[#52615B] text-sm'>No products found</div>"
+          overlayLoadingTemplate="<div class='p-8 text-center text-[#1E2B28] text-sm font-medium'>Loading products...</div>"
         />
       </div>
 

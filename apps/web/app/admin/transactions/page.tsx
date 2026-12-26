@@ -111,7 +111,7 @@ export default function TransactionsPage() {
     const val = props.value
     const d = val ? new Date(val).toLocaleDateString('en-IN') : '—'
     return (
-      <div className="flex items-center w-full h-full text-[#78857F] font-mono text-sm">
+      <div className="flex items-center w-full h-full text-[#52615B] font-mono text-sm">
         {d}
       </div>
     )
@@ -149,7 +149,7 @@ export default function TransactionsPage() {
     const badgeStyle = isComplete
       ? 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30'
       : isPending
-      ? 'bg-[#E99A35]/12 text-[#E99A35] border-[#E99A35]/30'
+      ? 'bg-[#E99A35]/12 text-[#8F5306] border-[#E99A35]/30'
       : 'bg-[#D94B45]/12 text-[#D94B45] border-[#D94B45]/30'
 
     return (
@@ -266,7 +266,7 @@ export default function TransactionsPage() {
   )
 
   return (
-    <div className="min-h-screen bg-[#D0DDD4]">
+    <div className="min-h-screen">
       <Header title="Transactions" onMenuClick={() => setDrawerOpen(true)} />
 
       <div className="p-6 space-y-6">
@@ -306,17 +306,17 @@ export default function TransactionsPage() {
           </div>
 
           {/* Payment Method card */}
-          <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-5 shadow-xs hover:border-[#2A2720]/30 transition-all">
+          <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/85 ring-1 ring-[#101817]/[0.06] rounded-2xl p-5 shadow-xs hover:border-[#2A2720]/30 transition-colors">
             <div className="flex items-center justify-between mb-3">
               <p className={`${microgrammaBold.className} font-bold text-[#2A2720] text-[1rem]`}>Payment Method</p>
-              <MoreVertical className="h-4 w-4 text-[#78857F]" />
+              <MoreVertical className="h-4 w-4 text-[#52615B]" />
             </div>
             <div className="rounded-xl p-4 text-white mb-3 border border-[#2A2720]" style={{ background: 'linear-gradient(135deg, #101817 0%, #2A2720 100%)' }}>
               <p className="text-xs text-[#D5E24A] font-semibold mb-4">{paymentMethod.label}</p>
               <p className="text-lg tracking-widest mb-3 font-mono text-white">•••• •••• •••• {paymentMethod.last4}</p>
               <div className="flex justify-between text-xs">
                 <span className="font-michroma text-white/90">{paymentMethod.holder}</span>
-                <span className="bg-[#D5E24A] text-[#2A2720] px-2 py-0.5 rounded text-[10px] font-bold">Active (Demo)</span>
+                <span className="bg-[#D5E24A] text-[#1E2B28] px-2 py-0.5 rounded-md text-xs font-bold">Preview Reference</span>
               </div>
             </div>
             <button
@@ -333,45 +333,14 @@ export default function TransactionsPage() {
         </div>
 
         {/* Filter tabs + table */}
-        <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-5 shadow-xs space-y-4">
-          {/* Scoped CSS enforcing vertical Y-axis centering */}
-          <style>{`
-            .ag-grid-transactions .ag-cell {
-              display: flex !important;
-              align-items: center !important;
-            }
-            .ag-grid-transactions .ag-cell-wrapper {
-              display: flex !important;
-              align-items: center !important;
-              height: 100% !important;
-              width: 100% !important;
-            }
-            .ag-grid-transactions .ag-cell-value {
-              display: flex !important;
-              align-items: center !important;
-              height: 100% !important;
-              width: 100% !important;
-            }
-            .ag-grid-transactions .ag-react-container {
-              display: flex !important;
-              align-items: center !important;
-              height: 100% !important;
-              width: 100% !important;
-            }
-            .ag-grid-transactions .ag-header-cell-label {
-              display: flex !important;
-              align-items: center !important;
-              height: 100% !important;
-            }
-          `}</style>
-
+        <div className="bg-white border border-[#A3B197]/55 rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,23,0.04),0_8px_24px_-16px_rgba(16,24,23,0.14)] space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="flex bg-[#EAF2EF] border border-[#A3B197]/60 rounded-2xl p-1.5 text-xs font-semibold overflow-x-auto gap-1">
               {TABS.map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
                     activeTab === tab ? 'bg-[#101817] text-[#D5E24A] shadow-xs' : 'text-[#263431]/80 hover:text-[#2A2720] hover:bg-white/70'
                   }`}
                 >
@@ -381,12 +350,12 @@ export default function TransactionsPage() {
             </div>
             <div className="flex items-center gap-2">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#78857F]" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#52615B]" />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search payment history..."
-                  className="pl-9 pr-3 py-2 rounded-xl bg-white border border-[#A3B197] text-xs text-[#263431] placeholder:text-[#78857F] outline-none w-48 focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50"
+                  className="pl-9 pr-3 py-2 rounded-xl bg-white border border-[#A3B197] text-xs text-[#263431] placeholder:text-[#52615B] outline-none w-48 focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50"
                 />
               </div>
 
@@ -426,20 +395,9 @@ export default function TransactionsPage() {
           </div>
 
           <div
-            className="ag-grid-transactions w-full rounded-xl overflow-hidden border border-[#A3B197]/60"
-            style={{ height: '520px' }}
+            className="obpark-grid w-full rounded-xl overflow-hidden border border-[#A3B197]/55"
+            style={{ height: '540px' }}
           >
-            <style jsx global>{`
-              .ag-grid-transactions .ag-cell,
-              .ag-grid-transactions .ag-cell-wrapper,
-              .ag-grid-transactions .ag-cell-value,
-              .ag-grid-transactions .ag-react-container,
-              .ag-grid-transactions .ag-header-cell-label {
-                display: flex !important;
-                align-items: center !important;
-                height: 100% !important;
-              }
-            `}</style>
             <AgGridReact<TransactionItem>
               ref={gridRef}
               theme={obparkGridTheme}
@@ -450,13 +408,13 @@ export default function TransactionsPage() {
               pagination={true}
               paginationPageSize={10}
               paginationPageSizeSelector={[10, 20, 50]}
-              rowHeight={48}
-              headerHeight={36}
+              rowHeight={54}
+              headerHeight={42}
               loading={isLoading}
               animateRows={true}
               enableCellTextSelection={true}
-              overlayNoRowsTemplate="<div class='p-8 text-center text-[#78857F] text-sm'>No transactions found</div>"
-              overlayLoadingTemplate="<div class='p-8 text-center text-[#2A2720] text-sm font-medium'>Loading transactions...</div>"
+              overlayNoRowsTemplate="<div class='p-8 text-center text-[#52615B] text-sm'>No transactions found</div>"
+              overlayLoadingTemplate="<div class='p-8 text-center text-[#1E2B28] text-sm font-medium'>Loading transactions...</div>"
             />
           </div>
         </div>
@@ -465,7 +423,7 @@ export default function TransactionsPage() {
       {/* Transaction Details Modal */}
       {selectedTx && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xl w-full max-w-md p-6 space-y-4">
+          <div className="bg-white/80 backdrop-blur-2xl backdrop-saturate-150 rounded-2xl border border-white/90 ring-1 ring-[#101817]/[0.08] shadow-xl w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
                 Transaction Details
@@ -473,30 +431,30 @@ export default function TransactionsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedTx(null)}
-                className="text-xs text-[#78857F] hover:text-[#2A2720]"
+                className="text-xs text-[#52615B] hover:text-[#2A2720]"
               >
                 Close
               </button>
             </div>
             <div className="space-y-2 text-xs text-[#263431]">
               <div className="flex justify-between py-1.5 border-b border-[#A3B197]/30">
-                <span className="text-[#78857F]">Customer</span>
+                <span className="text-[#52615B]">Customer</span>
                 <span className="font-semibold">{selectedTx.name || '—'}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-[#A3B197]/30">
-                <span className="text-[#78857F]">Date</span>
+                <span className="text-[#52615B]">Date</span>
                 <span className="font-mono">{selectedTx.date || '—'}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-[#A3B197]/30">
-                <span className="text-[#78857F]">Method</span>
+                <span className="text-[#52615B]">Method</span>
                 <span className="font-semibold">{selectedTx.method || '—'}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-[#A3B197]/30">
-                <span className="text-[#78857F]">Status</span>
+                <span className="text-[#52615B]">Status</span>
                 <span className="font-bold text-[#2A2720]">{selectedTx.status}</span>
               </div>
               <div className="flex justify-between py-1.5">
-                <span className="text-[#78857F]">Amount</span>
+                <span className="text-[#52615B]">Amount</span>
                 <span className="font-mono font-bold text-[#2A2720]">
                   ₹{Number(selectedTx.total || 0).toLocaleString('en-IN')}
                 </span>
@@ -509,7 +467,7 @@ export default function TransactionsPage() {
       {/* Add Payment Method Modal (Demo local state) */}
       {showAddMethod && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xl w-full max-w-md p-6 space-y-4">
+          <div className="bg-white/80 backdrop-blur-2xl backdrop-saturate-150 rounded-2xl border border-white/90 ring-1 ring-[#101817]/[0.08] shadow-xl w-full max-w-md p-6 space-y-4">
             <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
               Update Payment Method (Demo)
             </h3>

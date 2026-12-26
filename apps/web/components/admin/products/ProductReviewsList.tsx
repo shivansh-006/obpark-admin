@@ -1,14 +1,17 @@
 'use client'
 
-import { Star, Check, X, Trash2 } from 'lucide-react'
+import { Star, Check, X, Trash2, MessageSquareText } from 'lucide-react'
 import { useProductReviews, useApproveReview, useRejectReview, useDeleteReview } from '@/hooks/useProductReviews'
 import { dialog } from '@/lib/dialog'
-import { microgrammaBold } from '@/lib/fonts'
+import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card'
+import { Badge } from '@/components/ui/Badge'
+import { EmptyState } from '@/components/ui/States'
+import { toast } from '@/lib/toast'
 
-const STATUS_STYLE: Record<string, string> = {
-  Published: 'bg-green-100 text-green-600',
-  Pending: 'bg-amber-100 text-amber-600',
-  Rejected: 'bg-red-100 text-red-500',
+const STATUS_BADGE: Record<string, { variant: 'success' | 'warning' | 'danger' | 'neutral'; label: string }> = {
+  Published: { variant: 'success', label: 'Published' },
+  Pending: { variant: 'warning', label: 'Pending' },
+  Rejected: { variant: 'danger', label: 'Rejected' },
 }
 
 export function ProductReviewsList() {
@@ -18,52 +21,100 @@ export function ProductReviewsList() {
   const deleteReview = useDeleteReview()
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-6 shadow-xs">
-        <h3 className={`${microgrammaBold.className} font-semibold text-gray-800 mb-4`}>Customer Reviews</h3>
+    <Card padding="lg">
+      <CardHeader className="pb-4 mb-2 border-b border-[#A3B197]/35">
+        <div>
+          <CardTitle display>Customer Reviews</CardTitle>
+          <CardDescription>Moderate feedback submitted across the product catalog</CardDescription>
+        </div>
+        <Badge variant="neutral">{reviews.length} total</Badge>
+      </CardHeader>
 
-        {isLoading ? (
-          <div className="space-y-3">{[...Array(4)].map((_, i) => <div key={i} className="h-16 bg-gray-100 rounded-lg animate-pulse" />)}</div>
-        ) : !reviews.length ? (
-          <p className="text-sm text-gray-400 text-center py-10">No reviews yet</p>
-        ) : (
-          <div className="divide-y">
-            {reviews.map((r) => (
-              <div key={r.id} className="py-4 flex items-start justify-between gap-4 flex-wrap">
-                <div className="flex-1 min-w-[15rem]">
-                  <div className="flex items-center gap-2 mb-1">
-                    <p className="font-medium text-gray-800 text-sm">{r.customerName}</p>
-                    <span className="text-xs text-gray-400">on {r.productName}</span>
+      {isLoading ? (
+        <div className="space-y-3 pt-3">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="h-24 bg-[#EAF2EF] rounded-xl animate-pulse" />
+          ))}
+        </div>
+      ) : !reviews.length ? (
+        <EmptyState
+          icon={<MessageSquareText className="h-5 w-5" />}
+          title="No reviews yet"
+          description="Customer product reviews will appear here for moderation."
+        />
+      ) : (
+        <div className="divide-y divide-[#A3B197]/35">
+          {reviews.map((r) => {
+            const st = STATUS_BADGE[r.status] ?? { variant: 'neutral', label: r.status }
+            return (
+              <div
+                key={r.id}
+                className="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+              >
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="font-semibold text-[#1E2B28] text-sm">{r.customerName}</p>
+                    <span className="text-xs text-[#52615B]">on</span>
+                    <span className="text-xs font-semibold text-[#2A2720] bg-[#EAF2EF] px-2 py-0.5 rounded-md border border-[#A3B197]/45">
+                      {r.productName}
+                    </span>
                   </div>
-                  <div className="flex items-center gap-0.5 mb-1.5">
+
+                  <div className="flex items-center gap-1" aria-label={`Rated ${r.rating} out of 5`}>
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} className={`h-3.5 w-3.5 ${i < r.rating ? 'fill-amber-400 text-amber-400' : 'text-gray-200'}`} />
+                      <Star
+                        key={i}
+                        className={`h-4 w-4 ${
+                          i < r.rating ? 'fill-[#E99A35] text-[#8F5306]' : 'text-[#DCE8E3]'
+                        }`}
+                      />
                     ))}
+                    <span className="text-xs font-mono font-semibold text-[#52615B] ml-1 tabular-nums">
+                      {r.rating}.0
+                    </span>
                   </div>
-                  <p className="text-sm text-gray-600">{r.comment}</p>
-                  <p className="text-xs text-gray-400 mt-1">{r.date}</p>
+
+                  <p className="text-sm text-[#44534D] leading-relaxed">{r.comment}</p>
+                  <p className="text-xs text-[#52615B] tabular-nums">{r.date}</p>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className={`text-xs px-2 py-1 rounded-full ${STATUS_STYLE[r.status]}`}>{r.status}</span>
-                  <div className="flex items-center gap-1.5">
+
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <Badge variant={st.variant}>{st.label}</Badge>
+                  <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F4F8F6] border border-[#A3B197]/45">
                     <button
+                      type="button"
                       aria-label="Approve review"
-                      onClick={() => approveReview.mutate(r.id)}
+                      title="Approve review"
+                      onClick={() =>
+                        approveReview.mutate(r.id, {
+                          onSuccess: () => toast.success('Review approved and published'),
+                          onError: () => toast.error('Failed to approve review'),
+                        })
+                      }
                       disabled={approveReview.isPending || r.status === 'Published'}
-                      className="text-gray-400 hover:text-green-600 disabled:opacity-40"
+                      className="p-1.5 rounded-lg text-[#52615B] hover:text-[#1B6A47] hover:bg-[#23865A]/12 disabled:opacity-35 transition-colors cursor-pointer"
                     >
                       <Check className="h-4 w-4" />
                     </button>
                     <button
+                      type="button"
                       aria-label="Reject review"
-                      onClick={() => rejectReview.mutate(r.id)}
+                      title="Reject review"
+                      onClick={() =>
+                        rejectReview.mutate(r.id, {
+                          onSuccess: () => toast.info('Review rejected'),
+                          onError: () => toast.error('Failed to reject review'),
+                        })
+                      }
                       disabled={rejectReview.isPending || r.status === 'Rejected'}
-                      className="text-gray-400 hover:text-red-500 disabled:opacity-40"
+                      className="p-1.5 rounded-lg text-[#52615B] hover:text-[#8F5306] hover:bg-[#E99A35]/15 disabled:opacity-35 transition-colors cursor-pointer"
                     >
                       <X className="h-4 w-4" />
                     </button>
                     <button
+                      type="button"
                       aria-label="Delete review"
+                      title="Delete review"
                       onClick={async () => {
                         const confirmed = await dialog.confirm({
                           title: 'Delete Review',
@@ -72,20 +123,25 @@ export function ProductReviewsList() {
                           cancelText: 'Cancel',
                           variant: 'danger',
                         })
-                        if (confirmed) deleteReview.mutate(r.id)
+                        if (confirmed) {
+                          deleteReview.mutate(r.id, {
+                            onSuccess: () => toast.success('Review deleted'),
+                            onError: () => toast.error('Failed to delete review'),
+                          })
+                        }
                       }}
                       disabled={deleteReview.isPending}
-                      className="text-gray-400 hover:text-red-500 disabled:opacity-40"
+                      className="p-1.5 rounded-lg text-[#52615B] hover:text-[#B02E29] hover:bg-[#D94B45]/12 disabled:opacity-35 transition-colors cursor-pointer"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+            )
+          })}
+        </div>
+      )}
+    </Card>
   )
 }

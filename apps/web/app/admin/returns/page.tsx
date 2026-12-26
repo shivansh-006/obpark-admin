@@ -6,6 +6,7 @@ import { api } from '@/lib/api'
 import { microgrammaBold } from '@/lib/fonts'
 import { Header } from '@/components/admin/layout/Header'
 import { KpiCard } from '@/components/ui/KpiCard'
+import { toast } from '@/lib/toast'
 import {
   RotateCcw,
   Search,
@@ -207,7 +208,7 @@ export default function ReturnsPage() {
       setActiveClaim(null)
       setClaimResolutionNotes('')
     },
-    onError: (err: any) => alert(err.message || 'Failed to resolve warranty claim'),
+    onError: (err: any) => toast.error(err.message || 'Failed to resolve warranty claim'),
   })
 
   // Mutations
@@ -218,7 +219,7 @@ export default function ReturnsPage() {
       queryClient.invalidateQueries({ queryKey: ['admin', 'returns'] })
       closeModal()
     },
-    onError: (err: any) => alert(err.message || 'Failed to update status'),
+    onError: (err: any) => toast.error(err.message || 'Failed to update status'),
   })
 
   const inspectMutation = useMutation({
@@ -228,7 +229,7 @@ export default function ReturnsPage() {
       queryClient.invalidateQueries({ queryKey: ['admin', 'returns'] })
       closeModal()
     },
-    onError: (err: any) => alert(err.message || 'Failed to record inspection'),
+    onError: (err: any) => toast.error(err.message || 'Failed to record inspection'),
   })
 
   const refundMutation = useMutation({
@@ -243,7 +244,7 @@ export default function ReturnsPage() {
       queryClient.invalidateQueries({ queryKey: ['admin', 'payouts'] })
       closeModal()
     },
-    onError: (err: any) => alert(err.message || 'Failed to process refund'),
+    onError: (err: any) => toast.error(err.message || 'Failed to process refund'),
   })
 
   const createReturnMutation = useMutation({
@@ -265,7 +266,7 @@ export default function ReturnsPage() {
         description: '',
       })
     },
-    onError: (err: any) => alert(err.message || 'Failed to create return request'),
+    onError: (err: any) => toast.error(err.message || 'Failed to create return request'),
   })
 
   const createClaimMutation = useMutation({
@@ -287,7 +288,7 @@ export default function ReturnsPage() {
         issueDescription: '',
       })
     },
-    onError: (err: any) => alert(err.message || 'Failed to create warranty claim'),
+    onError: (err: any) => toast.error(err.message || 'Failed to create warranty claim'),
   })
 
   const openAction = (ret: ReturnItem, type: 'status' | 'inspect' | 'refund') => {
@@ -313,7 +314,7 @@ export default function ReturnsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#D0DDD4]">
+    <div className="min-h-screen">
       <Header title="Returns & Claims" />
 
       <div className="p-4 sm:p-6 space-y-6">
@@ -324,7 +325,7 @@ export default function ReturnsPage() {
               <RotateCcw className="w-7 h-7 text-[#2A2720]" />
               Returns, Refunds & Inspections
             </h1>
-            <p className="text-xs text-[#78857F] mt-1">
+            <p className="text-xs text-[#52615B] mt-1">
               Section 4.7: Manage return authorizations, reverse courier pickups, warehouse inspections, customer refunds, and warranty claims.
             </p>
           </div>
@@ -343,7 +344,7 @@ export default function ReturnsPage() {
             <button
               type="button"
               onClick={() => setActiveTab('returns')}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 ${
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 ${
                 activeTab === 'returns'
                   ? 'bg-[#101817] text-[#D5E24A] shadow-xs'
                   : 'text-[#263431]/80 hover:text-[#2A2720]'
@@ -355,7 +356,7 @@ export default function ReturnsPage() {
             <button
               type="button"
               onClick={() => setActiveTab('warranty')}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 ${
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 ${
                 activeTab === 'warranty'
                   ? 'bg-[#101817] text-[#D5E24A] shadow-xs'
                   : 'text-[#263431]/80 hover:text-[#2A2720]'
@@ -372,13 +373,13 @@ export default function ReturnsPage() {
           <div className="space-y-4">
             <div className="bg-white p-4 rounded-2xl border border-[#A3B197]/60 shadow-xs flex flex-col md:flex-row gap-4 justify-between items-center">
               <div className="relative w-full md:w-80">
-                <Search className="w-4 h-4 text-[#78857F] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#52615B] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Search claim #, serial #, or email..."
                   value={warrantySearch}
                   onChange={(e) => setWarrantySearch(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 text-xs text-[#263431] placeholder:text-[#78857F] border border-[#A3B197] rounded-xl focus:outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50"
+                  className="w-full pl-10 pr-4 py-2 text-xs text-[#263431] placeholder:text-[#52615B] border border-[#A3B197] rounded-xl focus:outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50"
                 />
               </div>
               <div className="flex flex-wrap items-center gap-1.5 bg-[#EAF2EF] border border-[#A3B197]/60 p-1.5 rounded-2xl">
@@ -387,7 +388,7 @@ export default function ReturnsPage() {
                     key={st}
                     type="button"
                     onClick={() => setWarrantyStatusFilter(st)}
-                    className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl font-michroma transition-all ${
+                    className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl font-michroma transition-colors ${
                       warrantyStatusFilter === st
                         ? 'bg-[#101817] text-[#D5E24A] shadow-xs'
                         : 'text-[#263431]/80 hover:text-[#2A2720] hover:bg-white/70'
@@ -399,16 +400,16 @@ export default function ReturnsPage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xs overflow-hidden">
+            <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 rounded-2xl border border-white/85 ring-1 ring-[#101817]/[0.06] shadow-xs overflow-hidden">
               {warrantyLoading ? (
-                <div className="p-12 text-center text-sm text-[#78857F]">Loading warranty claims...</div>
+                <div className="p-12 text-center text-sm text-[#52615B]">Loading warranty claims...</div>
               ) : warrantyClaims.length === 0 ? (
                 <div className="p-12 text-center">
                   <ShieldCheck className="w-12 h-12 text-[#839D92] mx-auto mb-3" />
                   <h3 className={`${microgrammaBold.className} text-base font-semibold text-[#2A2720]`}>
                     No warranty claims found
                   </h3>
-                  <p className="text-xs text-[#78857F] mt-1">
+                  <p className="text-xs text-[#52615B] mt-1">
                     Product warranty claims submitted by customers will appear here.
                   </p>
                 </div>
@@ -434,14 +435,14 @@ export default function ReturnsPage() {
                           <td className="px-4 py-3 text-[#263431]">
                             {claim.customer?.email || '—'}
                           </td>
-                          <td className="px-4 py-3 font-mono text-[#78857F]">
+                          <td className="px-4 py-3 font-mono text-[#52615B]">
                             {claim.serialNumber || '—'}
                           </td>
                           <td className="px-4 py-3 text-[#263431] max-w-xs truncate">
                             {claim.issueDescription}
                           </td>
                           <td className="px-4 py-3">
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF2EF] text-[#2A2720] border border-[#A3B197]/60">
+                            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#EAF2EF] text-[#2A2720] border border-[#A3B197]/60">
                               {claim.status}
                             </span>
                           </td>
@@ -518,13 +519,13 @@ export default function ReturnsPage() {
       {/* Search and Status Filters */}
       <div className="bg-white p-4 rounded-2xl border border-[#A3B197]/60 shadow-xs flex flex-col md:flex-row gap-4 justify-between items-center">
         <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-[#78857F] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#52615B] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search return #, order #, or customer..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 text-xs text-[#263431] placeholder:text-[#78857F] border border-[#A3B197] rounded-xl focus:outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50"
+            className="w-full pl-10 pr-4 py-2 text-xs text-[#263431] placeholder:text-[#52615B] border border-[#A3B197] rounded-xl focus:outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50"
           />
         </div>
 
@@ -533,7 +534,7 @@ export default function ReturnsPage() {
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl font-michroma transition-all ${
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl font-michroma transition-colors ${
                 statusFilter === st
                   ? 'bg-[#101817] text-[#D5E24A] shadow-xs'
                   : 'text-[#263431]/80 hover:text-[#2A2720] hover:bg-white/70'
@@ -546,14 +547,14 @@ export default function ReturnsPage() {
       </div>
 
       {/* Returns Table */}
-      <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xs overflow-hidden">
+      <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 rounded-2xl border border-white/85 ring-1 ring-[#101817]/[0.06] shadow-xs overflow-hidden">
         {isLoading ? (
-          <div className="p-12 text-center text-sm text-[#78857F]">Loading return requests...</div>
+          <div className="p-12 text-center text-sm text-[#52615B]">Loading return requests...</div>
         ) : returns.length === 0 ? (
           <div className="p-12 text-center">
             <Package className="w-12 h-12 text-[#839D92] mx-auto mb-3" />
             <h3 className={`${microgrammaBold.className} text-base font-semibold text-[#2A2720]`}>No return requests found</h3>
-            <p className="text-xs text-[#78857F] mt-1">
+            <p className="text-xs text-[#52615B] mt-1">
               Customer return requests and inspection cases will appear here.
             </p>
           </div>
@@ -578,7 +579,7 @@ export default function ReturnsPage() {
                       {/* Return ID & Date */}
                       <td className="py-3.5 px-4 font-medium text-[#263431]">
                         <span className="font-mono text-[#2A2720] font-bold block">{r.returnNumber}</span>
-                        <span className="text-[0.6875rem] text-[#78857F] flex items-center gap-1 mt-0.5">
+                        <span className="text-[0.6875rem] text-[#52615B] flex items-center gap-1 mt-0.5">
                           <Calendar className="w-3 h-3" />
                           {new Date(r.createdAt).toLocaleDateString('en-IN')}
                         </span>
@@ -589,7 +590,7 @@ export default function ReturnsPage() {
                         <span className="font-mono text-[#2A2720] font-semibold block">
                           #{r.order?.orderNumber}
                         </span>
-                        <span className="text-[0.6875rem] text-[#78857F] font-mono">
+                        <span className="text-[0.6875rem] text-[#52615B] font-mono">
                           ₹{Number(r.order?.totalAmount || 0).toFixed(2)}
                         </span>
                       </td>
@@ -599,7 +600,7 @@ export default function ReturnsPage() {
                         <div className="font-semibold text-[#263431]">
                           {r.customer?.firstName} {r.customer?.lastName}
                         </div>
-                        <span className="text-[0.6875rem] text-[#78857F] block truncate max-w-[140px]">
+                        <span className="text-[0.6875rem] text-[#52615B] block truncate max-w-[140px]">
                           {r.customer?.email}
                         </span>
                       </td>
@@ -613,41 +614,41 @@ export default function ReturnsPage() {
 
                       {/* Reason */}
                       <td className="py-3.5 px-4 max-w-xs">
-                        <span className="px-2 py-0.5 rounded text-[0.625rem] font-bold uppercase bg-[#EAF2EF] text-[#2A2720] border border-[#A3B197]/40 block w-max mb-1">
+                        <span className="px-2 py-0.5 rounded text-xs font-bold uppercase bg-[#EAF2EF] text-[#2A2720] border border-[#A3B197]/40 block w-max mb-1">
                           {r.reason.replace('_', ' ')}
                         </span>
-                        <p className="text-[0.6875rem] text-[#78857F] truncate">{r.description}</p>
+                        <p className="text-[0.6875rem] text-[#52615B] truncate">{r.description}</p>
                       </td>
 
                       {/* Status */}
                       <td className="py-3.5 px-4">
                         {r.status === 'REQUESTED' && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[0.625rem] font-bold bg-[#E99A35]/15 text-[#E99A35] border border-[#E99A35]/30">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#E99A35]/15 text-[#8F5306] border border-[#E99A35]/30">
                             <Clock className="w-3 h-3" /> Requested
                           </span>
                         )}
                         {r.status === 'APPROVED' && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[0.625rem] font-bold bg-[#D5E24A]/35 text-[#2A2720] border border-[#A3B197]">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#D5E24A]/35 text-[#2A2720] border border-[#A3B197]">
                             Approved
                           </span>
                         )}
                         {r.status === 'ITEM_RECEIVED' && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[0.625rem] font-bold bg-[#EAF2EF] text-[#2A2720] border border-[#A3B197]">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#EAF2EF] text-[#2A2720] border border-[#A3B197]">
                             Received
                           </span>
                         )}
                         {r.status === 'INSPECTED_RESTOCKED' && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[0.625rem] font-bold bg-[#EAF2EF] text-[#2A2720] border border-[#A3B197]">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#EAF2EF] text-[#2A2720] border border-[#A3B197]">
                             Restocked
                           </span>
                         )}
                         {r.status === 'REFUNDED' && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[0.625rem] font-bold bg-[#23865A]/12 text-[#23865A] border border-[#23865A]/30">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#23865A]/12 text-[#23865A] border border-[#23865A]/30">
                             <CheckCircle className="w-3 h-3" /> Refunded
                           </span>
                         )}
                         {r.status === 'REJECTED' && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[0.625rem] font-bold bg-[#D94B45]/12 text-[#D94B45] border border-[#D94B45]/30">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#D94B45]/12 text-[#D94B45] border border-[#D94B45]/30">
                             <XCircle className="w-3 h-3" /> Rejected
                           </span>
                         )}
@@ -697,7 +698,7 @@ export default function ReturnsPage() {
       {/* Modal: Status / Reverse Pickup */}
       {actionType === 'status' && activeReturn && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101817]/60 backdrop-blur-xs p-4">
-          <div className="bg-white border border-[#A3B197]/60 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+          <div className="bg-white/80 backdrop-blur-2xl backdrop-saturate-150 border border-white/90 ring-1 ring-[#101817]/[0.08] rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
               Update Return Status — {activeReturn.returnNumber}
             </h3>
@@ -777,7 +778,7 @@ export default function ReturnsPage() {
       {/* Modal: Inspection & Restocking */}
       {actionType === 'inspect' && activeReturn && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101817]/60 backdrop-blur-xs p-4">
-          <div className="bg-white border border-[#A3B197]/60 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+          <div className="bg-white/80 backdrop-blur-2xl backdrop-saturate-150 border border-white/90 ring-1 ring-[#101817]/[0.08] rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
               Warehouse Inspection — {activeReturn.returnNumber}
             </h3>
@@ -843,7 +844,7 @@ export default function ReturnsPage() {
       {/* Modal: Process Refund */}
       {actionType === 'refund' && activeReturn && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101817]/60 backdrop-blur-xs p-4">
-          <div className="bg-white border border-[#A3B197]/60 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+          <div className="bg-white/80 backdrop-blur-2xl backdrop-saturate-150 border border-white/90 ring-1 ring-[#101817]/[0.08] rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720] flex items-center gap-2`}>
               <DollarSign className="w-5 h-5 text-[#23865A]" />
               Issue Customer Refund — {activeReturn.returnNumber}
@@ -926,7 +927,7 @@ export default function ReturnsPage() {
       {/* Warranty Claim Resolve Modal */}
       {activeClaim && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xl w-full max-w-md p-6 space-y-4">
+          <div className="bg-white/80 backdrop-blur-2xl backdrop-saturate-150 rounded-2xl border border-white/90 ring-1 ring-[#101817]/[0.08] shadow-xl w-full max-w-md p-6 space-y-4">
             <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
               Resolve Claim {activeClaim.claimNumber}
             </h3>
@@ -990,7 +991,7 @@ export default function ReturnsPage() {
       {/* Create Return Request Modal */}
       {showCreateReturn && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xl w-full max-w-md p-6 space-y-4">
+          <div className="bg-white/80 backdrop-blur-2xl backdrop-saturate-150 rounded-2xl border border-white/90 ring-1 ring-[#101817]/[0.08] shadow-xl w-full max-w-md p-6 space-y-4">
             <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
               Create Return Request
             </h3>
@@ -1082,7 +1083,7 @@ export default function ReturnsPage() {
       {/* Create Warranty Claim Modal */}
       {showCreateClaim && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xl w-full max-w-md p-6 space-y-4">
+          <div className="bg-white/80 backdrop-blur-2xl backdrop-saturate-150 rounded-2xl border border-white/90 ring-1 ring-[#101817]/[0.08] shadow-xl w-full max-w-md p-6 space-y-4">
             <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
               Create Warranty Claim
             </h3>
@@ -1166,7 +1167,7 @@ export default function ReturnsPage() {
       {/* Return Full Details Modal (GET /admin/returns/:id) */}
       {detailReturnId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101817]/60 backdrop-blur-xs p-4">
-          <div className="bg-white border border-[#A3B197]/60 rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+          <div className="bg-white/80 backdrop-blur-2xl backdrop-saturate-150 border border-white/90 ring-1 ring-[#101817]/[0.08] rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
                 Return Details
@@ -1174,40 +1175,40 @@ export default function ReturnsPage() {
               <button
                 type="button"
                 onClick={() => setDetailReturnId(null)}
-                className="text-xs text-[#78857F] hover:text-[#2A2720]"
+                className="text-xs text-[#52615B] hover:text-[#2A2720]"
               >
                 Close
               </button>
             </div>
             {detailLoading ? (
-              <p className="text-xs text-[#78857F] py-6 text-center">Loading return details...</p>
+              <p className="text-xs text-[#52615B] py-6 text-center">Loading return details...</p>
             ) : detailReturn ? (
               <div className="space-y-3 text-xs text-[#263431]">
                 <div className="grid grid-cols-2 gap-3 bg-[#EAF2EF]/60 border border-[#A3B197]/40 rounded-xl p-3">
                   <div>
-                    <span className="text-[#78857F] block">Return #</span>
+                    <span className="text-[#52615B] block">Return #</span>
                     <span className="font-mono font-bold text-[#2A2720]">{detailReturn.returnNumber}</span>
                   </div>
                   <div>
-                    <span className="text-[#78857F] block">Order #</span>
+                    <span className="text-[#52615B] block">Order #</span>
                     <span className="font-mono font-bold text-[#2A2720]">#{detailReturn.order?.orderNumber}</span>
                   </div>
                   <div>
-                    <span className="text-[#78857F] block">Status</span>
+                    <span className="text-[#52615B] block">Status</span>
                     <span className="font-bold text-[#2A2720]">{detailReturn.status}</span>
                   </div>
                   <div>
-                    <span className="text-[#78857F] block">Vendor</span>
+                    <span className="text-[#52615B] block">Vendor</span>
                     <span className="font-semibold">{detailReturn.vendor?.businessName || 'OBPARK Direct'}</span>
                   </div>
                 </div>
                 <div className="space-y-1.5 border-t border-[#A3B197]/40 pt-3">
-                  <p><span className="text-[#78857F]">Customer:</span> {detailReturn.customer?.firstName} {detailReturn.customer?.lastName} ({detailReturn.customer?.email || '—'})</p>
-                  <p><span className="text-[#78857F]">Reason:</span> {detailReturn.reason}</p>
-                  <p><span className="text-[#78857F]">Description:</span> {detailReturn.description || '—'}</p>
-                  <p><span className="text-[#78857F]">Pickup Courier / AWB:</span> {detailReturn.pickupCourier || '—'} / {detailReturn.pickupAwb || '—'}</p>
-                  <p><span className="text-[#78857F]">Inspection Notes:</span> {detailReturn.inspectionNotes || '—'}</p>
-                  <p><span className="text-[#78857F]">Refund:</span> {detailReturn.refundAmount ? `₹${Number(detailReturn.refundAmount).toLocaleString('en-IN')} (${detailReturn.refundRef || 'No Ref'})` : 'Pending'}</p>
+                  <p><span className="text-[#52615B]">Customer:</span> {detailReturn.customer?.firstName} {detailReturn.customer?.lastName} ({detailReturn.customer?.email || '—'})</p>
+                  <p><span className="text-[#52615B]">Reason:</span> {detailReturn.reason}</p>
+                  <p><span className="text-[#52615B]">Description:</span> {detailReturn.description || '—'}</p>
+                  <p><span className="text-[#52615B]">Pickup Courier / AWB:</span> {detailReturn.pickupCourier || '—'} / {detailReturn.pickupAwb || '—'}</p>
+                  <p><span className="text-[#52615B]">Inspection Notes:</span> {detailReturn.inspectionNotes || '—'}</p>
+                  <p><span className="text-[#52615B]">Refund:</span> {detailReturn.refundAmount ? `₹${Number(detailReturn.refundAmount).toLocaleString('en-IN')} (${detailReturn.refundRef || 'No Ref'})` : 'Pending'}</p>
                 </div>
               </div>
             ) : (

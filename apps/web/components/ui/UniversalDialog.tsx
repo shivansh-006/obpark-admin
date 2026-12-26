@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   AlertTriangle,
   AlertCircle,
@@ -28,20 +29,17 @@ export function UniversalDialog() {
 
   const confirmBtnRef = useRef<HTMLButtonElement>(null)
 
-  // Auto focus confirm button when dialog opens
   useEffect(() => {
     if (isOpen) {
       const timer = setTimeout(() => {
         confirmBtnRef.current?.focus()
-      }, 50)
+      }, 60)
       return () => clearTimeout(timer)
     }
   }, [isOpen])
 
-  // Lock body scroll and handle keyboard events (Escape to close, Enter to confirm)
   useEffect(() => {
     if (!isOpen) return
-
     const originalOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
@@ -50,7 +48,6 @@ export function UniversalDialog() {
         e.preventDefault()
         cancel()
       } else if (e.key === 'Enter' && !isLoading) {
-        // Only trigger confirm if active element is not cancel button
         const active = document.activeElement
         if (active?.getAttribute('data-dialog-cancel') !== 'true') {
           e.preventDefault()
@@ -66,45 +63,38 @@ export function UniversalDialog() {
     }
   }, [isOpen, isLoading, confirm, cancel])
 
-  if (!isOpen) return null
-
   const getVariantConfig = (v: DialogVariant) => {
     switch (v) {
       case 'danger':
         return {
-          icon: <AlertTriangle className="w-6 h-6 text-[#D94B45]" />,
-          iconBg: 'bg-[#D94B45]/10 ring-8 ring-[#D94B45]/5',
-          confirmBtn: 'bg-[#D94B45] hover:bg-[#C03D37] text-white shadow-xs focus:ring-[#D94B45]',
-          titleColor: 'text-[#263431]',
+          icon: <AlertTriangle className="w-5.5 h-5.5 text-[#B02E29]" />,
+          iconBg: 'bg-[#D94B45]/12 border border-[#D94B45]/25',
+          confirmBtn: 'bg-[#D94B45] hover:bg-[#C03D37] text-white border border-[#B02E29]/30',
         }
       case 'error':
         return {
-          icon: <AlertCircle className="w-6 h-6 text-[#D94B45]" />,
-          iconBg: 'bg-[#D94B45]/10 ring-8 ring-[#D94B45]/5',
-          confirmBtn: 'bg-[#2A2720] hover:bg-[#101817] text-[#D5E24A] shadow-xs focus:ring-[#2A2720]',
-          titleColor: 'text-[#263431]',
+          icon: <AlertCircle className="w-5.5 h-5.5 text-[#B02E29]" />,
+          iconBg: 'bg-[#D94B45]/12 border border-[#D94B45]/25',
+          confirmBtn: 'bg-[#101817] hover:bg-[#1E2B28] text-[#D5E24A] border border-[#2A2720]',
         }
       case 'warning':
         return {
-          icon: <AlertTriangle className="w-6 h-6 text-[#E99A35]" />,
-          iconBg: 'bg-[#E99A35]/12 ring-8 ring-[#E99A35]/5',
-          confirmBtn: 'bg-[#E99A35] hover:bg-[#D48828] text-white shadow-xs focus:ring-[#E99A35]',
-          titleColor: 'text-[#263431]',
+          icon: <AlertTriangle className="w-5.5 h-5.5 text-[#8F5306]" />,
+          iconBg: 'bg-[#E99A35]/16 border border-[#E99A35]/30',
+          confirmBtn: 'bg-[#8F5306] hover:bg-[#764405] text-white border border-[#8F5306]',
         }
       case 'success':
         return {
-          icon: <CheckCircle2 className="w-6 h-6 text-[#23865A]" />,
-          iconBg: 'bg-[#23865A]/12 ring-8 ring-[#23865A]/5',
-          confirmBtn: 'bg-[#D5E24A] hover:bg-[#C6D43B] text-[#2A2720] shadow-xs focus:ring-[#2A2720]',
-          titleColor: 'text-[#263431]',
+          icon: <CheckCircle2 className="w-5.5 h-5.5 text-[#1B6A47]" />,
+          iconBg: 'bg-[#23865A]/12 border border-[#23865A]/25',
+          confirmBtn: 'bg-[#D5E24A] hover:bg-[#C6D43B] text-[#1E2B28] border border-[#A3B197]',
         }
       case 'info':
       default:
         return {
-          icon: <Info className="w-6 h-6 text-[#2A2720]" />,
-          iconBg: 'bg-[#EAF2EF] ring-8 ring-[#EAF2EF]/60',
-          confirmBtn: 'bg-[#D5E24A] hover:bg-[#C6D43B] text-[#2A2720] shadow-xs focus:ring-[#2A2720]',
-          titleColor: 'text-[#263431]',
+          icon: <Info className="w-5.5 h-5.5 text-[#1E2B28]" />,
+          iconBg: 'bg-[#EAF2EF] border border-[#A3B197]/60',
+          confirmBtn: 'bg-[#D5E24A] hover:bg-[#C6D43B] text-[#1E2B28] border border-[#A3B197]',
         }
     }
   }
@@ -112,88 +102,96 @@ export function UniversalDialog() {
   const config = getVariantConfig(variant)
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="universal-dialog-title"
-      aria-describedby="universal-dialog-description"
-      className="fixed inset-0 z-9999 flex items-center justify-center p-4 sm:p-6"
-    >
-      {/* Backdrop */}
-      <div
-        onClick={cancel}
-        className="fixed inset-0 bg-[#101817]/65 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
-      />
-
-      {/* Dialog Box Panel */}
-      <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#A3B197]/60 overflow-hidden z-10 transition-all animate-in zoom-in-95 duration-200">
-        {/* Close Button */}
-        <button
-          type="button"
-          onClick={cancel}
-          className="absolute top-4 right-4 text-[#78857F] hover:text-[#263431] p-1.5 rounded-lg hover:bg-[#EAF2EF] transition-colors"
-          aria-label="Close dialog"
+    <AnimatePresence>
+      {isOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="universal-dialog-title"
+          aria-describedby="universal-dialog-description"
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6"
         >
-          <X className="w-4 h-4" />
-        </button>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={cancel}
+            className="fixed inset-0 bg-[#101817]/60 backdrop-blur-sm"
+          />
 
-        <div className="p-6">
-          <div className="flex items-start gap-4">
-            {/* Variant Icon */}
-            <div
-              className={`shrink-0 w-12 h-12 rounded-xl flex items-center justify-center ${config.iconBg}`}
-            >
-              {config.icon}
-            </div>
-
-            {/* Content */}
-            <div className="flex-1 min-w-0 pt-0.5">
-              {title && (
-                <h3
-                  id="universal-dialog-title"
-                  className={`${microgrammaBold.className} text-base sm:text-lg font-bold ${config.titleColor} leading-tight`}
-                >
-                  {title}
-                </h3>
-              )}
-              <div
-                id="universal-dialog-description"
-                className={`text-sm text-[#78857F] leading-relaxed break-words whitespace-pre-line ${
-                  title ? 'mt-2' : 'mt-0'
-                }`}
-              >
-                {message}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Action Buttons Footer */}
-        <div className="flex items-center justify-end gap-3 px-6 py-4 bg-[#EAF2EF]/70 border-t border-[#A3B197]/40">
-          {showCancel && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 6 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="relative w-full max-w-md bg-white rounded-2xl shadow-[0_24px_64px_-16px_rgba(16,24,23,0.4)] border border-[#A3B197]/70 overflow-hidden z-10"
+          >
             <button
               type="button"
-              data-dialog-cancel="true"
               onClick={cancel}
-              disabled={isLoading}
-              className="px-4 py-2.5 rounded-xl text-sm font-medium text-[#263431] hover:bg-[#EAF2EF] border border-[#A3B197]/60 bg-white transition-colors disabled:opacity-50"
+              className="absolute top-4 right-4 text-[#52615B] hover:text-[#1E2B28] p-1.5 rounded-lg hover:bg-[#EAF2EF] transition-colors cursor-pointer"
+              aria-label="Close dialog"
             >
-              {cancelText}
+              <X className="w-4 h-4" />
             </button>
-          )}
 
-          <button
-            ref={confirmBtnRef}
-            type="button"
-            onClick={confirm}
-            disabled={isLoading}
-            className={`px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all focus:outline-hidden focus:ring-2 focus:ring-offset-2 disabled:opacity-50 ${config.confirmBtn}`}
-          >
-            {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-            {confirmText}
-          </button>
+            <div className="p-6">
+              <div className="flex items-start gap-4">
+                <div
+                  className={`shrink-0 w-11 h-11 rounded-xl flex items-center justify-center ${config.iconBg}`}
+                >
+                  {config.icon}
+                </div>
+
+                <div className="flex-1 min-w-0 pt-0.5 pr-5">
+                  {title && (
+                    <h3
+                      id="universal-dialog-title"
+                      className={`${microgrammaBold.className} text-base font-bold text-[#1E2B28] leading-snug`}
+                    >
+                      {title}
+                    </h3>
+                  )}
+                  <div
+                    id="universal-dialog-description"
+                    className={`text-sm text-[#44534D] leading-relaxed break-words whitespace-pre-line ${
+                      title ? 'mt-1.5' : 'mt-0'
+                    }`}
+                  >
+                    {message}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 px-6 py-4 bg-[#F6FAF8] border-t border-[#A3B197]/40">
+              {showCancel && (
+                <button
+                  type="button"
+                  data-dialog-cancel="true"
+                  onClick={cancel}
+                  disabled={isLoading}
+                  className="h-10 px-4 rounded-xl text-sm font-semibold text-[#1E2B28] hover:bg-[#EAF2EF] border border-[#A3B197]/70 bg-white transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  {cancelText}
+                </button>
+              )}
+
+              <button
+                ref={confirmBtnRef}
+                type="button"
+                onClick={confirm}
+                disabled={isLoading}
+                className={`h-10 px-5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5E24A] focus-visible:ring-offset-1 disabled:opacity-50 cursor-pointer ${config.confirmBtn}`}
+              >
+                {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                {confirmText}
+              </button>
+            </div>
+          </motion.div>
         </div>
-      </div>
-    </div>
+      )}
+    </AnimatePresence>
   )
 }

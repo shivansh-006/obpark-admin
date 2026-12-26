@@ -1,32 +1,46 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api'
-import { MoreVertical, Search, ChevronRight, Plus, Filter, ShoppingBag, IndianRupee, Clock } from 'lucide-react'
+import {
+  ChevronRight,
+  Plus,
+  ShoppingBag,
+  IndianRupee,
+  Clock,
+  ArrowUpRight,
+  MapPin,
+  Package,
+  AlertCircle,
+  CheckCircle2,
+  XCircle,
+  RefreshCw,
+} from 'lucide-react'
 import { KpiCard } from '@/components/ui/KpiCard'
+import { Badge } from '@/components/ui/Badge'
+import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card'
+import { SearchInput } from '@/components/ui/Input'
+import { EmptyState, ErrorState } from '@/components/ui/States'
 import {
   ColDef,
   ModuleRegistry,
   AllCommunityModule,
 } from 'ag-grid-community'
 import { AgGridReact, CustomCellRendererProps } from 'ag-grid-react'
-import { microgrammaBold } from '@/lib/fonts'
 import { createObparkGridTheme } from '@/lib/theme'
 import { useCategories } from '@/hooks/useCategories'
 import { Header } from '@/components/admin/layout/Header'
 import { MonthlyReportCard } from '@/components/admin/dashboard/MonthlyReportCard'
 import Link from 'next/link'
 
-// Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule])
 
-// Custom AG Grid theme matching OBPARK INC board palette
 const obparkGridTheme = createObparkGridTheme({
-  headerFontSize: 11,
-  fontSize: 11,
-  rowHeight: 44,
-  headerHeight: 36,
+  headerFontSize: 12,
+  fontSize: 13,
+  rowHeight: 50,
+  headerHeight: 40,
 })
 
 interface DashboardStats {
@@ -50,12 +64,26 @@ function useDashboardStats() {
   })
 }
 
-const MOCK_LIVE_USERS_BARS = [3, 5, 4, 7, 6, 8, 5, 9, 7, 6, 8, 10, 7, 6, 5, 7, 9, 8, 6, 7, 8, 5, 6, 7, 9, 8, 6, 7]
+function orderStatusBadge(status: string) {
+  const s = (status || '').toUpperCase()
+  if (s === 'DELIVERED' || s === 'CONFIRMED') {
+    return { variant: 'success' as const, icon: <CheckCircle2 className="h-3.5 w-3.5" /> }
+  }
+  if (s === 'PENDING' || s === 'PROCESSING') {
+    return { variant: 'warning' as const, icon: <Clock className="h-3.5 w-3.5" /> }
+  }
+  if (s === 'SHIPPED' || s === 'PARTIALLY_SHIPPED') {
+    return { variant: 'info' as const, icon: <Package className="h-3.5 w-3.5" /> }
+  }
+  if (s === 'CANCELLED' || s === 'REFUNDED') {
+    return { variant: 'danger' as const, icon: <XCircle className="h-3.5 w-3.5" /> }
+  }
+  return { variant: 'neutral' as const, icon: null }
+}
 
 export default function DashboardPage() {
-  const [drawerOpen, setDrawerOpen] = useState(false)
   const [productSearch, setProductSearch] = useState('')
-  const { data: stats, isLoading } = useDashboardStats()
+  const { data: stats, isLoading, isError, error, refetch, isFetching } = useDashboardStats()
   const { data: categories = [] } = useCategories()
 
   const { data: productsData, isLoading: productsLoading } = useQuery({
@@ -69,38 +97,35 @@ export default function DashboardPage() {
     },
   })
 
-  // Recent Orders AG Grid Column Definitions
   const recentOrdersColDefs = useMemo<ColDef<DashboardStats['recentOrders'][0]>[]>(() => {
     return [
       {
-        headerName: 'No',
-        width: 55,
+        headerName: '#',
+        width: 56,
         valueGetter: (params) =>
-          params.node?.rowIndex != null ? `${params.node.rowIndex + 1}.` : '',
-        cellClass: 'flex items-center text-[#78857F] text-xs font-mono',
+          params.node?.rowIndex != null ? `${params.node.rowIndex + 1}` : '',
+        cellClass: 'flex items-center text-[#52615B] text-xs font-mono tabular-nums',
         sortable: false,
         filter: false,
       },
       {
         headerName: 'Order ID',
         field: 'id',
-        width: 100,
+        minWidth: 112,
+        flex: 0.9,
         cellRenderer: (props: CustomCellRendererProps) => (
-          <div className="flex items-center w-full h-full">
-            <span className="font-mono text-[#263431] text-sm font-semibold">
-              #{props.value?.slice(-4)}
-            </span>
-          </div>
+          <span className="font-mono text-[#1E2B28] text-[13px] font-semibold tabular-nums">
+            #{props.value?.slice(-6)}
+          </span>
         ),
-        cellClass: 'flex items-center',
       },
       {
-        headerName: 'Order Date',
+        headerName: 'Placed',
         field: 'createdAt',
-        flex: 1.6,
-        minWidth: 140,
+        flex: 1.4,
+        minWidth: 145,
         cellRenderer: (props: CustomCellRendererProps) => {
-          if (!props.value) return null
+          if (!props.value) return '—'
           const d = new Date(props.value).toLocaleDateString('en-IN', {
             day: '2-digit',
             month: 'short',
@@ -110,118 +135,98 @@ export default function DashboardPage() {
             minute: '2-digit',
           })
           return (
-            <div className="flex items-center w-full h-full text-[#78857F] text-xs font-mono">
-              {d} | {t}
-            </div>
+            <span className="text-[#52615B] text-[13px] tabular-nums">
+              {d} · {t}
+            </span>
           )
         },
-        cellClass: 'flex items-center',
       },
       {
         headerName: 'Status',
         field: 'status',
-        flex: 1.1,
-        minWidth: 110,
+        flex: 1.15,
+        minWidth: 130,
         cellRenderer: (props: CustomCellRendererProps) => {
-          const status = props.value
-          const isSuccess = status === 'CONFIRMED' || status === 'DELIVERED'
-          const isPending = status === 'PENDING'
-          const dotColor = isSuccess
-            ? 'bg-[#23865A]'
-            : isPending
-            ? 'bg-[#E99A35]'
-            : 'bg-[#D94B45]'
-
+          const status = props.value || 'UNKNOWN'
+          const cfg = orderStatusBadge(status)
           return (
-            <div className="flex items-center w-full h-full">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
-                <span className={`h-2 w-2 rounded-full ${dotColor}`} />
-                <span className="text-[#263431]">{status}</span>
-              </span>
-            </div>
+            <Badge variant={cfg.variant} icon={cfg.icon}>
+              {status.replace(/_/g, ' ')}
+            </Badge>
           )
         },
-        cellClass: 'flex items-center',
       },
       {
         headerName: 'Amount',
         field: 'total',
         flex: 1,
-        minWidth: 95,
+        minWidth: 110,
         cellRenderer: (props: CustomCellRendererProps) => (
-          <div className="flex items-center justify-end w-full h-full font-bold text-[#263431] text-sm font-mono">
+          <div className="flex items-center justify-end w-full font-bold text-[#1E2B28] text-[13.5px] font-mono tabular-nums">
             ₹{Number(props.value ?? 0).toLocaleString('en-IN')}
           </div>
         ),
-        cellClass: 'flex items-center justify-end',
         headerClass: 'text-right',
       },
     ]
   }, [])
 
-  // Best Selling Products AG Grid Column Definitions
   const bestSellingColDefs = useMemo<ColDef<DashboardStats['bestSelling'][0]>[]>(() => {
     return [
       {
-        headerName: 'PRODUCT',
+        headerName: 'Product',
         field: 'name',
         flex: 2,
-        minWidth: 160,
+        minWidth: 180,
         cellRenderer: (props: CustomCellRendererProps) => (
-          <div className="flex items-center gap-2 w-full h-full">
-            <div className="w-7 h-7 rounded-lg bg-[#EAF2EF] border border-[#A3B197]/60 shrink-0 flex items-center justify-center text-[10px] text-[#2A2720] font-bold">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[#EAF2EF] border border-[#A3B197]/60 shrink-0 flex items-center justify-center text-xs text-[#1E2B28] font-bold">
               {props.value ? String(props.value).slice(0, 2).toUpperCase() : 'PR'}
             </div>
-            <span className="text-sm font-semibold text-[#263431] truncate" title={props.value}>
+            <span className="text-[13.5px] font-semibold text-[#1E2B28] truncate" title={props.value}>
               {props.value}
             </span>
           </div>
         ),
-        cellClass: 'flex items-center',
       },
       {
-        headerName: 'TOTAL ORDER',
+        headerName: 'Orders',
         field: 'orders',
-        flex: 1,
-        minWidth: 95,
+        flex: 0.8,
+        minWidth: 90,
         cellRenderer: (props: CustomCellRendererProps) => (
-          <div className="flex items-center w-full h-full text-sm text-[#263431] font-semibold font-mono">
+          <span className="text-[13.5px] text-[#1E2B28] font-semibold font-mono tabular-nums">
             {props.value}
-          </div>
+          </span>
         ),
-        cellClass: 'flex items-center',
       },
       {
-        headerName: 'STATUS',
+        headerName: 'Inventory',
         field: 'inStock',
-        flex: 1.1,
-        minWidth: 105,
+        flex: 1,
+        minWidth: 118,
         cellRenderer: (props: CustomCellRendererProps) => {
           const inStock = Boolean(props.value)
           return (
-            <div className="flex items-center w-full h-full">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
-                <span className={`h-1.5 w-1.5 rounded-full ${inStock ? 'bg-[#23865A]' : 'bg-[#D94B45]'}`} />
-                <span className={inStock ? 'text-[#23865A]' : 'text-[#D94B45]'}>
-                  {inStock ? 'Stock' : 'Stock out'}
-                </span>
-              </span>
-            </div>
+            <Badge
+              variant={inStock ? 'success' : 'danger'}
+              icon={inStock ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertCircle className="h-3.5 w-3.5" />}
+            >
+              {inStock ? 'In Stock' : 'Out of Stock'}
+            </Badge>
           )
         },
-        cellClass: 'flex items-center',
       },
       {
-        headerName: 'PRICE',
+        headerName: 'Price',
         field: 'price',
         flex: 1,
-        minWidth: 90,
+        minWidth: 105,
         cellRenderer: (props: CustomCellRendererProps) => (
-          <div className="flex items-center justify-end w-full h-full text-sm font-bold text-[#263431] font-mono">
+          <div className="flex items-center justify-end w-full text-[13.5px] font-bold text-[#1E2B28] font-mono tabular-nums">
             ₹{Number(props.value ?? 0).toLocaleString('en-IN')}
           </div>
         ),
-        cellClass: 'flex items-center justify-end',
         headerClass: 'text-right',
       },
     ]
@@ -231,58 +236,37 @@ export default function DashboardPage() {
     () => ({
       sortable: true,
       resizable: true,
-      cellClass: 'flex items-center',
     }),
     []
   )
 
   return (
-    <div className="min-h-screen bg-[#D0DDD4]">
-      <Header title="Dashboard" onMenuClick={() => setDrawerOpen(true)} />
+    <div className="min-h-screen">
+      <Header title="Dashboard" />
 
-      {/* Scoped CSS enforcing vertical Y-axis centering for dashboard AG Grids */}
-      <style>{`
-        .ag-grid-dashboard .ag-cell {
-          display: flex !important;
-          align-items: center !important;
-        }
-        .ag-grid-dashboard .ag-cell-wrapper {
-          display: flex !important;
-          align-items: center !important;
-          height: 100% !important;
-          width: 100% !important;
-        }
-        .ag-grid-dashboard .ag-cell-value {
-          display: flex !important;
-          align-items: center !important;
-          height: 100% !important;
-          width: 100% !important;
-        }
-        .ag-grid-dashboard .ag-react-container {
-          display: flex !important;
-          align-items: center !important;
-          height: 100% !important;
-          width: 100% !important;
-        }
-        .ag-grid-dashboard .ag-header-cell-label {
-          display: flex !important;
-          align-items: center !important;
-          height: 100% !important;
-        }
-      `}</style>
+      <div className="p-4 sm:p-6 lg:p-7 space-y-6">
+        {isError && (
+          <ErrorState
+            title="Could not load dashboard metrics"
+            description={error instanceof Error ? error.message : 'Please check your connection and retry.'}
+            onRetry={() => refetch()}
+          />
+        )}
 
-      <div className="p-6 space-y-6">
-
-        {/* KPI Cards Row — fluid stretching with CSS Grid auto-fit */}
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
+        {/* Top KPI Bento Row */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <KpiCard
             title="Total Sales"
             value={`₹${(stats?.totalRevenue ?? 0).toLocaleString('en-IN')}`}
             icon={IndianRupee}
-            subtitle="Last 7 days"
+            variant="dark"
+            subtitle="Store revenue recorded"
             action={
-              <Link href="/admin/transactions" className="text-xs px-3 py-1 rounded-full border border-[#A3B197] text-[#2A2720] bg-[#EAF2EF] hover:bg-[#D5E24A]/40 font-semibold transition-colors">
-                Details
+              <Link
+                href="/admin/transactions"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#D5E24A] hover:underline"
+              >
+                Ledger <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             }
             isLoading={isLoading}
@@ -290,283 +274,330 @@ export default function DashboardPage() {
 
           <KpiCard
             title="Total Orders"
-            value={(stats?.totalOrders ?? 0).toLocaleString()}
+            value={(stats?.totalOrders ?? 0).toLocaleString('en-IN')}
             icon={ShoppingBag}
-            subtitle="Last 7 days"
+            variant="default"
+            subtitle="All-time orders placed"
             action={
-              <Link href="/admin/orders" className="text-xs px-3 py-1 rounded-full border border-[#A3B197] text-[#2A2720] bg-[#EAF2EF] hover:bg-[#D5E24A]/40 font-semibold transition-colors">
-                Details
+              <Link
+                href="/admin/orders"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E2B28] hover:underline"
+              >
+                Orders <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             }
             isLoading={isLoading}
           />
 
           <KpiCard
-            title="Pending & Canceled"
+            title="Pending / Canceled"
             value={
-              <span className="flex items-center gap-3 text-xl">
-                <span className="text-[#E99A35] font-mono">{isLoading ? '—' : stats?.pendingOrders ?? 0} Pnd</span>
-                <span className="text-[#A3B197]">/</span>
-                <span className="text-[#D94B45] font-mono">{isLoading ? '—' : stats?.canceledOrders ?? 0} Can</span>
+              <span className="inline-flex items-baseline gap-2.5 tabular-nums">
+                <span className="text-[#8F5306]">{isLoading ? '—' : stats?.pendingOrders ?? 0}</span>
+                <span className="text-base font-medium text-[#A3B197]">/</span>
+                <span className="text-[#B02E29]">{isLoading ? '—' : stats?.canceledOrders ?? 0}</span>
               </span>
             }
             icon={Clock}
-            subtitle="Last 7 days"
             variant="amber"
+            subtitle="Awaiting action vs. canceled"
             action={
-              <Link href="/admin/orders" className="text-xs px-3 py-1 rounded-full border border-[#A3B197] text-[#2A2720] bg-[#EAF2EF] hover:bg-[#D5E24A]/40 font-semibold transition-colors">
-                Details
+              <Link
+                href="/admin/orders"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#8F5306] hover:underline"
+              >
+                Review <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
+            }
+            isLoading={isLoading}
+          />
+
+          <KpiCard
+            title="Catalog Health"
+            value={
+              <span className="inline-flex items-baseline gap-2 tabular-nums">
+                <span>{isLoading ? '—' : stats?.stockProducts ?? 0}</span>
+                <span className="text-sm font-medium text-[#52615B]">in stock</span>
+              </span>
+            }
+            icon={Package}
+            variant="emerald"
+            subtitle={
+              isLoading
+                ? 'Loading inventory'
+                : `${stats?.totalProducts ?? 0} total · ${stats?.outOfStockProducts ?? 0} out of stock`
+            }
+            action={
+              <button
+                type="button"
+                onClick={() => refetch()}
+                disabled={isFetching}
+                aria-label="Refresh dashboard metrics"
+                className="p-1.5 rounded-lg text-[#1B6A47] hover:bg-[#23865A]/12 transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
+              </button>
             }
             isLoading={isLoading}
           />
         </div>
 
-        {/* Middle Row: Chart + Live Users */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 ">
-
-          <div className="lg:col-span-2">
+        {/* Middle Bento Row: Monthly Revenue Chart + Real Sales by State */}
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+          <div className="xl:col-span-2 min-w-0">
             <MonthlyReportCard stats={stats} statsLoading={isLoading} />
           </div>
 
-          <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-5 shadow-xs">
-            <div className="flex items-start justify-between">
-              <p className="text-xs text-[#2A2720] font-bold uppercase tracking-wider font-michroma">Live user tracking</p>
-              <MoreVertical className="h-4 w-4 text-[#78857F]" />
-            </div>
-            <p className="text-3xl font-bold text-[#2A2720] mt-1 font-mono">42</p>
-            <p className="text-xs text-[#23865A] font-medium mt-3 mb-2">Active sessions (Demo)</p>
+          <Card padding="md" className="flex flex-col">
+            <CardHeader className="pb-4 border-b border-[#A3B197]/35">
+              <div>
+                <CardTitle display className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-[#1E2B28]" />
+                  Sales by State
+                </CardTitle>
+                <CardDescription>Verified regional order revenue</CardDescription>
+              </div>
+              <Link
+                href="/admin/analytics"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E2B28] px-2.5 py-1 rounded-full bg-[#EAF2EF] border border-[#A3B197]/55 hover:bg-[#D5E24A]/45 transition-colors"
+              >
+                Analytics <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </CardHeader>
 
-            <div className="flex items-end gap-0.5 h-12 mb-4">
-              {MOCK_LIVE_USERS_BARS.map((h, i) => (
-                <div key={i} className="flex-1 rounded-sm bg-[#2A2720]/75 hover:bg-[#D5E24A] transition-colors" style={{ height: `${h * 10}%` }} />
-              ))}
-            </div>
-
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-semibold text-[#2A2720]">Sales by State</p>
-              <p className="text-xs font-semibold text-[#2A2720]">Sales</p>
-            </div>
-
-            <div className="space-y-3">
+            <div className="flex-1 pt-4 space-y-3.5">
               {isLoading ? (
-                <p className="text-xs text-[#78857F]">Loading...</p>
+                <div className="space-y-3">
+                  {[...Array(5)].map((_, i) => (
+                    <div key={i} className="h-11 rounded-xl bg-[#EAF2EF] animate-pulse" />
+                  ))}
+                </div>
               ) : stats?.salesByState && stats.salesByState.length > 0 ? (
                 stats.salesByState.map((s) => {
                   const max = stats.salesByState[0].total || 1
-                  const widthPct = Math.max(10, Math.round((s.total / max) * 100))
+                  const widthPct = Math.max(8, Math.round((s.total / max) * 100))
                   return (
-                    <div key={s.state} className="flex items-center gap-2">
-                      <span className="text-[0.625rem] font-bold w-6 h-6 rounded-full bg-[#EAF2EF] border border-[#A3B197]/70 flex items-center justify-center text-[#2A2720]">
-                        {s.state.slice(0, 2).toUpperCase()}
-                      </span>
-                      <div className="flex-1">
-                        <p className="text-xs font-bold text-[#263431] font-mono">₹{s.total.toLocaleString('en-IN')}</p>
-                        <p className="text-[0.625rem] text-[#78857F]">{s.state}</p>
-                        <div className="h-1.5 bg-gradient-to-r from-[#2A2720] to-[#D5E24A] rounded-full mt-1.5" style={{ width: `${widthPct}%` }} />
+                    <div key={s.state} className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-[13px]">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="h-7 w-7 rounded-lg bg-[#EAF2EF] border border-[#A3B197]/60 text-[11px] font-bold text-[#1E2B28] flex items-center justify-center shrink-0">
+                            {s.state.slice(0, 2).toUpperCase()}
+                          </span>
+                          <span className="font-semibold text-[#1E2B28] truncate">{s.state}</span>
+                        </div>
+                        <span className="font-mono font-bold text-[#1E2B28] tabular-nums shrink-0">
+                          ₹{Number(s.total).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                      <div className="h-2 w-full rounded-full bg-[#EAF2EF] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#101817]"
+                          style={{ width: `${widthPct}%` }}
+                        />
                       </div>
                     </div>
                   )
                 })
               ) : (
-                <p className="text-xs text-[#78857F]">No state-wise sales yet</p>
+                <EmptyState
+                  icon={<MapPin className="h-5 w-5" />}
+                  title="No regional sales yet"
+                  description="Completed orders with shipping state details will appear here."
+                  className="py-8"
+                />
               )}
             </div>
-          </div>
+
+            {!isLoading && (
+              <div className="mt-4 pt-3.5 border-t border-[#A3B197]/35 flex items-center justify-between text-xs text-[#52615B]">
+                <span>Registered customers</span>
+                <span className="font-mono font-bold text-[#1E2B28] tabular-nums">
+                  {(stats?.totalUsers ?? 0).toLocaleString('en-IN')}
+                </span>
+              </div>
+            )}
+          </Card>
         </div>
 
-        {/* Bottom Row: Transaction + Top Products */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-          <div className="lg:col-span-2 bg-white border border-[#A3B197]/60 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className={`${microgrammaBold.className} font-semibold text-[1.125rem] text-[#2A2720]`}>Transaction</h2>
-                <Link
-                  href="/admin/orders"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-[#D5E24A] bg-[#2A2720] hover:bg-[#101817] font-semibold transition-colors"
-                >
-                  <Filter className="h-3.5 w-3.5" /> View All
-                </Link>
+        {/* Bottom Bento Row 1: Recent Orders + Top Products */}
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+          <Card padding="md" className="xl:col-span-2 flex flex-col min-w-0">
+            <CardHeader className="mb-4">
+              <div>
+                <CardTitle display>Recent Orders</CardTitle>
+                <CardDescription>Latest store transactions and fulfillment state</CardDescription>
               </div>
-
-              {/* AG Grid for Recent Orders */}
-              <div
-                className="ag-grid-dashboard w-full rounded-xl overflow-hidden border border-[#A3B197]/60"
-                style={{ height: '270px' }}
+              <Link
+                href="/admin/orders"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#D5E24A] bg-[#101817] hover:bg-[#1E2B28] transition-colors"
               >
-                <style jsx global>{`
-                  .ag-grid-dashboard .ag-cell,
-                  .ag-grid-dashboard .ag-cell-wrapper,
-                  .ag-grid-dashboard .ag-cell-value,
-                  .ag-grid-dashboard .ag-react-container,
-                  .ag-grid-dashboard .ag-header-cell-label {
-                    display: flex !important;
-                    align-items: center !important;
-                    height: 100% !important;
-                  }
-                `}</style>
-                <AgGridReact
-                  theme={obparkGridTheme}
-                  rowData={stats?.recentOrders ?? []}
-                  columnDefs={recentOrdersColDefs}
-                  defaultColDef={defaultColDef}
-                  autoSizeStrategy={{ type: 'fitGridWidth', defaultMinWidth: 70 }}
-                  onGridReady={(params) => params.api.sizeColumnsToFit()}
-                  rowHeight={44}
-                  headerHeight={34}
-                  loading={isLoading}
-                  animateRows={true}
-                  enableCellTextSelection={true}
-                  overlayNoRowsTemplate="<div class='p-6 text-center text-[#78857F] text-xs'>No orders yet</div>"
-                  overlayLoadingTemplate="<div class='p-6 text-center text-[#2A2720] text-xs font-medium'>Loading orders...</div>"
-                />
-              </div>
-            </div>
-
-            <div className="flex justify-end mt-4">
-              <Link href="/admin/orders" className="text-xs px-3.5 py-1.5 rounded-full border border-[#A3B197] text-[#2A2720] bg-[#EAF2EF] hover:bg-[#D5E24A]/40 font-semibold transition-colors">
-                Details
+                Manage Orders <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
-            </div>
-          </div>
+            </CardHeader>
 
-          <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-5 shadow-xs">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#2A2720]`}>Top Products</h2>
-              <Link href="/admin/products" className="text-xs text-[#2A2720] font-semibold cursor-pointer hover:underline">All Products</Link>
-            </div>
-            <div className="relative mb-3">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#78857F]" />
-              <input
-                value={productSearch}
-                onChange={(e) => setProductSearch(e.target.value)}
-                placeholder="Search products..."
-                className="w-full pl-8 pr-2 py-1.5 rounded-xl bg-[#EAF2EF]/70 border border-[#A3B197]/70 text-xs text-[#263431] placeholder:text-[#78857F] outline-none focus:border-[#2A2720] focus:ring-1 focus:ring-[#D5E24A]"
+            <div className="obpark-grid w-full rounded-xl overflow-hidden border border-[#A3B197]/50" style={{ height: '300px' }}>
+              <AgGridReact
+                theme={obparkGridTheme}
+                rowData={stats?.recentOrders ?? []}
+                columnDefs={recentOrdersColDefs}
+                defaultColDef={defaultColDef}
+                autoSizeStrategy={{ type: 'fitGridWidth', defaultMinWidth: 72 }}
+                onGridReady={(params) => params.api.sizeColumnsToFit()}
+                rowHeight={50}
+                headerHeight={40}
+                loading={isLoading}
+                animateRows={true}
+                enableCellTextSelection={true}
+                overlayNoRowsTemplate="<div class='p-6 text-center text-[#52615B] text-sm'>No orders recorded yet</div>"
+                overlayLoadingTemplate="<div class='p-6 text-center text-[#1E2B28] text-sm font-medium'>Loading recent orders...</div>"
               />
             </div>
-            <div className="space-y-3">
+          </Card>
+
+          <Card padding="md" className="flex flex-col">
+            <CardHeader className="mb-3">
+              <div>
+                <CardTitle display>Top Products</CardTitle>
+                <CardDescription>Quick catalog search</CardDescription>
+              </div>
+              <Link
+                href="/admin/products"
+                className="text-xs font-semibold text-[#1E2B28] hover:underline"
+              >
+                View all
+              </Link>
+            </CardHeader>
+
+            <SearchInput
+              value={productSearch}
+              onChange={setProductSearch}
+              placeholder="Filter catalog..."
+              containerClassName="mb-3.5"
+            />
+
+            <div className="space-y-2.5 flex-1">
               {productsLoading ? (
-                [...Array(4)].map((_, i) => <div key={i} className="h-10 bg-[#EAF2EF] rounded animate-pulse" />)
+                [...Array(4)].map((_, i) => (
+                  <div key={i} className="h-14 bg-[#EAF2EF] rounded-xl animate-pulse" />
+                ))
               ) : productsData?.products?.length ? (
                 productsData.products.slice(0, 4).map((p: any) => (
-                  <div key={p.id} className="flex items-center gap-3 border-b border-[#A3B197]/30 pb-3 last:border-0">
-                    <div className="h-10 w-10 rounded-lg bg-[#EAF2EF] border border-[#A3B197]/60 shrink-0 flex items-center justify-center text-xs text-[#2A2720] font-bold">
+                  <div
+                    key={p.id}
+                    className="flex items-center gap-3 p-2.5 rounded-xl border border-[#A3B197]/35 bg-[#F8FBF9] hover:bg-[#EAF2EF]/70 transition-colors"
+                  >
+                    <div className="h-10 w-10 rounded-lg bg-white border border-[#A3B197]/55 shrink-0 flex items-center justify-center text-xs text-[#1E2B28] font-bold">
                       {p.name ? String(p.name).slice(0, 2).toUpperCase() : 'PR'}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-[#263431] truncate">{p.name}</p>
-                      <p className="text-[0.625rem] text-[#78857F] font-mono">Item: #{p.sku}</p>
+                      <p className="text-[13.5px] font-semibold text-[#1E2B28] truncate">
+                        {p.name}
+                      </p>
+                      <p className="text-xs text-[#52615B] font-mono truncate">
+                        SKU: {p.sku || '—'}
+                      </p>
                     </div>
-                    <p className="text-xs font-bold font-mono text-[#263431]">₹{Number(p.basePrice).toLocaleString('en-IN')}</p>
-                  </div>
-                ))
-              ) : (
-                <p className="text-xs text-[#78857F] py-4 text-center">No products yet</p>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Last Row: Best Selling + Add New Product */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-          <div className="lg:col-span-2 bg-white border border-[#A3B197]/60 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#2A2720]`}>Best selling product</h2>
-                <Link
-                  href="/admin/products"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs text-[#D5E24A] bg-[#2A2720] hover:bg-[#101817] font-semibold transition-colors"
-                >
-                  <Filter className="h-3.5 w-3.5" /> All Products
-                </Link>
-              </div>
-
-              {/* AG Grid for Best Selling Products */}
-              <div
-                className="ag-grid-dashboard w-full rounded-xl overflow-hidden border border-[#A3B197]/60"
-                style={{ height: '270px' }}
-              >
-                <AgGridReact
-                  theme={obparkGridTheme}
-                  rowData={stats?.bestSelling ?? []}
-                  columnDefs={bestSellingColDefs}
-                  defaultColDef={defaultColDef}
-                  autoSizeStrategy={{ type: 'fitGridWidth', defaultMinWidth: 70 }}
-                  onGridReady={(params) => params.api.sizeColumnsToFit()}
-                  rowHeight={44}
-                  headerHeight={34}
-                  loading={isLoading}
-                  animateRows={true}
-                  enableCellTextSelection={true}
-                  overlayNoRowsTemplate="<div class='p-6 text-center text-[#78857F] text-xs'>No products yet</div>"
-                  overlayLoadingTemplate="<div class='p-6 text-center text-[#2A2720] text-xs font-medium'>Loading products...</div>"
-                />
-              </div>
-            </div>
-
-            <div className="flex justify-end mt-4">
-              <Link href="/admin/products" className="text-xs px-3.5 py-1.5 rounded-full border border-[#A3B197] text-[#2A2720] bg-[#EAF2EF] hover:bg-[#D5E24A]/40 font-semibold transition-colors">
-                Details
-              </Link>
-            </div>
-          </div>
-
-          <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-5 shadow-xs">
-            <div className="flex items-center justify-between mb-1">
-              <h2 className={`${microgrammaBold.className} font-bold text-[1.125rem] text-[#2A2720]`}>Add New Product</h2>
-              <Link href="/admin/products/add" className="text-xs text-[#2A2720] font-bold flex items-center gap-1 hover:underline">
-                <Plus className="h-3 w-3" /> Add New
-              </Link>
-            </div>
-            <p className="text-xs text-[#78857F] mb-3">Categories</p>
-            <div className="space-y-2 mb-4">
-              {categories.slice(0, 3).map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/admin/products?category=${encodeURIComponent(cat.name)}`}
-                  className="flex items-center justify-between p-2.5 rounded-xl border border-[#A3B197]/40 hover:border-[#A3B197] hover:bg-[#EAF2EF]/60 cursor-pointer transition-colors"
-                >
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-[#EAF2EF] border border-[#A3B197]/60 flex items-center justify-center text-xs font-bold text-[#2A2720]">
-                      {cat.name.slice(0, 2).toUpperCase()}
-                    </div>
-                    <span className="text-xs font-semibold text-[#263431]">{cat.name}</span>
-                  </div>
-                  <ChevronRight className="h-3.5 w-3.5 text-[#78857F]" />
-                </Link>
-              ))}
-              {categories.length === 0 && <p className="text-xs text-[#78857F]">No categories yet</p>}
-            </div>
-            <Link href="/admin/categories" className="text-xs text-[#2A2720] font-bold w-full text-center mb-4 block hover:underline">See more</Link>
-
-            <p className="text-xs text-[#78857F] mb-3">Product</p>
-            <div className="space-y-3">
-              {(productsData?.products?.slice(0, 3) ?? []).map((p: any) => (
-                <div key={p.id} className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-lg bg-[#EAF2EF] border border-[#A3B197]/60 shrink-0 flex items-center justify-center text-xs font-bold text-[#2A2720]">
-                    {p.name ? String(p.name).slice(0, 2).toUpperCase() : 'PR'}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-[#263431] truncate">{p.name}</p>
-                    <p className="text-[0.625rem] text-[#2A2720] font-mono font-bold">
+                    <p className="text-[13.5px] font-bold font-mono tabular-nums text-[#1E2B28] shrink-0">
                       ₹{Number(p.basePrice || 0).toLocaleString('en-IN')}
                     </p>
                   </div>
-                  <Link
-                    href="/admin/products/add"
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] font-bold transition-colors"
-                  >
-                    <Plus className="h-3 w-3" /> Add
-                  </Link>
-                </div>
-              ))}
+                ))
+              ) : (
+                <EmptyState
+                  title="No matching products"
+                  description="Try a different keyword or add a new item."
+                  className="py-6"
+                />
+              )}
             </div>
-            <Link href="/admin/products" className="text-xs text-[#2A2720] font-bold w-full text-center mt-3 block hover:underline">See more</Link>
-          </div>
+          </Card>
         </div>
 
+        {/* Bottom Bento Row 2: Best Selling + Quick Add */}
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+          <Card padding="md" className="xl:col-span-2 flex flex-col min-w-0">
+            <CardHeader className="mb-4">
+              <div>
+                <CardTitle display>Best Selling Products</CardTitle>
+                <CardDescription>Top catalog items ranked by order count</CardDescription>
+              </div>
+              <Link
+                href="/admin/products"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#1E2B28] bg-[#EAF2EF] border border-[#A3B197]/70 hover:bg-[#D5E24A]/50 transition-colors"
+              >
+                All Products <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </CardHeader>
+
+            <div className="obpark-grid w-full rounded-xl overflow-hidden border border-[#A3B197]/50" style={{ height: '300px' }}>
+              <AgGridReact
+                theme={obparkGridTheme}
+                rowData={stats?.bestSelling ?? []}
+                columnDefs={bestSellingColDefs}
+                defaultColDef={defaultColDef}
+                autoSizeStrategy={{ type: 'fitGridWidth', defaultMinWidth: 72 }}
+                onGridReady={(params) => params.api.sizeColumnsToFit()}
+                rowHeight={50}
+                headerHeight={40}
+                loading={isLoading}
+                animateRows={true}
+                enableCellTextSelection={true}
+                overlayNoRowsTemplate="<div class='p-6 text-center text-[#52615B] text-sm'>No sales data available yet</div>"
+                overlayLoadingTemplate="<div class='p-6 text-center text-[#1E2B28] text-sm font-medium'>Loading products...</div>"
+              />
+            </div>
+          </Card>
+
+          <Card padding="md" className="flex flex-col">
+            <CardHeader className="mb-4">
+              <div>
+                <CardTitle display>Quick Actions</CardTitle>
+                <CardDescription>Categories &amp; rapid product listing</CardDescription>
+              </div>
+              <Link
+                href="/admin/products/add"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold text-[#1E2B28] bg-[#D5E24A] hover:bg-[#C6D43B] border border-[#A3B197]/70 transition-colors"
+              >
+                <Plus className="h-3.5 w-3.5" /> New
+              </Link>
+            </CardHeader>
+
+            <div className="space-y-2 mb-5">
+              <p className="text-[11px] font-bold uppercase tracking-[0.07em] text-[#52615B] px-1">
+                Categories
+              </p>
+              {categories.slice(0, 4).map((cat) => (
+                <Link
+                  key={cat.id}
+                  href={`/admin/products?category=${encodeURIComponent(cat.name)}`}
+                  className="flex items-center justify-between p-2.5 rounded-xl border border-[#A3B197]/40 hover:border-[#2A2720]/35 hover:bg-[#EAF2EF]/75 transition-colors"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-[#EAF2EF] border border-[#A3B197]/60 flex items-center justify-center text-xs font-bold text-[#1E2B28] shrink-0">
+                      {cat.name.slice(0, 2).toUpperCase()}
+                    </div>
+                    <span className="text-[13.5px] font-semibold text-[#1E2B28] truncate">
+                      {cat.name}
+                    </span>
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-[#52615B] shrink-0" />
+                </Link>
+              ))}
+              {categories.length === 0 && (
+                <p className="text-[13px] text-[#52615B] px-1 py-2">No categories created yet.</p>
+              )}
+            </div>
+
+            <div className="mt-auto pt-3 border-t border-[#A3B197]/35 flex items-center justify-between text-xs font-semibold">
+              <Link href="/admin/categories" className="text-[#1E2B28] hover:underline">
+                Manage categories
+              </Link>
+              <Link href="/admin/vendors" className="text-[#1E2B28] hover:underline">
+                View vendors
+              </Link>
+            </div>
+          </Card>
+        </div>
       </div>
     </div>
   )

@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Michroma&display=swap');
 @import "tailwindcss";
 
 @font-face {
@@ -17,39 +16,75 @@
   font-display: swap;
 }
 
+/* True 16px root for genuine laptop readability */
 html {
-  font-size: 82.5%;
+  font-size: 100%;
+  overflow-x: clip;
+  scroll-behavior: smooth;
 }
 
 :root {
-  /* OBPARK INC Board-Approved Tokens */
+  /* OBPARK INC Board-Approved Palette */
   --brand-primary: #D5E24A;
+  --brand-primary-hover: #C6D43B;
   --brand-contrast: #2A2720;
   --app-bg: #D0DDD4;
   --surface: #FFFFFF;
   --surface-secondary: #EAF2EF;
+  --surface-secondary-strong: #DCE8E3;
   --surface-sage: #839D92;
-  --text-primary: #263431;
-  --text-secondary: #78857F;
-  --border-brand: #A3B197;
-  --status-success: #23865A;
-  --status-warning: #E99A35;
-  --status-error: #D94B45;
   --dark-bg: #101817;
 
-  /* Shadcn / Tailwind Semantic Mappings */
-  --background: 139 17% 84%;       /* #D0DDD4 App Background */
-  --foreground: 167 16% 17%;       /* #263431 Primary Text */
-  --primary: 65 73% 59%;           /* #D5E24A Main Brand Identity */
-  --primary-foreground: 43 14% 15%;/* #2A2720 Contrast Text */
-  --secondary: 158 29% 93%;        /* #EAF2EF Secondary Surface */
-  --secondary-foreground: 167 16% 17%;
+  /* Accessible Typography Tokens */
+  --text-primary: #1E2B28;
+  --text-secondary: #44534D;
+  --text-muted: #52615B;
+  --text-legacy-muted: #78857F;
+
+  /* Borders & Hairlines */
+  --border-brand: #A3B197;
+  --border-subtle: rgba(163, 177, 151, 0.48);
+
+  /* Semantic Status Tokens + Accessible Text Pairings */
+  --status-success: #23865A;
+  --status-success-text: #1B6A47;
+  --status-warning: #E99A35;
+  --status-warning-text: #8F5306;
+  --status-error: #D94B45;
+  --status-error-text: #B02E29;
+  --status-info: #3B6D8C;
+  --status-info-text: #27506A;
+
+  /* Elevation & Frosted Glass Surfaces */
+  --shadow-card:
+    0 1px 1px rgba(16, 24, 23, 0.04),
+    0 4px 10px -4px rgba(16, 24, 23, 0.07),
+    0 12px 24px -14px rgba(16, 24, 23, 0.14);
+  --shadow-card-hover:
+    0 1px 2px rgba(16, 24, 23, 0.05),
+    0 8px 18px -6px rgba(16, 24, 23, 0.10),
+    0 18px 34px -16px rgba(16, 24, 23, 0.20);
+  --shadow-floating:
+    0 2px 6px rgba(16, 24, 23, 0.06),
+    0 12px 28px -10px rgba(16, 24, 23, 0.18),
+    0 28px 56px -20px rgba(16, 24, 23, 0.26);
+  --glass-bg: rgba(255, 255, 255, 0.64);
+  --glass-border: rgba(255, 255, 255, 0.86);
+
+  /* Tailwind / Radix Semantic Mappings */
+  --background: 139 17% 84%;
+  --foreground: 167 16% 14%;
+  --primary: 65 73% 59%;
+  --primary-foreground: 43 14% 15%;
+  --secondary: 158 29% 93%;
+  --secondary-foreground: 167 16% 14%;
   --accent: #D5E24A;
-  --muted: 154 14% 56%;            /* #839D92 */
-  --muted-foreground: 153 5% 50%;  /* #78857F Secondary Text */
-  --border: 92 15% 64%;            /* #A3B197 Border */
+  --muted: 154 14% 56%;
+  --muted-foreground: 156 8% 35%;
+  --border: 92 15% 64%;
   --radius: 0.75rem;
 
+  /* Fonts */
   --font-geist-sans: 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-michroma: 'Microgramma Bold', 'Michroma', sans-serif;
   --font-microgamma: 'Microgramma Bold', var(--font-microgramma), 'Michroma', sans-serif;
@@ -59,29 +94,45 @@ html {
 }
 
 .dark {
-  --background: 170 20% 8%;        /* #101817 Dark Background */
-  --foreground: 158 29% 93%;       /* #EAF2EF */
-  --primary: 65 73% 59%;           /* #D5E24A */
-  --primary-foreground: 43 14% 15%;/* #2A2720 */
-  --secondary: 167 16% 17%;        /* #263431 */
+  --background: 170 20% 8%;
+  --foreground: 158 29% 93%;
+  --primary: 65 73% 59%;
+  --primary-foreground: 43 14% 15%;
+  --secondary: 167 16% 17%;
   --secondary-foreground: 158 29% 93%;
   --muted: 154 14% 56%;
   --muted-foreground: 139 17% 84%;
   --border: 92 15% 40%;
 }
 
-* {
-  border-color: rgba(163, 177, 151, 0.45);
-}
+@layer base {
+  * {
+    border-color: rgba(163, 177, 151, 0.45);
+  }
 
-body {
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-size: 1.05rem;
-  line-height: 1.5;
-  background-color: #D0DDD4;
-  color: #263431;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  body {
+    font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 0.9375rem; /* 15px clean base */
+    line-height: 1.5;
+    background-color: var(--app-bg);
+    color: var(--text-primary);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection {
+    background-color: rgba(213, 226, 74, 0.45);
+    color: #101817;
+  }
+
+  /* Crisp accessible focus ring without noisy mouse outlines */
+  :focus-visible {
+    outline: 2px solid #2A2720;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(213, 226, 74, 0.45);
+  }
 }
 
 @theme {
@@ -91,67 +142,127 @@ body {
   --font-microgramma: 'Microgramma Bold', var(--font-microgramma), var(--font-michroma), 'Michroma', sans-serif;
   --font-microgramma-bold: 'Microgramma Bold', var(--font-microgramma), var(--font-michroma), 'Michroma', sans-serif;
 
-  /* Align Tailwind neutral grays with OBPARK INC Secondary/Primary Text hierarchy */
+  /* Align Tailwind neutral grays to OBPARK sage/charcoal hierarchy with AA contrast */
+  --color-gray-100: #EAF2EF;
+  --color-gray-200: #DCE8E3;
   --color-gray-300: #A3B197;
-  --color-gray-400: #78857F;
-  --color-gray-500: #5E6B65;
+  --color-gray-400: #66756E;
+  --color-gray-500: #52615B;
+  --color-gray-600: #44534D;
   --color-gray-700: #263431;
-  --color-gray-800: #263431;
+  --color-gray-800: #1E2B28;
   --color-gray-900: #101817;
 }
 
-/* Explicit OBPARK Typography Classes */
-.font-michroma {
-  font-family: 'Microgramma Bold', 'Microgramma', var(--font-microgramma), var(--font-michroma), 'Michroma', sans-serif !important;
-  font-weight: 700;
-}
-
+/* Display & Utility Typography */
+.font-michroma,
 .font-microgramma,
 .font-microgramma-bold,
 .font-heading {
-  font-family: 'Microgramma Bold', 'Microgramma', var(--font-microgramma), var(--font-michroma), 'Michroma', sans-serif !important;
+  font-family: 'Microgramma Bold', 'Microgramma', var(--font-microgramma), var(--font-michroma), 'Michroma', sans-serif;
   font-weight: 700;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
 }
 
 .font-geist,
 .font-sans {
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* Form Input Labels */
-label:not(.cursor-pointer):not([class*="badge"]),
-.form-label {
-  font-size: 0.875rem !important;
-  font-weight: 600 !important;
-  color: #263431 !important;
-  line-height: 1.35;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-/* OBPARK INC Design System Components & Helpers */
+/* Ambient workspace canvas gradient + fine grid so frosted glass panels visibly refract depth */
+.obpark-shell-bg {
+  background-color: #C9D9CE;
+  background-image:
+    radial-gradient(ellipse 52% 40% at 88% 6%, rgba(213, 226, 74, 0.36), transparent 64%),
+    radial-gradient(ellipse 50% 45% at 12% 90%, rgba(35, 134, 90, 0.22), transparent 64%),
+    radial-gradient(ellipse 46% 38% at 50% 34%, rgba(234, 242, 239, 0.86), transparent 68%),
+    radial-gradient(ellipse 38% 34% at 78% 82%, rgba(42, 39, 32, 0.11), transparent 64%),
+    linear-gradient(to right, rgba(30, 43, 40, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 43, 40, 0.04) 1px, transparent 1px),
+    linear-gradient(140deg, #C3D5C9 0%, #D6E3DA 48%, #BCCFC3 100%);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    48px 48px,
+    48px 48px,
+    100% 100%;
+  background-attachment: fixed;
+}
+
+/* Refined OBPARK Surface & Liquid Glass Utilities */
+.obpark-surface {
+  background-color: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  border-radius: 1rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(163, 177, 151, 0.20),
+    var(--shadow-card);
+}
+
+.obpark-card,
+.obrive-card {
+  background-color: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  border-radius: 1rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(163, 177, 151, 0.20),
+    var(--shadow-card);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.obpark-glass {
+  background: rgba(255, 255, 255, 0.70);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 1px 2px rgba(16, 24, 23, 0.04),
+    0 10px 30px -16px rgba(16, 24, 23, 0.18);
+}
+
+.obpark-inset {
+  background-color: rgba(234, 242, 239, 0.72);
+  border: 1px solid rgba(163, 177, 151, 0.45);
+  box-shadow: inset 0 1px 2px rgba(16, 24, 23, 0.05);
+}
+
+/* Legacy OBPARK Helper Classes (preserved for compatibility) */
 .bg-obpark-primary,
 .bg-obrive-primary {
-  background-color: #D5E24A !important;
+  background-color: #D5E24A;
 }
 .text-obpark-primary,
 .text-obrive-primary {
-  color: #2A2720 !important;
+  color: #2A2720;
 }
 .border-obpark-primary,
 .border-obrive-primary {
-  border-color: #A3B197 !important;
+  border-color: #A3B197;
 }
 .bg-obpark-mint,
 .bg-obrive-mint {
-  background-color: #EAF2EF !important;
+  background-color: #EAF2EF;
 }
 .border-obpark-mint,
 .border-obrive-mint {
-  border-color: #A3B197 !important;
+  border-color: #A3B197;
 }
 .text-obpark-mint,
 .text-obrive-mint {
-  color: #263431 !important;
+  color: #1E2B28;
 }
 
 .obpark-btn-primary,
@@ -160,59 +271,105 @@ label:not(.cursor-pointer):not([class*="badge"]),
   color: #2A2720;
   font-weight: 700;
   border-radius: 0.75rem;
-  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  box-shadow: 0 1px 2px 0 rgba(16, 24, 23, 0.12);
+  transition: background-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+  box-shadow: 0 1px 2px rgba(16, 24, 23, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 .obpark-btn-primary:hover,
 .obrive-btn-primary:hover {
   background-color: #C6D43B;
 }
+.obpark-btn-primary:active,
+.obrive-btn-primary:active {
+  transform: scale(0.985);
+}
 
 .obpark-btn-secondary,
 .obrive-btn-secondary {
-  background-color: #2A2720;
-  color: #FFFFFF;
+  background-color: #101817;
+  color: #D5E24A;
   font-weight: 600;
   border-radius: 0.75rem;
   border: 1px solid #2A2720;
-  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 150ms ease, transform 120ms ease;
 }
 .obpark-btn-secondary:hover,
 .obrive-btn-secondary:hover {
-  background-color: #101817;
+  background-color: #2A2720;
+}
+.obpark-btn-secondary:active,
+.obrive-btn-secondary:active {
+  transform: scale(0.985);
 }
 
-.obpark-card,
-.obrive-card {
-  background-color: #FFFFFF;
-  border: 1px solid rgba(163, 177, 151, 0.5);
-  border-radius: 1rem;
-  box-shadow: 0 1px 3px 0 rgba(16, 24, 23, 0.05);
+/* Polished Usable Scrollbars (9px width — never frustratingly tiny) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(131, 157, 146, 0.55) transparent;
 }
 
-/* Custom slim scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(131, 157, 146, 0.55);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(82, 97, 91, 0.8);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
 .custom-scrollbar::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 8px;
+  height: 8px;
 }
 .custom-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(131, 157, 146, 0.4);
+  background: rgba(131, 157, 146, 0.45);
   border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(42, 39, 32, 0.55);
+  background: rgba(82, 97, 91, 0.75);
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
-/* Accessible focus outlines across interactive controls */
-:focus-visible {
-  outline: 2px solid #2A2720;
-  outline-offset: 2px;
+/* Dark Sidebar Scrollbar */
+.sidebar-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(213, 226, 74, 0.25) transparent;
+}
+.sidebar-scrollbar::-webkit-scrollbar {
+  width: 7px;
+}
+.sidebar-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(234, 242, 239, 0.16);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(213, 226, 74, 0.45);
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
+/* Accessible Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -221,107 +378,106 @@ label:not(.cursor-pointer):not([class*="badge"]),
 }
 
 /* ==========================================================================
-   AG Grid Global Theme & Typography Overrides (Board-Approved Tokens)
+   Centralized AG Grid Styling (eliminates per-page duplicate <style> blocks)
    ========================================================================== */
-.ag-theme-quartz,
+.obpark-grid .ag-cell,
+.ag-grid-obpark .ag-cell,
+.ag-grid-dashboard-orders .ag-cell,
+.ag-grid-bestselling .ag-cell,
+.ag-grid-orders .ag-cell,
+.ag-grid-transactions .ag-cell,
+.ag-grid-categories .ag-cell,
+.ag-grid-coupons .ag-cell,
+.ag-grid-customers .ag-cell {
+  display: flex;
+  align-items: center;
+  line-height: 1.35;
+}
+
+.obpark-grid .ag-cell-wrapper,
+.ag-grid-obpark .ag-cell-wrapper,
+.ag-grid-dashboard-orders .ag-cell-wrapper,
+.ag-grid-bestselling .ag-cell-wrapper,
+.ag-grid-orders .ag-cell-wrapper,
+.ag-grid-transactions .ag-cell-wrapper,
+.ag-grid-categories .ag-cell-wrapper,
+.ag-grid-coupons .ag-cell-wrapper,
+.ag-grid-customers .ag-cell-wrapper,
+.obpark-grid .ag-cell-value,
+.ag-grid-obpark .ag-cell-value,
+.ag-grid-dashboard-orders .ag-cell-value,
+.ag-grid-bestselling .ag-cell-value,
+.ag-grid-orders .ag-cell-value,
+.ag-grid-transactions .ag-cell-value,
+.ag-grid-categories .ag-cell-value,
+.ag-grid-coupons .ag-cell-value,
+.ag-grid-customers .ag-cell-value,
+.obpark-grid .ag-react-container,
+.ag-grid-obpark .ag-react-container,
+.ag-grid-dashboard-orders .ag-react-container,
+.ag-grid-bestselling .ag-react-container,
+.ag-grid-orders .ag-react-container,
+.ag-grid-transactions .ag-react-container,
+.ag-grid-categories .ag-react-container,
+.ag-grid-coupons .ag-react-container,
+.ag-grid-customers .ag-react-container {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+}
+
+.obpark-grid .ag-header-cell-label,
+.ag-grid-obpark .ag-header-cell-label,
+.ag-grid-dashboard-orders .ag-header-cell-label,
+.ag-grid-bestselling .ag-header-cell-label,
+.ag-grid-orders .ag-header-cell-label,
+.ag-grid-transactions .ag-header-cell-label,
+.ag-grid-categories .ag-header-cell-label,
+.ag-grid-coupons .ag-header-cell-label,
+.ag-grid-customers .ag-header-cell-label {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
 .ag-root-wrapper {
-  --ag-font-size: 0.875rem;
-  --ag-header-font-size: 0.875rem;
-  font-size: 0.875rem !important;
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-  color: #263431 !important;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  border-color: rgba(163, 177, 151, 0.48);
 }
 
-/* Column Header text styling */
-.ag-header-cell-text,
-.ag-header-group-cell-text,
-.ag-header-cell-label {
-  font-size: 0.875rem !important;
-  font-weight: 700 !important;
-  color: #263431 !important;
-  letter-spacing: 0.01em;
-  line-height: normal !important;
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+.ag-header-cell-text {
+  font-weight: 600;
+  color: #263431;
+  font-size: 0.78rem;
+  letter-spacing: 0.015em;
 }
 
-.ag-header-cell {
-  padding-left: 12px !important;
-  padding-right: 12px !important;
-}
-
-/* Pagination panel / Footer details */
 .ag-paging-panel {
-  font-size: 0.875rem !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  color: #263431 !important;
-  border-top: 1px solid rgba(163, 177, 151, 0.45) !important;
-  padding: 0 12px !important;
+  border-top: 1px solid rgba(163, 177, 151, 0.4);
+  background-color: #F6FAF8;
+  color: #44534D;
+  font-size: 0.8125rem;
+  min-height: 44px;
 }
 
-.ag-paging-panel .ag-paging-page-summary-panel,
-.ag-paging-panel .ag-paging-row-summary-panel,
-.ag-paging-panel .ag-paging-page-size,
-.ag-paging-panel .ag-paging-description,
-.ag-paging-panel span,
-.ag-paging-panel div {
-  font-size: 0.875rem !important;
-  color: #263431 !important;
-  font-weight: 500;
+.ag-row-hover {
+  transition: background-color 120ms ease;
 }
 
-.ag-paging-panel .ag-picker-field,
-.ag-paging-panel .ag-select,
-.ag-paging-panel .ag-picker-field-wrapper {
-  font-size: 0.875rem !important;
-  height: 26px !important;
-  min-height: 26px !important;
+.ag-floating-filter-input input {
+  font-size: 0.8125rem;
+  color: #1E2B28;
 }
 
-.ag-paging-panel .ag-picker-field-display {
-  font-size: 0.875rem !important;
-  padding: 0 6px !important;
-  line-height: 24px !important;
+.ag-overlay-loading-center,
+.ag-overlay-no-rows-center {
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
-.ag-paging-panel .ag-paging-button,
-.ag-paging-panel .ag-button {
-  width: 24px !important;
-  height: 24px !important;
-  min-width: 24px !important;
-  min-height: 24px !important;
-  font-size: 0.875rem !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 0 !important;
-  margin: 0 1px !important;
-}
-
-.ag-paging-panel .ag-icon {
-  font-size: 12px !important;
-}
-
-/* Row cells font-size & vertical centering */
-.ag-cell {
-  font-size: 0.875rem !important;
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-  color: #263431 !important;
-  display: flex !important;
-  align-items: center !important;
-}
-
-.ag-cell-wrapper,
-.ag-cell-value,
-.ag-react-container {
-  display: flex !important;
-  align-items: center !important;
-  height: 100% !important;
-  width: 100% !important;
-}
-
-.ag-header-cell-label {
-  display: flex !important;
-  align-items: center !important;
-  height: 100% !important;
+.ag-cell-center,
+.ag-cell-justify-center {
+  justify-content: center;
 }

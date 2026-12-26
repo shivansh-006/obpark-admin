@@ -148,7 +148,7 @@ export const HsnTaxSelect = memo(function HsnTaxSelect({
         type="button"
         disabled={disabled}
         onClick={() => setIsOpen((prev) => !prev)}
-        className="w-full min-h-[2.5rem] px-3 py-2 bg-white rounded-lg border border-[#A3B197] text-sm text-left flex items-center justify-between gap-2 transition-all outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:opacity-50 disabled:bg-[#EAF2EF]"
+        className="w-full min-h-[2.5rem] px-3 py-2 bg-white rounded-lg border border-[#A3B197] text-sm text-left flex items-center justify-between gap-2 transition-colors outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:opacity-50 disabled:bg-[#EAF2EF]"
       >
         <div className="flex-1 min-w-0">
           {selectedTax ? (
@@ -182,7 +182,7 @@ export const HsnTaxSelect = memo(function HsnTaxSelect({
           )}
         </div>
 
-        <div className="flex items-center gap-1 shrink-0 text-[#78857F]">
+        <div className="flex items-center gap-1 shrink-0 text-[#52615B]">
           {value && value !== 'GST_18' && (
             <span
               onClick={handleClear}
@@ -205,21 +205,21 @@ export const HsnTaxSelect = memo(function HsnTaxSelect({
         <div className="absolute z-50 left-0 right-0 mt-1 bg-white rounded-xl border border-[#A3B197] shadow-xl overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
           {/* Search Box */}
           <div className="p-2 border-b border-[#A3B197]/40 bg-[#EAF2EF]/70 flex items-center gap-2">
-            <Search className="w-4 h-4 text-[#78857F] shrink-0 ml-1" />
+            <Search className="w-4 h-4 text-[#52615B] shrink-0 ml-1" />
             <input
               ref={inputRef}
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search tax slab (0%, 5%, 18%, 40%) or HSN code..."
-              className="w-full bg-transparent text-xs sm:text-sm text-[#263431] outline-none placeholder:text-[#78857F]"
+              className="w-full bg-transparent text-xs sm:text-sm text-[#263431] outline-none placeholder:text-[#52615B]"
             />
             {isLoading && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2A2720] shrink-0" />}
             {searchInput && !isLoading && (
               <button
                 type="button"
                 onClick={() => setSearchInput('')}
-                className="text-[#78857F] hover:text-[#2A2720] p-0.5"
+                className="text-[#52615B] hover:text-[#2A2720] p-0.5"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -231,7 +231,7 @@ export const HsnTaxSelect = memo(function HsnTaxSelect({
             {/* Standard GST Slabs Section */}
             {filteredBrackets.length > 0 && (
               <div>
-                <div className="px-3 py-1.5 bg-[#EAF2EF] text-[10px] font-bold text-[#78857F] uppercase tracking-wider">
+                <div className="px-3 py-1.5 bg-[#EAF2EF] text-xs font-bold text-[#52615B] uppercase tracking-wider">
                   Four Main GST Tax Brackets
                 </div>
                 {filteredBrackets.map((bracket) => {
@@ -257,7 +257,7 @@ export const HsnTaxSelect = memo(function HsnTaxSelect({
                               ? 'bg-[#23865A]/12 text-[#23865A]'
                               : bracket.gstRate === 5
                               ? 'bg-[#D5E24A]/40 text-[#2A2720]'
-                              : 'bg-[#EAF2EF] text-[#78857F]'
+                              : 'bg-[#EAF2EF] text-[#52615B]'
                           }`}
                         >
                           {bracket.gstRate}% GST
@@ -276,7 +276,7 @@ export const HsnTaxSelect = memo(function HsnTaxSelect({
             {/* Queried HSN Codes Section */}
             {taxes.length > 0 && (
               <div>
-                <div className="px-3 py-1.5 bg-[#EAF2EF] text-[10px] font-bold text-[#78857F] uppercase tracking-wider">
+                <div className="px-3 py-1.5 bg-[#EAF2EF] text-xs font-bold text-[#52615B] uppercase tracking-wider">
                   Specific Automotive & Ecommerce HSN Codes
                 </div>
                 {taxes.map((t) => {
@@ -291,14 +291,14 @@ export const HsnTaxSelect = memo(function HsnTaxSelect({
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#EAF2EF] text-[#263431] font-semibold shrink-0">
+                          <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-[#EAF2EF] text-[#263431] font-semibold shrink-0">
                             {t.type} {t.code}
                           </span>
                           <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#23865A]/12 text-[#23865A] shrink-0">
                             {Number(t.gstRate)}% GST
                           </span>
                         </div>
-                        <p className="text-xs text-[#78857F] mt-1 line-clamp-2 leading-relaxed">
+                        <p className="text-xs text-[#52615B] mt-1 line-clamp-2 leading-relaxed">
                           {t.description}
                         </p>
                       </div>
@@ -310,13 +310,13 @@ export const HsnTaxSelect = memo(function HsnTaxSelect({
             )}
 
             {filteredBrackets.length === 0 && taxes.length === 0 && !isLoading && (
-              <div className="py-6 text-center text-xs text-[#78857F]">
+              <div className="py-6 text-center text-xs text-[#52615B]">
                 No matching HSN or tax bracket found for &quot;{searchInput}&quot;.
               </div>
             )}
           </div>
 
-          <div className="px-3 py-1.5 bg-[#EAF2EF]/60 border-t border-[#A3B197]/40 text-[10px] text-[#78857F] flex items-center justify-between">
+          <div className="px-3 py-1.5 bg-[#EAF2EF]/60 border-t border-[#A3B197]/40 text-xs text-[#52615B] flex items-center justify-between">
             <span>Choose 0%, 5%, 18%, or 40% (Luxury/Sin) bracket, or search specific HSN</span>
           </div>
         </div>

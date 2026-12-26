@@ -1,178 +1,138 @@
 'use client'
 
 import { useState } from 'react'
-import {
-  Users,
-  BarChart3,
-  UserCheck,
-  Crown,
-  Radio,
-  ArrowRight,
-  RefreshCw,
-} from 'lucide-react'
+import { Header } from '@/components/admin/layout/Header'
 import { KpiCard } from '@/components/ui/KpiCard'
+import { Tabs } from '@/components/ui/Tabs'
+import { Button } from '@/components/ui/Button'
 import { microgrammaBold } from '@/lib/fonts'
 import { CustomerTable } from '@/components/admin/customers/CustomerTable'
 import { CustomerDetailPanel } from '@/components/admin/customers/CustomerDetailPanel'
 import { CustomerMonthOverview } from '@/components/admin/customers/CustomerMonthOverview'
 import { useCustomers } from '@/hooks/useCustomers'
-import { Header } from '@/components/admin/layout/Header'
 import type { Customer } from '@/components/admin/customers/types'
+import {
+  Users,
+  BarChart3,
+  UserCheck,
+  Crown,
+  ArrowUpRight,
+  RefreshCw,
+} from 'lucide-react'
 
 export default function CustomersPage() {
-  const [, setDrawerOpen] = useState(false)
   const [activeTab, setActiveTab] = useState<'overview' | 'directory'>('overview')
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null)
   const { data: customers, isLoading, isFetching, refetch } = useCustomers()
 
-  // Calculate high-level summary KPIs
   const totalCount = customers?.length ?? 0
   const activeCount = customers?.filter((c) => c.status === 'Active').length ?? 0
   const vipCount = customers?.filter((c) => c.status === 'VIP').length ?? 0
 
   return (
-    <div className="min-h-screen bg-[#D0DDD4] flex flex-col">
-      <Header
-        title="Customers"
-        onMenuClick={() => setDrawerOpen(true)}
-      />
+    <div className="min-h-screen flex flex-col">
+      <Header title="Customers" />
 
-      <div className="p-4 sm:p-6 space-y-6 flex-1">
-        {/* Page Top Header & Tab Navigation */}
+      <div className="p-4 sm:p-6 lg:p-7 space-y-6 flex-1">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className={`${microgrammaBold.className} text-[1.375rem] font-bold text-[#2A2720] tracking-tight`}>
+            <h2 className={`${microgrammaBold.className} text-xl font-bold text-[#1E2B28] tracking-tight`}>
               Customer Hub
             </h2>
-            <p className="text-xs text-[#78857F] font-medium mt-0.5">
-              Monitor monthly registration trends, visitor analytics, and manage client profiles
+            <p className="text-[13px] text-[#52615B] mt-1">
+              Monitor monthly registration cohorts and manage verified customer profiles
             </p>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-            <button
-              type="button"
+          <div className="flex items-center gap-2.5 self-start sm:self-auto flex-wrap">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-10"
               onClick={() => refetch()}
               disabled={isFetching}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#A3B197] bg-white text-xs font-semibold text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-60 transition-colors"
               title="Refresh customers directly from database"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
               <span>{isFetching ? 'Refreshing...' : 'Refresh'}</span>
-            </button>
+            </Button>
 
-            {/* Two-Tab Switcher */}
-            <div className="flex items-center bg-[#EAF2EF] border border-[#A3B197]/60 p-1.5 rounded-2xl text-xs font-semibold gap-1">
-            <button
-              onClick={() => setActiveTab('overview')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all ${
-                activeTab === 'overview'
-                  ? 'bg-[#101817] text-[#D5E24A] shadow-xs font-bold'
-                  : 'text-[#263431]/80 hover:text-[#2A2720] hover:bg-white/70'
-              }`}
-            >
-              <BarChart3 className="h-4 w-4" />
-              <span>Customer Overview</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('directory')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all ${
-                activeTab === 'directory'
-                  ? 'bg-[#101817] text-[#D5E24A] shadow-xs font-bold'
-                  : 'text-[#263431]/80 hover:text-[#2A2720] hover:bg-white/70'
-              }`}
-            >
-              <Users className="h-4 w-4" />
-              <span>Customers Directory</span>
-              <span
-                className={`text-[0.625rem] px-2 py-0.5 rounded-full font-bold font-mono ${
-                  activeTab === 'directory'
-                    ? 'bg-[#D5E24A] text-[#2A2720]'
-                    : 'bg-white text-[#2A2720] border border-[#A3B197]/50'
-                }`}
-              >
-                {isLoading ? '—' : totalCount}
-              </span>
-            </button>
-          </div>
+            <Tabs
+              layoutId="customers-tabs"
+              value={activeTab}
+              onChange={(v) => setActiveTab(v)}
+              options={[
+                { id: 'overview', label: 'Customer Overview', icon: <BarChart3 className="h-4 w-4" /> },
+                {
+                  id: 'directory',
+                  label: 'Directory',
+                  icon: <Users className="h-4 w-4" />,
+                  count: isLoading ? undefined : totalCount,
+                },
+              ]}
+            />
           </div>
         </div>
 
-        {/* TAB 1: Customer Overview & Monthly Calendar Analytics */}
         {activeTab === 'overview' && (
-          <div className="space-y-6 animate-in fade-in duration-200">
-            {/* Global Quick KPI Cards — fluid stretching with CSS Grid auto-fit */}
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
+          <div className="space-y-6">
+            {/* Real API-backed KPI row (demo Live Visitors card removed) */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <KpiCard
                 title="Total Registered"
-                value={totalCount}
+                value={totalCount.toLocaleString('en-IN')}
                 icon={Users}
+                variant="dark"
                 isLoading={isLoading}
-                subtitle={<span className="text-[0.6875rem] text-[#23865A] font-semibold">All accounts</span>}
+                subtitle="All customer accounts"
                 action={
                   <button
+                    type="button"
                     onClick={() => setActiveTab('directory')}
-                    className="text-[0.6875rem] text-[#2A2720] hover:underline font-semibold flex items-center gap-0.5"
+                    className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#D5E24A] hover:underline cursor-pointer"
                   >
-                    View <ArrowRight className="h-3 w-3" />
+                    Directory <ArrowUpRight className="h-3.5 w-3.5" />
                   </button>
                 }
               />
 
               <KpiCard
-                title="Active Users"
-                value={activeCount}
+                title="Active Accounts"
+                value={activeCount.toLocaleString('en-IN')}
                 icon={UserCheck}
+                variant="emerald"
                 isLoading={isLoading}
-                subtitle={totalCount > 0 ? `${Math.round((activeCount / totalCount) * 100)}% verified rate` : '0%'}
+                subtitle={totalCount > 0 ? `${Math.round((activeCount / totalCount) * 100)}% active share` : 'No accounts yet'}
               />
 
               <KpiCard
                 title="VIP Members"
-                value={vipCount}
+                value={vipCount.toLocaleString('en-IN')}
                 icon={Crown}
                 variant="amber"
                 isLoading={isLoading}
-                subtitle="Frequent buyers"
-              />
-
-              <KpiCard
-                title="Live Visitors"
-                value={28}
-                icon={Radio}
-                variant="emerald"
-                isLoading={isLoading}
-                subtitle="Active now (Demo)"
+                subtitle="High-value repeat buyers"
               />
             </div>
 
-            {/* Interactive Month Overview Component with Calendar Selector */}
-            <CustomerMonthOverview
-              customers={customers || []}
-              isLoading={isLoading}
-            />
+            <CustomerMonthOverview customers={customers || []} isLoading={isLoading} />
           </div>
         )}
 
-        {/* TAB 2: Customer Directory & Conditional Detail Panel */}
         {activeTab === 'directory' && (
-          <div className="animate-in fade-in duration-200">
+          <div>
             {selectedCustomer ? (
-              /* Split Layout: Customer Table + Open CustomerDetailPanel */
-              <div className="flex flex-col xl:flex-row gap-6 items-start">
+              <div className="flex flex-col xl:flex-row gap-5 items-start">
                 <div className="flex-1 w-full min-w-0">
                   <CustomerTable
                     customers={customers || []}
                     isLoading={isLoading}
                     selectedId={selectedCustomer.id + selectedCustomer.name}
                     onSelect={setSelectedCustomer}
-                    containerHeight="calc(100vh - 220px)"
+                    containerHeight="calc(100vh - 240px)"
                   />
                 </div>
-
-                {/* Opened Detail Panel with close (X) trigger */}
-                <div className="w-full xl:w-96 shrink-0 sticky top-24 transition-all duration-300">
+                <div className="w-full xl:w-96 shrink-0 xl:sticky xl:top-20">
                   <CustomerDetailPanel
                     customer={selectedCustomer}
                     onClose={() => setSelectedCustomer(null)}
@@ -180,14 +140,13 @@ export default function CustomersPage() {
                 </div>
               </div>
             ) : (
-              /* Full Width Layout: Customer Table with maximum breathing room */
               <div className="w-full">
                 <CustomerTable
                   customers={customers || []}
                   isLoading={isLoading}
                   selectedId={null}
                   onSelect={setSelectedCustomer}
-                  containerHeight="calc(100vh - 220px)"
+                  containerHeight="calc(100vh - 240px)"
                 />
               </div>
             )}

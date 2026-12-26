@@ -132,7 +132,6 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
         phone: form.phone.trim(),
-        email: form.email.trim(),
         dob: form.dob,
         location: form.location.trim(),
         avatarUrl: profileImage || undefined,
@@ -144,7 +143,6 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
           if (fullName) {
             useAuthStore.getState().updateUser({
               name: fullName,
-              email: form.email.trim(),
             })
           }
           dialog.alert({
@@ -172,13 +170,13 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
   }
 
   return (
-    <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-6 space-y-6 shadow-xs hover:border-[#2A2720]/30 transition-all">
+    <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/85 ring-1 ring-[#101817]/[0.06] rounded-2xl p-6 space-y-6 shadow-xs hover:border-[#2A2720]/30 transition-colors">
       <div className="flex items-center justify-between border-b border-[#A3B197]/40 pb-4">
         <div>
           <h3 className={`font-bold text-[#2A2720] ${microgrammaBold.className}`}>
             Personal Information
           </h3>
-          <p className="text-xs text-[#78857F] mt-0.5">
+          <p className="text-xs text-[#52615B] mt-0.5">
             Update your account details, contact info, and profile photo.
           </p>
         </div>
@@ -267,7 +265,7 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
           >
             <Trash2 className="h-3.5 w-3.5" /> Remove
           </button>
-          <span className="text-[11px] text-[#78857F] block sm:inline ml-1">
+          <span className="text-[11px] text-[#52615B] block sm:inline ml-1">
             PNG, JPG or WebP up to 5MB
           </span>
         </div>
@@ -282,7 +280,7 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
             onChange={(e) => setForm({ ...form, firstName: e.target.value })}
             disabled={!editing}
             placeholder="First name"
-            className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:bg-[#EAF2EF]/60 disabled:text-[#78857F] transition-colors"
+            className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:bg-[#EAF2EF]/60 disabled:text-[#52615B] transition-colors"
           />
         </div>
         <div>
@@ -292,7 +290,7 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
             onChange={(e) => setForm({ ...form, lastName: e.target.value })}
             disabled={!editing}
             placeholder="Last name"
-            className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:bg-[#EAF2EF]/60 disabled:text-[#78857F] transition-colors"
+            className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:bg-[#EAF2EF]/60 disabled:text-[#52615B] transition-colors"
           />
         </div>
         <div>
@@ -302,7 +300,7 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
             disabled={!editing}
             placeholder="+91 98765 43210"
-            className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:bg-[#EAF2EF]/60 disabled:text-[#78857F] transition-colors"
+            className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:bg-[#EAF2EF]/60 disabled:text-[#52615B] transition-colors"
           />
         </div>
         <div>
@@ -310,11 +308,14 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
           <input
             type="email"
             value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
-            disabled={!editing}
+            readOnly
+            disabled
+            aria-readonly="true"
+            title="Login email cannot be changed from Profile"
             placeholder="admin@obpark.in"
-            className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:bg-[#EAF2EF]/60 disabled:text-[#78857F] transition-colors"
+            className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#52615B] bg-[#EAF2EF]/60 cursor-not-allowed outline-none"
           />
+          <p className="text-xs text-[#52615B] mt-1">Login identifier (read-only).</p>
         </div>
         <div>
           <label className="text-sm font-semibold text-[#263431] mb-1.5 block">Date of Birth</label>
@@ -323,7 +324,7 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
             value={form.dob}
             onChange={(e) => setForm({ ...form, dob: e.target.value })}
             disabled={!editing}
-            className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:bg-[#EAF2EF]/60 disabled:text-[#78857F] transition-colors"
+            className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:bg-[#EAF2EF]/60 disabled:text-[#52615B] transition-colors"
           />
         </div>
         <div>
@@ -333,7 +334,7 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
             onChange={(e) => setForm({ ...form, location: e.target.value })}
             disabled={!editing}
             placeholder="e.g. New Delhi, India"
-            className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:bg-[#EAF2EF]/60 disabled:text-[#78857F] transition-colors"
+            className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] disabled:bg-[#EAF2EF]/60 disabled:text-[#52615B] transition-colors"
           />
         </div>
       </div>
@@ -346,7 +347,7 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
           disabled={!editing}
           rows={3}
           placeholder="Brief description about your role, responsibilities, or background..."
-          className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] resize-none disabled:bg-[#EAF2EF]/60 disabled:text-[#78857F] transition-colors"
+          className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A] resize-none disabled:bg-[#EAF2EF]/60 disabled:text-[#52615B] transition-colors"
         />
       </div>
 
@@ -355,7 +356,7 @@ export function ProfileUpdateForm({ profile, isEditing, setIsEditing }: ProfileU
           <button
             onClick={handleSave}
             disabled={updateProfile.isPending || uploading}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] disabled:opacity-50 transition-all shadow-xs"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] disabled:opacity-50 transition-colors shadow-xs"
           >
             {updateProfile.isPending ? (
               <>

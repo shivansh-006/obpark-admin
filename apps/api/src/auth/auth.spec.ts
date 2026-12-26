@@ -63,6 +63,7 @@ describe('AuthService & AuthController security', () => {
       lastName: '',
       passwordHash,
       role: 'ADMIN_OBPARK',
+      isActive: true,
     };
     prisma.user.findFirst.mockResolvedValueOnce(adminUser);
     prisma.user.findUnique.mockResolvedValueOnce(adminUser);
@@ -125,6 +126,7 @@ describe('AuthService & AuthController security', () => {
       lastName: '',
       passwordHash,
       role: 'SUPER_ADMIN_OBPARK',
+      isActive: true,
     };
     prisma.user.findFirst.mockResolvedValueOnce(adminUser);
     prisma.user.findUnique.mockResolvedValueOnce(adminUser);
@@ -225,6 +227,7 @@ describe('AuthService & AuthController security', () => {
         email: 'admin@obpark.in',
         name: 'Primary Admin',
         role: 'ADMIN_OBPARK',
+        isActive: true,
         createdAt: new Date('2026-12-23T00:00:00Z'),
       },
     ];
@@ -239,6 +242,7 @@ describe('AuthService & AuthController security', () => {
           email: true,
           name: true,
           role: true,
+          isActive: true,
           createdAt: true,
         },
       }),

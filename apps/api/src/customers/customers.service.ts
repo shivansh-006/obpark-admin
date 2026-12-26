@@ -97,12 +97,4 @@ export class CustomersService {
       ? { customers: mapped, total, page: safePage, limit: safeLimit }
       : mapped;
   }
-
-  async getCustomerCount() {
-    return this.prisma.users.count();
-  }
-
-  async getTotalCustomers() {
-    return this.prisma.users.count();
-  }
 }

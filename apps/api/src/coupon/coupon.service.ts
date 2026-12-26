@@ -1,7 +1,6 @@
 import {
   Injectable,
   NotFoundException,
-  BadRequestException,
   ConflictException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
@@ -41,45 +40,6 @@ function serializeCoupon(coupon: any) {
 @Injectable()
 export class CouponService {
   constructor(private prisma: PrismaService) {}
-
-  async validateCoupon(code: string, orderSubtotal: number) {
-    const cleanCode = (code || '').trim().toUpperCase();
-    const coupon = await this.prisma.coupon.findUnique({
-      where: { code: cleanCode },
-    });
-    if (!coupon || !coupon.isActive)
-      throw new NotFoundException('Invalid or expired coupon code');
-    if (coupon.expiresAt) {
-      const expires = new Date(coupon.expiresAt);
-      if (
-        expires.getUTCHours() === 0 &&
-        expires.getUTCMinutes() === 0 &&
-        expires.getUTCSeconds() === 0 &&
-        expires.getUTCMilliseconds() === 0
-      ) {
-        expires.setUTCHours(23, 59, 59, 999);
-      }
-      if (expires < new Date()) {
-        throw new BadRequestException('This coupon has expired');
-      }
-    }
-    if (coupon.maxUses !== null && coupon.maxUses > 0 && coupon.usedCount >= coupon.maxUses)
-      throw new BadRequestException('This coupon has reached its usage limit');
-    if (coupon.minOrderValue !== null && Number(coupon.minOrderValue) > 0 && orderSubtotal < Number(coupon.minOrderValue)) {
-      throw new BadRequestException(
-        `Minimum order value of ₹${Number(coupon.minOrderValue)} required`,
-      );
-    }
-    const discount =
-      coupon.discountType === DiscountType.FLAT
-        ? Math.min(Number(coupon.discountValue), orderSubtotal)
-        : +((orderSubtotal * Number(coupon.discountValue)) / 100).toFixed(2);
-    return {
-      coupon: serializeCoupon(coupon),
-      discount,
-      finalTotal: +(orderSubtotal - discount).toFixed(2),
-    };
-  }
 
   async createCoupon(dto: CreateCouponDto) {
     const cleanCode = dto.code.trim().toUpperCase();

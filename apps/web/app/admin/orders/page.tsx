@@ -34,16 +34,20 @@ import { createObparkGridTheme } from '@/lib/theme'
 import { Header } from '@/components/admin/layout/Header'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { OrderOverview } from '@/components/admin/orders/OrderOverview'
+import { Tabs } from '@/components/ui/Tabs'
+import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
+import { SearchInput } from '@/components/ui/Input'
+import { toast } from '@/lib/toast'
 
 // Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule])
 
-// Custom AG Grid theme matching OBPARK INC board palette
 const obparkGridTheme = createObparkGridTheme({
-  headerFontSize: 11.5,
-  fontSize: 11.5,
-  rowHeight: 52,
-  headerHeight: 36,
+  headerFontSize: 12,
+  fontSize: 13,
+  rowHeight: 54,
+  headerHeight: 42,
 })
 
 interface AdminOrder {
@@ -109,7 +113,6 @@ const STATUS_TO_TAB: Record<string, string> = {
   DELIVERED: 'DELIVERED',
   CANCELLED: 'CANCELLED',
   REFUNDED: 'REFUNDED',
-  // Legacy aliases from older links/cards
   Pending: 'PENDING',
   Completed: 'DELIVERED',
   Canceled: 'CANCELLED',
@@ -130,12 +133,12 @@ const STATUS_OPTIONS = [
 const STATUS_BADGE_STYLE: Record<string, string> = {
   CONFIRMED: 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30 hover:bg-[#23865A]/20',
   PROCESSING: 'bg-[#EAF2EF] text-[#263431] border-[#A3B197] hover:bg-[#D0DDD4]/50',
-  PARTIALLY_SHIPPED: 'bg-[#839D92]/20 text-[#263431] border-[#839D92]/50 hover:bg-[#839D92]/30',
+  PARTIALLY_SHIPPED: 'bg-[#3B6D8C]/12 text-[#27506A] border-[#3B6D8C]/35 hover:bg-[#3B6D8C]/20',
   SHIPPED: 'bg-[#D5E24A]/35 text-[#2A2720] border-[#A3B197] hover:bg-[#D5E24A]/50',
   DELIVERED: 'bg-[#23865A]/15 text-[#23865A] border-[#23865A]/40 hover:bg-[#23865A]/25',
-  PENDING: 'bg-[#E99A35]/12 text-[#E99A35] border-[#E99A35]/30 hover:bg-[#E99A35]/20',
+  PENDING: 'bg-[#E99A35]/12 text-[#8F5306] border-[#E99A35]/30 hover:bg-[#E99A35]/20',
   CANCELLED: 'bg-[#D94B45]/12 text-[#D94B45] border-[#D94B45]/30 hover:bg-[#D94B45]/20',
-  REFUNDED: 'bg-[#EAF2EF] text-[#78857F] border-[#A3B197]/60 hover:bg-[#D0DDD4]/40',
+  REFUNDED: 'bg-[#EAF2EF] text-[#52615B] border-[#A3B197]/60 hover:bg-[#D0DDD4]/40',
 }
 
 export default function OrdersPage() {
@@ -147,7 +150,6 @@ export default function OrdersPage() {
   const [showFloatingFilters, setShowFloatingFilters] = useState(false)
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null)
   const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<string | null>(null)
-  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
   const gridRef = useRef<AgGridReact<AdminOrder>>(null)
 
   const handleDownloadInvoice = useCallback(async (order: AdminOrder) => {
@@ -184,8 +186,7 @@ export default function OrdersPage() {
       link.remove()
       URL.revokeObjectURL(url)
     } catch (err: any) {
-      setToast({ type: 'error', message: err?.message || 'Failed to download invoice PDF' })
-      setTimeout(() => setToast(null), 5000)
+      toast.error(err?.message || 'Failed to download invoice PDF')
     } finally {
       setDownloadingInvoiceId(null)
     }
@@ -240,18 +241,12 @@ export default function OrdersPage() {
       queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] })
       queryClient.invalidateQueries({ queryKey: ['admin', 'orders', 'counts'] })
       queryClient.invalidateQueries({ queryKey: ['admin', 'dashboard'] })
-      setToast({
-        type: 'success',
-        message: `Order #${variables.orderId.slice(-6).toUpperCase()} status updated to ${variables.status}`,
-      })
-      setTimeout(() => setToast(null), 4000)
+      toast.success(
+        `Order #${variables.orderId.slice(-6).toUpperCase()} status updated to ${variables.status}`
+      )
     },
     onError: (err: any) => {
-      setToast({
-        type: 'error',
-        message: err?.message || 'Failed to update order status',
-      })
-      setTimeout(() => setToast(null), 5000)
+      toast.error(err?.message || 'Failed to update order status')
     },
     onSettled: () => {
       setUpdatingOrderId(null)
@@ -300,11 +295,16 @@ export default function OrdersPage() {
           return Number(params.value).toFixed(2)
         }
         if (colId === 'paymentStatus') {
-          const isPaid =
-            order?.payment?.status === 'SUCCESS' ||
-            order?.paymentStatus === 'SUCCESS' ||
-            ['CONFIRMED', 'PROCESSING', 'PARTIALLY_SHIPPED', 'SHIPPED', 'DELIVERED'].includes(order?.status || '')
-          return isPaid ? 'Paid' : 'Unpaid'
+          const raw = (order?.payment?.status || order?.paymentStatus || 'PENDING').toUpperCase()
+          return raw === 'SUCCESS' || raw === 'PAID' || raw === 'COMPLETED'
+            ? 'Paid'
+            : raw === 'FAILED'
+              ? 'Failed'
+              : raw === 'REFUNDED'
+                ? 'Refunded'
+                : raw === 'CANCELLED'
+                  ? 'Cancelled'
+                  : 'Unpaid'
         }
         if (params.value && typeof params.value === 'object') {
           return JSON.stringify(params.value)
@@ -392,21 +392,44 @@ export default function OrdersPage() {
   const PaymentCellRenderer = useCallback((props: CustomCellRendererProps<AdminOrder>) => {
     const order = props.data
     if (!order) return null
-    const isPaid =
-      order.payment?.status === 'SUCCESS' ||
-      order.paymentStatus === 'SUCCESS' ||
-      ['CONFIRMED', 'PROCESSING', 'PARTIALLY_SHIPPED', 'SHIPPED', 'DELIVERED'].includes(order.status)
+    const rawStatus = (order.payment?.status || order.paymentStatus || 'PENDING').toUpperCase()
+
+    const badge =
+      rawStatus === 'SUCCESS' || rawStatus === 'PAID' || rawStatus === 'COMPLETED'
+        ? {
+            label: 'Paid',
+            cls: 'bg-[#23865A]/12 text-[#1B6A47] border-[#23865A]/30',
+            dot: 'bg-[#23865A]',
+          }
+        : rawStatus === 'FAILED'
+          ? {
+              label: 'Failed',
+              cls: 'bg-[#D94B45]/12 text-[#B02E29] border-[#D94B45]/30',
+              dot: 'bg-[#D94B45]',
+            }
+          : rawStatus === 'REFUNDED'
+            ? {
+                label: 'Refunded',
+                cls: 'bg-[#EAF2EF] text-[#52615B] border-[#A3B197]/60',
+                dot: 'bg-[#52615B]',
+              }
+            : rawStatus === 'CANCELLED'
+              ? {
+                  label: 'Cancelled',
+                  cls: 'bg-[#EAF2EF] text-[#52615B] border-[#A3B197]/60',
+                  dot: 'bg-[#52615B]',
+                }
+              : {
+                  label: 'Unpaid',
+                  cls: 'bg-[#E99A35]/14 text-[#8F5306] border-[#E99A35]/35',
+                  dot: 'bg-[#8F5306]',
+                }
 
     return (
       <div className="flex items-center w-full h-full">
-        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${isPaid
-            ? 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30'
-            : 'bg-[#D94B45]/12 text-[#D94B45] border-[#D94B45]/30'
-          }`}>
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${isPaid ? 'bg-[#23865A]' : 'bg-[#D94B45]'}`}
-          />
-          {isPaid ? 'Paid' : 'Unpaid'}
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${badge.cls}`}>
+          <span className={`h-1.5 w-1.5 rounded-full ${badge.dot}`} />
+          {badge.label}
         </span>
       </div>
     )
@@ -444,7 +467,7 @@ export default function OrdersPage() {
                 }
               }}
               disabled={updatingOrderId !== null}
-              className={`appearance-none cursor-pointer text-xs font-bold px-3 py-1.5 pr-7 rounded-full border shadow-xs transition-all outline-none focus:ring-2 focus:ring-[#D5E24A] disabled:opacity-50 ${STATUS_BADGE_STYLE[order.status] ??
+              className={`appearance-none cursor-pointer text-xs font-bold px-3 py-1.5 pr-7 rounded-full border shadow-xs transition-colors outline-none focus:ring-2 focus:ring-[#D5E24A] disabled:opacity-50 ${STATUS_BADGE_STYLE[order.status] ??
                 'bg-[#EAF2EF] text-[#263431] border-[#A3B197]'
                 }`}
               title="Click to update order status"
@@ -602,89 +625,51 @@ export default function OrdersPage() {
     [showFloatingFilters]
   )
 
-  return (
-    <div className="min-h-screen bg-[#D0DDD4]">
-      <Header title="Order Management" onMenuClick={() => setDrawerOpen(true)} />
+    return (
+      <div className="min-h-screen">
+        <Header title="Order Management" onMenuClick={() => setDrawerOpen(true)} />
 
-      {/* Floating Status Notification Toast */}
-      {toast && (
-        <div
-          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl text-sm font-medium border animate-in slide-in-from-bottom duration-200 ${toast.type === 'success'
-              ? 'bg-[#101817] text-white border-[#D5E24A]/60 shadow-[#101817]/20'
-              : 'bg-[#D94B45] text-white border-[#D94B45] shadow-[#D94B45]/20'
-            }`}
-        >
-          {toast.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-[#D5E24A] shrink-0" />
-          ) : (
-            <AlertCircle className="w-4 h-4 text-white shrink-0" />
-          )}
-          <span>{toast.message}</span>
-        </div>
-      )}
+        <div className="p-4 sm:p-6 lg:p-7 space-y-6">
+          {/* Page Top Header & Tab Navigation */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className={`${microgrammaBold.className} text-xl font-bold text-[#1E2B28] tracking-tight`}>
+                Orders Management
+              </h2>
+              <p className="text-[13px] text-[#52615B] mt-1">
+                Analyze monthly order volumes, fulfillment velocity, and manage live customer orders
+              </p>
+            </div>
 
-      <div className="p-4 sm:p-6 space-y-6">
-        {/* Page Top Header & Tab Navigation */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className={`${microgrammaBold.className} text-[1.375rem] font-bold text-[#2A2720] tracking-tight`}>
-              Orders Management
-            </h2>
-            <p className="text-xs text-[#78857F] font-medium mt-0.5">
-              Analyze monthly order volumes, fulfillment velocity, and manage live customer orders
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-            <button
-              type="button"
-              onClick={handleRefresh}
-              disabled={isRefreshing}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#A3B197] bg-white text-xs font-semibold text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-60 transition-colors"
-              title="Refresh orders directly from database"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-              <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
-            </button>
-
-            {/* Two-Tab Switcher */}
-            <div className="flex items-center bg-[#EAF2EF] border border-[#A3B197]/60 p-1.5 rounded-2xl text-xs font-semibold gap-1">
-            <button
-              onClick={() => setMainTab('overview')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all ${
-                mainTab === 'overview'
-                  ? 'bg-[#101817] text-[#D5E24A] shadow-xs font-bold'
-                  : 'text-[#263431]/80 hover:text-[#2A2720] hover:bg-white/70'
-              }`}
-            >
-              <BarChart3 className="h-4 w-4" />
-              <span>Orders Overview</span>
-            </button>
-
-            <button
-              onClick={() => setMainTab('table')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all ${
-                mainTab === 'table'
-                  ? 'bg-[#101817] text-[#D5E24A] shadow-xs font-bold'
-                  : 'text-[#263431]/80 hover:text-[#2A2720] hover:bg-white/70'
-              }`}
-            >
-              <TableIcon className="h-4 w-4" />
-              <span>Orders Table</span>
-              <span
-                className={`text-[0.625rem] px-2 py-0.5 rounded-full font-bold font-mono ${
-                  mainTab === 'table'
-                    ? 'bg-[#D5E24A] text-[#2A2720]'
-                    : 'bg-white text-[#2A2720] border border-[#A3B197]/50'
-                }`}
+            <div className="flex items-center gap-2.5 self-start sm:self-auto flex-wrap">
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-10"
+                onClick={handleRefresh}
+                disabled={isRefreshing}
+                title="Refresh orders directly from database"
               >
-                {isLoading ? '—' : (data?.total ?? data?.orders?.length ?? 0)}
-              </span>
-            </button>
-          </div>
-          </div>
-        </div>
+                <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+              </Button>
 
+              <Tabs
+                layoutId="orders-main-tabs"
+                value={mainTab}
+                onChange={(v) => setMainTab(v)}
+                options={[
+                  { id: 'overview', label: 'Orders Overview', icon: <BarChart3 className="h-4 w-4" /> },
+                  {
+                    id: 'table',
+                    label: 'Orders Table',
+                    icon: <TableIcon className="h-4 w-4" />,
+                    count: isLoading ? undefined : (data?.total ?? data?.orders?.length ?? 0),
+                  },
+                ]}
+              />
+            </div>
+          </div>
         {/* TAB 1: Orders Overview */}
         {mainTab === 'overview' && (
           <div className="animate-in fade-in duration-200">
@@ -735,124 +720,75 @@ export default function OrdersPage() {
             </div>
 
             {/* Filter tabs + search row */}
-            <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-5 shadow-xs space-y-4">
-              {/* Scoped CSS enforcing vertical Y-axis centering */}
-              <style>{`
-                .ag-grid-orders .ag-cell {
-                  display: flex !important;
-                  align-items: center !important;
-                }
-                .ag-grid-orders .ag-cell-wrapper {
-                  display: flex !important;
-                  align-items: center !important;
-                  height: 100% !important;
-                  width: 100% !important;
-                }
-                .ag-grid-orders .ag-cell-value {
-                  display: flex !important;
-                  align-items: center !important;
-                  height: 100% !important;
-                  width: 100% !important;
-                }
-                .ag-grid-orders .ag-react-container {
-                  display: flex !important;
-                  align-items: center !important;
-                  height: 100% !important;
-                  width: 100% !important;
-                }
-                .ag-grid-orders .ag-header-cell-label {
-                  display: flex !important;
-                  align-items: center !important;
-                  height: 100% !important;
-                }
-              `}</style>
-
+            <div className="bg-white border border-[#A3B197]/55 rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,23,0.04),0_8px_24px_-16px_rgba(16,24,23,0.14)] space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-3">
-                <div className="flex bg-[#EAF2EF] border border-[#A3B197]/50 rounded-lg p-1 text-xs sm:text-sm overflow-x-auto max-w-full gap-0.5">
-                  {TABS.map((tab) => (
-                    <button
-                      key={tab.key}
-                      onClick={() => {
-                        setActiveTab(tab.key)
-                      }}
-                      className={`px-3 py-1.5 rounded-md font-medium transition-colors whitespace-nowrap ${
-                        activeTab === tab.key ? 'bg-[#101817] text-[#D5E24A] shadow-sm font-semibold' : 'text-[#263431]/75 hover:text-[#2A2720]'
-                      }`}
-                    >
-                      {tab.label} ({tabCounts[tab.key] ?? 0})
-                    </button>
-                  ))}
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="relative">
-                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#78857F]" />
-                    <input
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search order ID, item, buyer..."
-                      className="pl-8 pr-2 py-1.5 rounded-lg bg-[#EAF2EF]/60 border border-[#A3B197] text-xs text-[#263431] placeholder:text-[#78857F] outline-none w-48 sm:w-60 focus:bg-white focus:border-[#2A2720] transition-all"
-                    />
-                  </div>
+                <Tabs
+                  layoutId="orders-status-tabs"
+                  value={activeTab}
+                  onChange={(t) => setActiveTab(t)}
+                  options={TABS.map((tab) => ({
+                    id: tab.key,
+                    label: tab.label,
+                    count: tabCounts[tab.key] ?? 0,
+                  }))}
+                />
+                <div className="flex items-center gap-2 flex-wrap">
+                  <SearchInput
+                    value={searchQuery}
+                    onChange={setSearchQuery}
+                    placeholder="Search order ID, item, buyer..."
+                    containerClassName="w-56 sm:w-64"
+                  />
 
-                  <button
+                  <Button
+                    variant={showFloatingFilters ? 'accent' : 'outline'}
+                    size="sm"
+                    className="h-10"
                     onClick={() => setShowFloatingFilters((prev) => !prev)}
-                    className={`p-2 rounded-lg border border-[#A3B197] text-[#2A2720] hover:bg-[#EAF2EF] transition-colors ${
-                      showFloatingFilters ? 'bg-[#D5E24A]/40 border-[#2A2720]' : 'bg-white'
-                    }`}
                     title="Toggle column filters"
-                    type="button"
                   >
                     <Filter className="h-4 w-4" />
-                  </button>
+                    <span className="hidden sm:inline">Filters</span>
+                  </Button>
 
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-10"
                     onClick={handleExportCsv}
                     disabled={!filteredOrders.length}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#A3B197] text-xs font-medium text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-50 transition-colors"
                     title="Export orders to CSV"
-                    type="button"
                   >
-                    <Download className="h-3.5 w-3.5" />
+                    <Download className="h-4 w-4" />
                     CSV
-                  </button>
+                  </Button>
                 </div>
               </div>
 
               {/* AG Grid */}
               <div
-                className="ag-grid-orders w-full min-w-0 rounded-xl overflow-hidden border border-[#A3B197]/60"
-                style={{ height: '540px' }}
+                className="obpark-grid w-full min-w-0 rounded-xl overflow-hidden border border-[#A3B197]/55"
+                style={{ height: '560px' }}
               >
-                <style jsx global>{`
-                  .ag-grid-orders .ag-cell,
-                  .ag-grid-orders .ag-cell-wrapper,
-                  .ag-grid-orders .ag-cell-value,
-                  .ag-grid-orders .ag-react-container,
-                  .ag-grid-orders .ag-header-cell-label {
-                    display: flex !important;
-                    align-items: center !important;
-                    height: 100% !important;
-                  }
-                `}</style>
                 <AgGridReact<AdminOrder>
                   ref={gridRef}
                   theme={obparkGridTheme}
                   rowData={filteredOrders}
                   columnDefs={colDefs}
                   defaultColDef={defaultColDef}
-                  autoSizeStrategy={{ type: 'fitGridWidth', defaultMinWidth: 75 }}
+                  autoSizeStrategy={{ type: 'fitGridWidth', defaultMinWidth: 80 }}
                   onGridReady={(params) => params.api.sizeColumnsToFit()}
                   quickFilterText={searchQuery}
                   pagination={true}
                   paginationPageSize={10}
                   paginationPageSizeSelector={[10, 20, 50, 100]}
-                  rowHeight={52}
-                  headerHeight={36}
+                  rowHeight={54}
+                  headerHeight={42}
                   loading={isLoading}
                   animateRows={true}
                   enableCellTextSelection={true}
-                  overlayNoRowsTemplate="<div class='p-8 text-center text-[#78857F] text-sm'>No orders found</div>"
-                  overlayLoadingTemplate="<div class='p-8 text-center text-[#2A2720] text-sm font-medium'>Loading orders...</div>"
+                  overlayNoRowsTemplate="<div class='p-8 text-center text-[#52615B] text-sm'>No orders found</div>"
+                  overlayLoadingTemplate="<div class='p-8 text-center text-[#1E2B28] text-sm font-medium'>Loading orders...</div>"
                 />
               </div>
             </div>

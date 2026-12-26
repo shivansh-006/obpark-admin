@@ -5,6 +5,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { UserPlus, Loader2, CheckCircle2, AlertCircle, Shield, Users, Trash2, Power } from 'lucide-react'
 import { api } from '@/lib/api'
 import { microgrammaBold } from '@/lib/fonts'
+import { dialog } from '@/lib/dialog'
+import { toast } from '@/lib/toast'
 
 interface AdminAccount {
   id: string
@@ -51,10 +53,9 @@ export function AddAdminCard({ currentUserRole, currentUserId }: AddAdminCardPro
       setEmail('')
       setPassword('')
       queryClient.invalidateQueries({ queryKey: ['admin', 'list'] })
-      setFeedback({
-        type: 'success',
-        text: res?.message || 'Admin account created successfully.',
-      })
+      const msg = res?.message || 'Admin account created successfully.'
+      toast.success(msg)
+      setFeedback({ type: 'success', text: msg })
       setTimeout(() => setFeedback(null), 4000)
     },
     onError: (err: any) => {
@@ -72,10 +73,9 @@ export function AddAdminCard({ currentUserRole, currentUserId }: AddAdminCardPro
     },
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'list'] })
-      setFeedback({
-        type: 'success',
-        text: res?.message || 'Admin account deleted successfully.',
-      })
+      const msg = res?.message || 'Admin account deleted successfully.'
+      toast.success(msg)
+      setFeedback({ type: 'success', text: msg })
       setTimeout(() => setFeedback(null), 4000)
     },
     onError: (err: any) => {
@@ -97,10 +97,9 @@ export function AddAdminCard({ currentUserRole, currentUserId }: AddAdminCardPro
     },
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'list'] })
-      setFeedback({
-        type: 'success',
-        text: res?.message || 'Admin status updated successfully.',
-      })
+      const msg = res?.message || 'Admin status updated successfully.'
+      toast.success(msg)
+      setFeedback({ type: 'success', text: msg })
       setTimeout(() => setFeedback(null), 4000)
     },
     onError: (err: any) => {
@@ -112,11 +111,16 @@ export function AddAdminCard({ currentUserRole, currentUserId }: AddAdminCardPro
     onSettled: () => setTogglingId(null),
   })
 
-  const handleDelete = (admin: AdminAccount) => {
+  const handleDelete = async (admin: AdminAccount) => {
     if (admin.id === currentUserId) return
-    if (!window.confirm(`Delete admin account "${admin.name || admin.email}"? This action cannot be undone.`)) {
-      return
-    }
+    const ok = await dialog.confirm({
+      title: 'Delete Admin Account',
+      message: `Delete admin account "${admin.name || admin.email}"? This action cannot be undone.`,
+      confirmText: 'Delete Admin',
+      cancelText: 'Cancel',
+      variant: 'danger',
+    })
+    if (!ok) return
     setFeedback(null)
     deleteAdmin.mutate(admin.id)
   }
@@ -136,7 +140,7 @@ export function AddAdminCard({ currentUserRole, currentUserId }: AddAdminCardPro
   return (
     <div className="space-y-6">
       {canCreateAdmin && (
-        <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-6 shadow-xs space-y-4">
+        <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/85 ring-1 ring-[#101817]/[0.06] rounded-2xl p-6 shadow-xs space-y-4">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[#101817] text-[#D5E24A] flex items-center justify-center shrink-0">
               <UserPlus className="w-4 h-4" />
@@ -145,7 +149,7 @@ export function AddAdminCard({ currentUserRole, currentUserId }: AddAdminCardPro
               <h3 className={`text-sm font-bold text-[#2A2720] ${microgrammaBold.className}`}>
                 Create Admin Account
               </h3>
-              <p className="text-xs text-[#78857F]">
+              <p className="text-xs text-[#52615B]">
                 Provision a new OBPark administrator with console access.
               </p>
             </div>
@@ -222,7 +226,7 @@ export function AddAdminCard({ currentUserRole, currentUserId }: AddAdminCardPro
         </div>
       )}
 
-      <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-6 shadow-xs space-y-4">
+      <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/85 ring-1 ring-[#101817]/[0.06] rounded-2xl p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[#EAF2EF] text-[#2A2720] flex items-center justify-center shrink-0">
@@ -232,20 +236,20 @@ export function AddAdminCard({ currentUserRole, currentUserId }: AddAdminCardPro
               <h3 className={`text-sm font-bold text-[#2A2720] ${microgrammaBold.className}`}>
                 Admin Accounts
               </h3>
-              <p className="text-xs text-[#78857F]">
+              <p className="text-xs text-[#52615B]">
                 Active administrators with console access.
               </p>
             </div>
           </div>
-          <span className="text-xs font-semibold text-[#78857F]">
+          <span className="text-xs font-semibold text-[#52615B]">
             {admins.length} {admins.length === 1 ? 'account' : 'accounts'}
           </span>
         </div>
 
         {adminsLoading ? (
-          <div className="text-xs text-[#78857F] py-4">Loading admin accounts...</div>
+          <div className="text-xs text-[#52615B] py-4">Loading admin accounts...</div>
         ) : admins.length === 0 ? (
-          <div className="text-xs text-[#78857F] py-4">No admin accounts found.</div>
+          <div className="text-xs text-[#52615B] py-4">No admin accounts found.</div>
         ) : (
           <div className="divide-y divide-[#A3B197]/30 border border-[#A3B197]/40 rounded-xl overflow-hidden">
             {admins.map((admin) => (
@@ -257,7 +261,7 @@ export function AddAdminCard({ currentUserRole, currentUserId }: AddAdminCardPro
                   <p className="text-xs font-semibold text-[#2A2720] truncate">
                     {admin.name || 'Admin User'}
                   </p>
-                  <p className="text-xs text-[#78857F] truncate">{admin.email}</p>
+                  <p className="text-xs text-[#52615B] truncate">{admin.email}</p>
                 </div>
                 <div className="flex items-center gap-2.5 shrink-0 flex-wrap justify-end">
                   <span
@@ -279,7 +283,7 @@ export function AddAdminCard({ currentUserRole, currentUserId }: AddAdminCardPro
                     {admin.role}
                   </span>
                   {admin.createdAt && (
-                    <span className="text-[11px] text-[#78857F]">
+                    <span className="text-[11px] text-[#52615B]">
                       {new Date(admin.createdAt).toLocaleDateString('en-IN')}
                     </span>
                   )}
@@ -298,10 +302,10 @@ export function AddAdminCard({ currentUserRole, currentUserId }: AddAdminCardPro
                           ? 'Activate admin (allow login)'
                           : 'Deactivate admin (block login)'
                       }
-                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors disabled:opacity-50 ${
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors disabled:opacity-50 cursor-pointer ${
                         admin.isActive === false
-                          ? 'text-[#23865A] hover:bg-[#23865A]/10 border-[#23865A]/30'
-                          : 'text-[#E99A35] hover:bg-[#E99A35]/10 border-[#E99A35]/30'
+                          ? 'text-[#1B6A47] hover:bg-[#23865A]/10 border-[#23865A]/30'
+                          : 'text-[#8F5306] hover:bg-[#E99A35]/12 border-[#E99A35]/35'
                       }`}
                     >
                       {togglingId === admin.id ? (
@@ -329,7 +333,7 @@ export function AddAdminCard({ currentUserRole, currentUserId }: AddAdminCardPro
                     </button>
                   )}
                   {admin.id === currentUserId && (
-                    <span className="text-[10px] font-semibold text-[#78857F] px-2 py-0.5 rounded-full bg-[#EAF2EF]">
+                    <span className="text-xs font-semibold text-[#52615B] px-2.5 py-0.5 rounded-full bg-[#EAF2EF]">
                       You
                     </span>
                   )}

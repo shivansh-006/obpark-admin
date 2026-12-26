@@ -21,7 +21,6 @@ export class ProfileController {
       firstName?: string;
       lastName?: string;
       phone?: string;
-      email?: string;
       dob?: string;
       location?: string;
       avatarUrl?: string;

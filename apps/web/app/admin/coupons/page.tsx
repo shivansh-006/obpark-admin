@@ -201,7 +201,7 @@ export default function CouponsPage() {
     if (!c) return null
     const text = c.minOrderValue ? `₹${Number(c.minOrderValue).toLocaleString('en-IN')}` : '—'
     return (
-      <div className="flex items-center w-full h-full text-[#78857F] font-mono text-sm">
+      <div className="flex items-center w-full h-full text-[#52615B] font-mono text-sm">
         {text}
       </div>
     )
@@ -223,7 +223,7 @@ export default function CouponsPage() {
     if (!c) return null
     const text = c.expiresAt ? new Date(c.expiresAt).toLocaleDateString('en-IN') : 'Never'
     return (
-      <div className="flex items-center w-full h-full text-[#78857F] text-xs font-mono">
+      <div className="flex items-center w-full h-full text-[#52615B] text-xs font-mono">
         {text}
       </div>
     )
@@ -235,7 +235,7 @@ export default function CouponsPage() {
     const expired = isExpired(c)
     const dotColor = expired ? 'bg-[#78857F]' : c.isActive ? 'bg-[#23865A]' : 'bg-[#D94B45]'
     const badgeStyle = expired
-      ? 'bg-[#EAF2EF] text-[#78857F] border-[#A3B197]/60'
+      ? 'bg-[#EAF2EF] text-[#52615B] border-[#A3B197]/60'
       : c.isActive
       ? 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30'
       : 'bg-[#D94B45]/12 text-[#D94B45] border-[#D94B45]/30'
@@ -277,7 +277,7 @@ export default function CouponsPage() {
             disabled={deleteCoupon.isPending}
             title="Delete coupon"
             aria-label={`Delete coupon ${c.code}`}
-            className="p-1.5 text-[#78857F] hover:text-[#D94B45] hover:bg-[#D94B45]/10 rounded-lg transition-colors disabled:opacity-40"
+            className="p-1.5 text-[#52615B] hover:text-[#D94B45] hover:bg-[#D94B45]/10 rounded-lg transition-colors disabled:opacity-40"
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -388,7 +388,7 @@ export default function CouponsPage() {
   )
 
   return (
-    <div className="min-h-screen bg-[#D0DDD4]">
+    <div className="min-h-screen">
       <Header title="Coupons" onMenuClick={() => setDrawerOpen(true)} />
 
       <div className="p-6 space-y-6">
@@ -399,7 +399,7 @@ export default function CouponsPage() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowForm(true)}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] transition-all shadow-xs"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] transition-colors shadow-xs"
             >
               <Plus className="h-4 w-4" />
               <span>Add Coupon</span>
@@ -442,45 +442,14 @@ export default function CouponsPage() {
         </div>
 
         {/* Filter tabs + table */}
-        <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-5 shadow-xs space-y-4">
-          {/* Scoped CSS enforcing vertical Y-axis centering */}
-          <style>{`
-            .ag-grid-coupons .ag-cell {
-              display: flex !important;
-              align-items: center !important;
-            }
-            .ag-grid-coupons .ag-cell-wrapper {
-              display: flex !important;
-              align-items: center !important;
-              height: 100% !important;
-              width: 100% !important;
-            }
-            .ag-grid-coupons .ag-cell-value {
-              display: flex !important;
-              align-items: center !important;
-              height: 100% !important;
-              width: 100% !important;
-            }
-            .ag-grid-coupons .ag-react-container {
-              display: flex !important;
-              align-items: center !important;
-              height: 100% !important;
-              width: 100% !important;
-            }
-            .ag-grid-coupons .ag-header-cell-label {
-              display: flex !important;
-              align-items: center !important;
-              height: 100% !important;
-            }
-          `}</style>
-
+        <div className="bg-white border border-[#A3B197]/55 rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,23,0.04),0_8px_24px_-16px_rgba(16,24,23,0.14)] space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="flex bg-[#EAF2EF] border border-[#A3B197]/60 rounded-2xl p-1.5 text-xs font-semibold overflow-x-auto gap-1">
               {TABS.map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
                     activeTab === tab ? 'bg-[#101817] text-[#D5E24A] shadow-xs' : 'text-[#263431]/80 hover:text-[#2A2720] hover:bg-white/70'
                   }`}
                 >
@@ -490,12 +459,12 @@ export default function CouponsPage() {
             </div>
             <div className="flex items-center gap-2">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#78857F]" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#52615B]" />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search coupon code..."
-                  className="pl-9 pr-3 py-2 rounded-xl bg-white border border-[#A3B197] text-xs text-[#263431] placeholder:text-[#78857F] outline-none w-48 focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50"
+                  className="pl-9 pr-3 py-2 rounded-xl bg-white border border-[#A3B197] text-xs text-[#263431] placeholder:text-[#52615B] outline-none w-48 focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/50"
                 />
               </div>
 
@@ -544,7 +513,7 @@ export default function CouponsPage() {
               loading={isLoading}
               animateRows={true}
               enableCellTextSelection={true}
-              overlayNoRowsTemplate="<div class='p-8 text-center text-[#78857F] text-sm'>No coupons found</div>"
+              overlayNoRowsTemplate="<div class='p-8 text-center text-[#52615B] text-sm'>No coupons found</div>"
               overlayLoadingTemplate="<div class='p-8 text-center text-[#2A2720] text-sm font-medium'>Loading coupons...</div>"
             />
           </div>
@@ -555,7 +524,7 @@ export default function CouponsPage() {
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-[#101817]/60 backdrop-blur-xs" onClick={() => setShowForm(false)} />
-          <div className="relative w-full max-w-md bg-white border border-[#A3B197]/60 rounded-2xl p-6 space-y-5 shadow-xl z-10 animate-in zoom-in-95 duration-200">
+          <div className="relative w-full max-w-md bg-white/80 backdrop-blur-2xl backdrop-saturate-150 border border-white/90 ring-1 ring-[#101817]/[0.08] rounded-2xl p-6 space-y-5 shadow-xl z-10 animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between">
               <h2 className={`${microgrammaBold.className} font-bold text-lg text-[#2A2720]`}>
                 Create Coupon
@@ -563,7 +532,7 @@ export default function CouponsPage() {
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="p-1 text-[#78857F] hover:text-[#2A2720] rounded-lg hover:bg-[#EAF2EF]"
+                className="p-1 text-[#52615B] hover:text-[#2A2720] rounded-lg hover:bg-[#EAF2EF]"
               >
                 <X className="h-5 w-5" />
               </button>

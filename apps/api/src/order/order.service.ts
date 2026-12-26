@@ -1,4 +1,9 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { OrderInvoicePdfService } from './order-invoice-pdf.service';
@@ -86,7 +91,6 @@ export class OrderService {
           payments: {
             select: { status: true, amount: true, gateway: true, createdAt: true },
             orderBy: { createdAt: 'desc' },
-            take: 1,
           },
         },
       }),
@@ -102,6 +106,10 @@ export class OrderService {
       // Read shipping address ONLY from the Order table (no fallback to user profile/saved addresses)
       const shippingAddress = normalizeShippingAddress(o.shippingAddress);
 
+      // Prefer a successful payment record if multiple payment attempts exist
+      const effectivePayment =
+        o.payments.find((p) => p.status === 'SUCCESS') || o.payments[0] || null;
+
       return {
         id: o.id,
         orderNumber: o.orderNumber,
@@ -116,8 +124,14 @@ export class OrderService {
         status: o.status,
         shippingAddress,
         items: o.items,
-        paymentStatus: o.payments[0]?.status || 'PENDING',
-        payment: o.payments[0] ? { status: o.payments[0].status } : null,
+        paymentStatus: effectivePayment?.status || 'PENDING',
+        payment: effectivePayment
+          ? {
+              status: effectivePayment.status,
+              gateway: effectivePayment.gateway,
+              amount: Number(effectivePayment.amount),
+            }
+          : null,
         createdAt: o.createdAt,
       };
     });
@@ -168,7 +182,6 @@ export class OrderService {
         items: true,
         payments: {
           orderBy: { createdAt: 'desc' },
-          take: 1,
         },
       },
     });
@@ -250,7 +263,9 @@ export class OrderService {
       'Customer';
 
     const invoiceNumber = `INV-${order.orderNumber.replace(/[^A-Za-z0-9_-]/g, '')}`;
-    const latestPayment = order.payments?.[0];
+    const latestPayment =
+      order.payments?.find((p) => p.status === 'SUCCESS') ||
+      order.payments?.[0];
 
     const buffer = await this.orderInvoicePdfService.generatePdfBuffer({
       orderNumber: order.orderNumber,
@@ -299,12 +314,51 @@ export class OrderService {
   }
 
   async updateStatus(orderId: string, status: OrderStatus | string) {
+    const existing = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      include: {
+        payments: {
+          orderBy: { createdAt: 'desc' },
+          select: { status: true },
+        },
+      },
+    });
+    if (!existing) {
+      throw new NotFoundException(`Order ${orderId} not found`);
+    }
+
+    const nextStatus = status as OrderStatus;
+    const fulfillmentStatuses: OrderStatus[] = [
+      OrderStatus.CONFIRMED,
+      OrderStatus.PROCESSING,
+      OrderStatus.PARTIALLY_SHIPPED,
+      OrderStatus.SHIPPED,
+      OrderStatus.DELIVERED,
+    ];
+
+    // Prevent confirming/fulfilling an unpaid PENDING order without a SUCCESS payment
+    const hasPaidPayment = existing.payments.some((p) => p.status === 'SUCCESS');
+    if (
+      existing.status === OrderStatus.PENDING &&
+      fulfillmentStatuses.includes(nextStatus) &&
+      Number(existing.totalAmount) > 0 &&
+      !hasPaidPayment
+    ) {
+      const latestPaymentStatus = existing.payments[0]?.status || 'PENDING';
+      throw new BadRequestException(
+        `Cannot update unpaid order #${existing.orderNumber} to ${nextStatus} while payment status is ${latestPaymentStatus}.`,
+      );
+    }
+
     const updated = await this.prisma.order.update({
       where: { id: orderId },
-      data: { status: status as OrderStatus },
+      data: { status: nextStatus },
     });
 
-    if (status === OrderStatus.CONFIRMED || status === 'CONFIRMED') {
+    if (
+      nextStatus === OrderStatus.CONFIRMED ||
+      nextStatus === OrderStatus.PROCESSING
+    ) {
       this.processOrderFulfillment(orderId).catch((err) => {
         this.logger.error(
           `Error processing vendor fulfillment for order ${orderId}: ${err.message}`,

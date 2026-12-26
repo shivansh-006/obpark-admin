@@ -57,7 +57,6 @@ export class ProfileService {
       firstName?: string;
       lastName?: string;
       phone?: string;
-      email?: string;
       dob?: string;
       location?: string;
       avatarUrl?: string;
@@ -83,7 +82,6 @@ export class ProfileService {
         lastName: newLast,
         name,
         phone: dto.phone ?? user.phone,
-        email: dto.email ?? user.email,
       },
     });
 
@@ -101,18 +99,13 @@ export class ProfileService {
 
     try {
       if (updated.email) {
-        const existingUsers =
-          (await this.prisma.users.findFirst({
-            where: { email: user.email },
-          })) ||
-          (await this.prisma.users.findFirst({
-            where: { email: updated.email },
-          }));
+        const existingUsers = await this.prisma.users.findFirst({
+          where: { email: updated.email },
+        });
         if (existingUsers) {
           await this.prisma.users.update({
             where: { id: existingUsers.id },
             data: {
-              email: updated.email,
               firstName: newFirst,
               lastName: newLast,
               phoneNumber: dto.phone ?? user.phone,

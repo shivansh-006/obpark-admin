@@ -250,7 +250,7 @@ export function AddProductForm() {
           <h2 className={`${microgrammaBold.className} text-[1.375rem] font-bold text-[#2A2720]`}>
             Add New Product
           </h2>
-          <p className="text-xs text-[#78857F] mt-0.5">
+          <p className="text-xs text-[#52615B] mt-0.5">
             Structured to match the exact OBPARK website card & product detail layout, with dynamic GST and HSN compliance.
           </p>
         </div>
@@ -268,7 +268,7 @@ export function AddProductForm() {
           <button
             onClick={handlePublish}
             disabled={createProduct.isPending || !canPublish}
-            className="px-5 py-2.5 rounded-lg text-sm text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] font-bold disabled:opacity-50 flex items-center gap-2 transition-all shadow-xs"
+            className="px-5 py-2.5 rounded-lg text-sm text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] font-bold disabled:opacity-50 flex items-center gap-2 transition-colors shadow-xs"
           >
             {createProduct.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
             {createProduct.isPending ? 'Publishing...' : 'Publish Product'}
@@ -292,7 +292,7 @@ export function AddProductForm() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="space-y-6">
           {/* Basic Details */}
-          <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-6 space-y-4 shadow-xs">
+          <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/85 ring-1 ring-[#101817]/[0.06] rounded-2xl p-6 space-y-4 shadow-xs">
             <h3 className={`${microgrammaBold.className} text-[1rem] font-semibold text-[#2A2720]`}>
               Basic Details & Storefront Titles
             </h3>
@@ -306,7 +306,7 @@ export function AddProductForm() {
                   placeholder="e.g. Motorcycle Gear Shifter"
                   className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]"
                 />
-                <p className="text-[0.6875rem] text-[#78857F] mt-1">Shown on shop cards & main hero title (keep 2–6 words).</p>
+                <p className="text-[0.6875rem] text-[#52615B] mt-1">Shown on shop cards & main hero title (keep 2–6 words).</p>
               </div>
 
               <div>
@@ -320,7 +320,7 @@ export function AddProductForm() {
                   placeholder="e.g. motorcycle-gear-shifter"
                   className="w-full px-3 py-2 rounded-lg border border-[#A3B197] text-sm text-[#263431] outline-none font-mono text-xs focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]"
                 />
-                <p className="text-[0.6875rem] text-[#78857F] mt-1">Auto-generated SEO slug matching OBPARK catalog.</p>
+                <p className="text-[0.6875rem] text-[#52615B] mt-1">Auto-generated SEO slug matching OBPARK catalog.</p>
               </div>
             </div>
 
@@ -328,7 +328,7 @@ export function AddProductForm() {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-sm font-semibold text-[#263431] block">Display Heading (Above Title)</label>
-                  <span className={`text-[10px] font-mono ${previewHeadingTooLong ? 'text-[#E99A35] font-bold' : 'text-[#78857F]'}`}>
+                  <span className={`text-xs font-mono ${previewHeadingTooLong ? 'text-[#8F5306] font-bold' : 'text-[#52615B]'}`}>
                     {form.productHeading.trim().length}/65
                   </span>
                 </div>
@@ -341,12 +341,12 @@ export function AddProductForm() {
                   }`}
                 />
                 {previewHeadingTooLong ? (
-                  <p className="text-[0.6875rem] text-[#E99A35] mt-1 flex items-center gap-1">
+                  <p className="text-[0.6875rem] text-[#8F5306] mt-1 flex items-center gap-1">
                     <AlertTriangle className="h-3 w-3 shrink-0" />
                     Long headings wrap on 24px header; keep under 65 chars like seeded products.
                   </p>
                 ) : (
-                  <p className="text-[0.6875rem] text-[#78857F] mt-1">Defaults to &ldquo;Premium Product Name&rdquo; if blank.</p>
+                  <p className="text-[0.6875rem] text-[#52615B] mt-1">Defaults to &ldquo;Premium Product Name&rdquo; if blank.</p>
                 )}
               </div>
 
@@ -401,7 +401,7 @@ export function AddProductForm() {
                   )
                 )}
               </div>
-              <p className="text-[0.6875rem] text-[#78857F] mt-1">
+              <p className="text-[0.6875rem] text-[#52615B] mt-1">
                 Matches the 4 white feature pills on OBPARK product pages. Tip: pasting comma/semicolon text into Pill 1 auto-splits into all 4 boxes.
               </p>
             </div>
@@ -430,7 +430,7 @@ export function AddProductForm() {
           </div>
 
           {/* Pricing, HSN & Dynamic Tax */}
-          <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-6 space-y-4 shadow-xs">
+          <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/85 ring-1 ring-[#101817]/[0.06] rounded-2xl p-6 space-y-4 shadow-xs">
             <h3 className={`${microgrammaBold.className} text-[1rem] font-semibold text-[#2A2720]`}>
               Pricing & HSN Tax
             </h3>
@@ -439,7 +439,7 @@ export function AddProductForm() {
               <div>
                 <label className="text-sm font-semibold text-[#263431] mb-1.5 block">Base Cost (Without GST) *</label>
                 <div className="flex items-center border border-[#A3B197] rounded-lg overflow-hidden focus-within:border-[#2A2720] focus-within:ring-2 focus-within:ring-[#D5E24A]">
-                  <span className="px-3 text-sm text-[#78857F] bg-[#EAF2EF] border-r border-[#A3B197]/60">₹</span>
+                  <span className="px-3 text-sm text-[#52615B] bg-[#EAF2EF] border-r border-[#A3B197]/60">₹</span>
                   <input
                     type="number"
                     step="0.01"
@@ -463,11 +463,11 @@ export function AddProductForm() {
 
             {/* Live Calculation Preview Box */}
             <div className="rounded-xl border bg-[#EAF2EF] p-4 border-[#A3B197]">
-              <div className="flex items-center justify-between text-xs text-[#78857F] mb-2">
+              <div className="flex items-center justify-between text-xs text-[#52615B] mb-2">
                 <span>Base Cost:</span>
                 <span className="font-semibold text-[#263431] font-mono">₹{calculations.cost.toFixed(2)}</span>
               </div>
-              <div className="flex items-center justify-between text-xs text-[#78857F] mb-2">
+              <div className="flex items-center justify-between text-xs text-[#52615B] mb-2">
                 <span>Applicable GST Rate ({selectedGstRate}%):</span>
                 <span className="font-semibold text-[#23865A] font-mono">+ ₹{calculations.gstAmount.toFixed(2)}</span>
               </div>
@@ -515,13 +515,13 @@ export function AddProductForm() {
 
         <div className="space-y-6">
           {/* Upload Product Images */}
-          <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-6 space-y-4 shadow-xs">
+          <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/85 ring-1 ring-[#101817]/[0.06] rounded-2xl p-6 space-y-4 shadow-xs">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h3 className={`${microgrammaBold.className} text-[1rem] font-semibold text-[#2A2720]`}>
                   Product Images ({images.length})
                 </h3>
-                <p className="text-xs text-[#78857F]">
+                <p className="text-xs text-[#52615B]">
                   1:1 square images work best (4–6 recommended). AVIF/WebP auto-convert to crisp JPEG.
                 </p>
               </div>
@@ -552,14 +552,14 @@ export function AddProductForm() {
               </div>
             ) : (
               <div
-                className="border border-dashed border-[#A3B197] rounded-xl h-56 flex flex-col items-center justify-center text-[#78857F] text-sm bg-[#EAF2EF]/60 cursor-pointer hover:bg-[#EAF2EF] transition-colors gap-2"
+                className="border border-dashed border-[#A3B197] rounded-xl h-56 flex flex-col items-center justify-center text-[#52615B] text-sm bg-[#EAF2EF]/60 cursor-pointer hover:bg-[#EAF2EF] transition-colors gap-2"
                 onClick={() => fileInputRef.current?.click()}
               >
                 {uploading ? (
                   <Loader2 className="h-8 w-8 animate-spin text-[#2A2720]" />
                 ) : (
                   <>
-                    <Upload className="h-8 w-8 text-[#78857F]" />
+                    <Upload className="h-8 w-8 text-[#52615B]" />
                     <span className="text-xs">Click to browse & upload images</span>
                   </>
                 )}
@@ -593,7 +593,7 @@ export function AddProductForm() {
                 className="h-16 rounded-lg border-2 border-dashed border-[#A3B197] flex flex-col items-center justify-center gap-1 text-[#2A2720] hover:bg-[#EAF2EF] disabled:opacity-50"
               >
                 {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-                <span className="text-[0.625rem] font-medium">{uploading ? 'Uploading...' : 'Add Image'}</span>
+                <span className="text-xs font-medium">{uploading ? 'Uploading...' : 'Add Image'}</span>
               </button>
             </div>
 
@@ -615,7 +615,7 @@ export function AddProductForm() {
           </div>
 
           {/* Category & Logistics */}
-          <div className="bg-white border border-[#A3B197]/60 rounded-2xl p-6 space-y-4 shadow-xs">
+          <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/85 ring-1 ring-[#101817]/[0.06] rounded-2xl p-6 space-y-4 shadow-xs">
             <h3 className={`${microgrammaBold.className} text-[1rem] font-semibold text-[#2A2720]`}>
               Category & Logistics
             </h3>
@@ -635,7 +635,7 @@ export function AddProductForm() {
                 ))}
               </select>
               {categories.length === 0 && (
-                <p className="text-[0.625rem] text-[#E99A35] mt-1">
+                <p className="text-xs text-[#8F5306] mt-1">
                   No categories found. Add a category from the Categories page first.
                 </p>
               )}
@@ -657,7 +657,7 @@ export function AddProductForm() {
                   </option>
                 ))}
               </select>
-              <p className="text-[0.6875rem] text-[#78857F] mt-1">
+              <p className="text-[0.6875rem] text-[#52615B] mt-1">
                 Orders with this product will automatically split and send digital packing slips to this vendor.
               </p>
             </div>
@@ -733,7 +733,7 @@ export function AddProductForm() {
                     {[0, 1, 2, 3].map((i) => (
                       <div
                         key={i}
-                        className={`rounded-xl px-2 py-1.5 text-[10px] text-center truncate border ${
+                        className={`rounded-xl px-2 py-1.5 text-xs text-center truncate border ${
                           features[i]?.trim()
                             ? 'bg-white text-[#1C8182] border-white shadow-2xs font-medium'
                             : 'bg-white/40 text-gray-400 border-dashed border-gray-300'
@@ -749,7 +749,7 @@ export function AddProductForm() {
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-[#074139]">₹{calculations.finalPrice.toFixed(2)}</span>
                       {form.discountCoupon.trim() && (
-                        <span className="bg-gradient-to-r from-[#167D7F] to-[#B0E5CC] text-white text-[10px] px-2 py-0.5 rounded">
+                        <span className="bg-gradient-to-r from-[#167D7F] to-[#B0E5CC] text-white text-xs px-2 py-0.5 rounded">
                           {form.discountCoupon.trim()}% OFF
                         </span>
                       )}

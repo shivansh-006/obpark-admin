@@ -242,11 +242,11 @@ export default function SupportDeskPage() {
       case 'URGENT':
         return 'bg-[#D94B45]/12 text-[#D94B45] border-[#D94B45]/30'
       case 'HIGH':
-        return 'bg-[#E99A35]/15 text-[#E99A35] border-[#E99A35]/30'
+        return 'bg-[#E99A35]/15 text-[#8F5306] border-[#E99A35]/30'
       case 'MEDIUM':
         return 'bg-[#D5E24A]/35 text-[#2A2720] border-[#A3B197]'
       default:
-        return 'bg-[#EAF2EF] text-[#78857F] border-[#A3B197]/50'
+        return 'bg-[#EAF2EF] text-[#52615B] border-[#A3B197]/50'
     }
   }
 
@@ -257,18 +257,18 @@ export default function SupportDeskPage() {
       case 'IN_PROGRESS':
         return 'bg-[#D5E24A]/35 text-[#2A2720] border-[#A3B197]'
       case 'WAITING_ON_CUSTOMER':
-        return 'bg-[#E99A35]/15 text-[#E99A35] border-[#E99A35]/30'
+        return 'bg-[#E99A35]/15 text-[#8F5306] border-[#E99A35]/30'
       case 'RESOLVED':
         return 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30'
       case 'CLOSED':
-        return 'bg-[#EAF2EF] text-[#78857F] border-[#A3B197]/50'
+        return 'bg-[#EAF2EF] text-[#52615B] border-[#A3B197]/50'
       default:
-        return 'bg-[#EAF2EF] text-[#78857F] border-[#A3B197]/50'
+        return 'bg-[#EAF2EF] text-[#52615B] border-[#A3B197]/50'
     }
   }
 
   return (
-    <div className="min-h-screen bg-[#D0DDD4]">
+    <div className="min-h-screen">
       <Header title="Support Desk" />
 
       <div className="p-4 sm:p-6 space-y-6">
@@ -279,7 +279,7 @@ export default function SupportDeskPage() {
               <LifeBuoy className="w-7 h-7 text-[#2A2720]" />
               Support Desk & Customer Ticketing
             </h1>
-            <p className="text-sm text-[#78857F] mt-1">
+            <p className="text-sm text-[#52615B] mt-1">
               Resolve customer inquiries, order disputes, vendor fitment questions, and team notes.
             </p>
           </div>
@@ -354,17 +354,17 @@ export default function SupportDeskPage() {
       {/* Main Split Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Tickets Queue */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-[#A3B197]/60 shadow-xs overflow-hidden flex flex-col h-[750px]">
+        <div className="lg:col-span-5 bg-white/62 backdrop-blur-xl backdrop-saturate-150 rounded-2xl border border-white/85 ring-1 ring-[#101817]/[0.06] shadow-xs overflow-hidden flex flex-col h-[750px]">
           {/* Filters & Search */}
           <div className="p-4 border-b border-[#A3B197]/40 space-y-3 bg-white">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#78857F]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#52615B]" />
               <input
                 type="text"
                 placeholder="Search ticket #, subject, customer..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs text-[#263431] placeholder:text-[#78857F] bg-white border border-[#A3B197] rounded-xl focus:outline-none focus:border-[#2A2720] focus:ring-1 focus:ring-[#D5E24A]"
+                className="w-full pl-9 pr-3 py-2 text-xs text-[#263431] placeholder:text-[#52615B] bg-white border border-[#A3B197] rounded-xl focus:outline-none focus:border-[#2A2720] focus:ring-1 focus:ring-[#D5E24A]"
               />
             </div>
             <div className="flex gap-2 overflow-x-auto pb-1 text-xs custom-scrollbar">
@@ -387,9 +387,9 @@ export default function SupportDeskPage() {
           {/* Ticket Items List */}
           <div className="flex-1 overflow-y-auto divide-y divide-[#A3B197]/30 custom-scrollbar">
             {isLoading ? (
-              <div className="p-8 text-center text-sm text-[#78857F]">Loading tickets...</div>
+              <div className="p-8 text-center text-sm text-[#52615B]">Loading tickets...</div>
             ) : tickets.length === 0 ? (
-              <div className="p-12 text-center text-[#78857F]">
+              <div className="p-12 text-center text-[#52615B]">
                 <MessageSquare className="w-8 h-8 mx-auto mb-2 text-[#839D92]" />
                 <p className="text-sm font-medium">No tickets match your filters</p>
               </div>
@@ -400,24 +400,24 @@ export default function SupportDeskPage() {
                   <div
                     key={ticket.id}
                     onClick={() => setSelectedTicketId(ticket.id)}
-                    className={`p-4 cursor-pointer transition-all hover:bg-[#EAF2EF]/60 ${
+                    className={`p-4 cursor-pointer transition-colors hover:bg-[#EAF2EF]/60 ${
                       isSelected ? 'bg-[#EAF2EF] border-l-4 border-l-[#2A2720]' : ''
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="font-mono text-xs font-semibold text-[#78857F]">
+                      <span className="font-mono text-xs font-semibold text-[#52615B]">
                         {ticket.ticketNumber}
                       </span>
                       <div className="flex items-center gap-1.5">
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${getPriorityBadge(
+                          className={`px-2 py-0.5 rounded text-xs font-bold uppercase border ${getPriorityBadge(
                             ticket.priority,
                           )}`}
                         >
                           {ticket.priority}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${getStatusBadge(
+                          className={`px-2 py-0.5 rounded text-xs font-bold uppercase border ${getStatusBadge(
                             ticket.status,
                           )}`}
                         >
@@ -430,7 +430,7 @@ export default function SupportDeskPage() {
                       {ticket.subject}
                     </h4>
 
-                    <div className="flex items-center justify-between text-xs text-[#78857F]">
+                    <div className="flex items-center justify-between text-xs text-[#52615B]">
                       <span className="flex items-center gap-1 truncate max-w-[180px]">
                         <User className="w-3.5 h-3.5 shrink-0" />
                         {ticket.customer?.firstName} {ticket.customer?.lastName}
@@ -444,7 +444,7 @@ export default function SupportDeskPage() {
                     </div>
 
                     {ticket.messages && ticket.messages.length > 0 && (
-                      <p className="text-xs text-[#78857F] line-clamp-1 mt-1 italic">
+                      <p className="text-xs text-[#52615B] line-clamp-1 mt-1 italic">
                         &quot;{ticket.messages[ticket.messages.length - 1].message}&quot;
                       </p>
                     )}
@@ -456,7 +456,7 @@ export default function SupportDeskPage() {
         </div>
 
         {/* Right Column: Active Conversation & Resolution */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-[#A3B197]/60 shadow-xs flex flex-col h-[750px] overflow-hidden">
+        <div className="lg:col-span-7 bg-white/62 backdrop-blur-xl backdrop-saturate-150 rounded-2xl border border-white/85 ring-1 ring-[#101817]/[0.06] shadow-xs flex flex-col h-[750px] overflow-hidden">
           {activeTicket ? (
             <>
               {/* Active Ticket Header */}
@@ -466,12 +466,12 @@ export default function SupportDeskPage() {
                     <span className="font-mono text-xs font-bold text-[#2A2720] bg-[#EAF2EF] border border-[#A3B197] px-2 py-0.5 rounded">
                       {activeTicket.ticketNumber}
                     </span>
-                    <span className="text-xs font-semibold text-[#78857F] uppercase tracking-wider">
+                    <span className="text-xs font-semibold text-[#52615B] uppercase tracking-wider">
                       {activeTicket.category.replace(/_/g, ' ')}
                     </span>
                   </div>
                   <h2 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>{activeTicket.subject}</h2>
-                  <div className="flex items-center gap-4 text-xs text-[#78857F] mt-1">
+                  <div className="flex items-center gap-4 text-xs text-[#52615B] mt-1">
                     <span className="flex items-center gap-1">
                       <User className="w-3.5 h-3.5" />
                       {activeTicket.customer?.firstName} {activeTicket.customer?.lastName} (
@@ -526,7 +526,7 @@ export default function SupportDeskPage() {
               {/* Message Thread */}
               <div className="flex-1 p-5 overflow-y-auto space-y-4 bg-[#EAF2EF]/40 custom-scrollbar">
                 {activeTicket.messages?.length === 0 ? (
-                  <div className="text-center py-12 text-sm text-[#78857F]">
+                  <div className="text-center py-12 text-sm text-[#52615B]">
                     No messages in this ticket yet.
                   </div>
                 ) : (
@@ -539,10 +539,10 @@ export default function SupportDeskPage() {
                         >
                           <div className="flex items-center justify-between mb-2">
                             <span className="flex items-center gap-1.5 text-xs font-bold text-[#2A2720]">
-                              <Lock className="w-3.5 h-3.5 text-[#E99A35]" />
+                              <Lock className="w-3.5 h-3.5 text-[#8F5306]" />
                               Internal Staff Note &bull; {msg.senderName || 'Staff'}
                             </span>
-                            <span className="text-[11px] text-[#E99A35] font-medium">
+                            <span className="text-[11px] text-[#8F5306] font-medium">
                               {new Date(msg.createdAt).toLocaleTimeString([], {
                                 hour: '2-digit',
                                 minute: '2-digit',
@@ -569,7 +569,7 @@ export default function SupportDeskPage() {
                         >
                           <div
                             className={`flex items-center justify-between gap-4 mb-1 text-[11px] ${
-                              isOutbound ? 'text-[#D5E24A]' : 'text-[#78857F]'
+                              isOutbound ? 'text-[#D5E24A]' : 'text-[#52615B]'
                             }`}
                           >
                             <span className="font-semibold">{msg.senderName || msg.senderType}</span>
@@ -599,7 +599,7 @@ export default function SupportDeskPage() {
                       className={`text-xs font-semibold px-3 py-1 rounded-md transition-colors ${
                         !isInternalNote
                           ? 'bg-[#EAF2EF] text-[#2A2720] border border-[#A3B197]/60'
-                          : 'text-[#78857F] hover:text-[#263431]'
+                          : 'text-[#52615B] hover:text-[#263431]'
                       }`}
                     >
                       Reply to Customer
@@ -609,8 +609,8 @@ export default function SupportDeskPage() {
                       onClick={() => setIsInternalNote(true)}
                       className={`text-xs font-semibold px-3 py-1 rounded-md flex items-center gap-1 transition-colors ${
                         isInternalNote
-                          ? 'bg-[#E99A35]/15 text-[#E99A35] border border-[#E99A35]/30'
-                          : 'text-[#78857F] hover:text-[#263431]'
+                          ? 'bg-[#E99A35]/15 text-[#8F5306] border border-[#E99A35]/30'
+                          : 'text-[#52615B] hover:text-[#263431]'
                       }`}
                     >
                       <Lock className="w-3 h-3" />
@@ -655,7 +655,7 @@ export default function SupportDeskPage() {
                     <button
                       type="submit"
                       disabled={!replyMessage.trim() || sendMessageMutation.isPending}
-                      className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-all shadow-sm disabled:opacity-50 ${
+                      className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-colors shadow-sm disabled:opacity-50 ${
                         isInternalNote
                           ? 'bg-[#E99A35] hover:bg-[#D48828] text-white'
                           : 'bg-[#D5E24A] hover:bg-[#C6D43B] text-[#2A2720]'
@@ -669,10 +669,10 @@ export default function SupportDeskPage() {
               </form>
             </>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center p-12 text-center text-[#78857F]">
+            <div className="flex-1 flex flex-col items-center justify-center p-12 text-center text-[#52615B]">
               <LifeBuoy className="w-12 h-12 text-[#839D92] mb-3" />
               <h3 className={`${microgrammaBold.className} text-base font-semibold text-[#2A2720]`}>No ticket selected</h3>
-              <p className="text-xs text-[#78857F] mt-1 max-w-sm">
+              <p className="text-xs text-[#52615B] mt-1 max-w-sm">
                 Select a ticket from the left panel to inspect customer context, exchange messages, or record internal team notes.
               </p>
             </div>
@@ -683,7 +683,7 @@ export default function SupportDeskPage() {
       {/* Create Ticket Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xl w-full max-w-md p-6 space-y-4">
+          <div className="bg-white/80 backdrop-blur-2xl backdrop-saturate-150 rounded-2xl border border-white/90 ring-1 ring-[#101817]/[0.08] shadow-xl w-full max-w-md p-6 space-y-4">
             <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
               Create Support Ticket
             </h3>

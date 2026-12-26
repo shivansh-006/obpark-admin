@@ -253,7 +253,7 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101817]/60 p-4 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-white border border-[#A3B197]/60 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col my-8">
+      <div className="bg-white/80 backdrop-blur-2xl backdrop-saturate-150 border border-white/90 ring-1 ring-[#101817]/[0.08] rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col my-8">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#A3B197]/40 shrink-0">
           <div>
@@ -265,13 +265,13 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
                 {product.productId || product.sku}
               </span>
             </div>
-            <p className="text-xs text-[#78857F] mt-0.5">
+            <p className="text-xs text-[#52615B] mt-0.5">
               Modify catalog attributes, dynamic HSN tax rates, and logistics specifications.
             </p>
           </div>
           <button
             onClick={onClose}
-            className="text-[#78857F] hover:text-[#2A2720] p-1 rounded-lg hover:bg-[#EAF2EF] transition-colors"
+            className="text-[#52615B] hover:text-[#2A2720] p-1 rounded-lg hover:bg-[#EAF2EF] transition-colors"
           >
             <X className="h-5 w-5" />
           </button>
@@ -288,7 +288,7 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
 
           {/* Primary Details */}
           <div className="space-y-4">
-            <h3 className={`${microgrammaBold.className} text-xs font-bold text-[#78857F] uppercase tracking-wider`}>
+            <h3 className={`${microgrammaBold.className} text-xs font-bold text-[#52615B] uppercase tracking-wider`}>
               General Information
             </h3>
 
@@ -320,7 +320,7 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-sm font-semibold text-[#263431] block">Display Heading</label>
-                  <span className={`text-[10px] font-mono ${form.productHeading.trim().length > 65 ? 'text-[#E99A35] font-bold' : 'text-[#78857F]'}`}>
+                  <span className={`text-xs font-mono ${form.productHeading.trim().length > 65 ? 'text-[#8F5306] font-bold' : 'text-[#52615B]'}`}>
                     {form.productHeading.trim().length}/65
                   </span>
                 </div>
@@ -395,7 +395,7 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
 
           {/* Pricing, Dynamic HSN & GST */}
           <div className="space-y-4 pt-2 border-t border-[#A3B197]/40">
-            <h3 className={`${microgrammaBold.className} text-xs font-bold text-[#78857F] uppercase tracking-wider`}>
+            <h3 className={`${microgrammaBold.className} text-xs font-bold text-[#52615B] uppercase tracking-wider`}>
               Pricing & HSN Tax Engine
             </h3>
 
@@ -403,7 +403,7 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
               <div>
                 <label className="text-sm font-semibold text-[#263431] mb-1.5 block">Base Cost (Excluding GST) *</label>
                 <div className="flex items-center border border-[#A3B197] rounded-lg overflow-hidden focus-within:border-[#2A2720] focus-within:ring-2 focus-within:ring-[#D5E24A]">
-                  <span className="px-3 text-sm text-[#78857F] bg-[#EAF2EF] border-r border-[#A3B197]/60">₹</span>
+                  <span className="px-3 text-sm text-[#52615B] bg-[#EAF2EF] border-r border-[#A3B197]/60">₹</span>
                   <input
                     type="number"
                     step="0.01"
@@ -436,19 +436,19 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
               </div>
               <div className="grid grid-cols-3 gap-2 text-xs">
                 <div>
-                  <span className="text-[#78857F] block">Base Cost</span>
+                  <span className="text-[#52615B] block">Base Cost</span>
                   <span className="font-semibold text-[#263431] font-mono">
                     ₹{calculations.cost.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#78857F] block">GST ({selectedGstRate}%)</span>
+                  <span className="text-[#52615B] block">GST ({selectedGstRate}%)</span>
                   <span className="font-semibold text-[#23865A] font-mono">
                     +₹{calculations.gstAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#78857F] block">Calculated Price</span>
+                  <span className="text-[#52615B] block">Calculated Price</span>
                   <span className="font-bold text-[#2A2720] text-sm font-mono">
                     ₹{calculations.calculatedPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </span>
@@ -460,7 +460,7 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
               <div>
                 <label className="text-sm font-semibold text-[#263431] mb-1.5 block">Final Consumer Selling Price *</label>
                 <div className="flex items-center border border-[#A3B197] rounded-lg overflow-hidden focus-within:border-[#2A2720] focus-within:ring-2 focus-within:ring-[#D5E24A]">
-                  <span className="px-3 text-sm text-[#78857F] bg-[#EAF2EF] border-r border-[#A3B197]/60">₹</span>
+                  <span className="px-3 text-sm text-[#52615B] bg-[#EAF2EF] border-r border-[#A3B197]/60">₹</span>
                   <input
                     type="number"
                     step="0.01"
@@ -489,7 +489,7 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
 
           {/* Descriptions & Features */}
           <div className="space-y-4 pt-2 border-t border-[#A3B197]/40">
-            <h3 className={`${microgrammaBold.className} text-xs font-bold text-[#78857F] uppercase tracking-wider`}>
+            <h3 className={`${microgrammaBold.className} text-xs font-bold text-[#52615B] uppercase tracking-wider`}>
               Catalog Content & Bullet Features
             </h3>
 
@@ -537,7 +537,7 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
                   />
                 ))}
               </div>
-              <p className="text-[0.6875rem] text-[#78857F] mt-1">Matches the 4 white feature pills on OBPARK product pages.</p>
+              <p className="text-[0.6875rem] text-[#52615B] mt-1">Matches the 4 white feature pills on OBPARK product pages.</p>
             </div>
 
             <div>
@@ -554,7 +554,7 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
           {/* Product Images */}
           <div className="space-y-3 pt-2 border-t border-[#A3B197]/40">
             <div className="flex items-center justify-between">
-              <h3 className={`${microgrammaBold.className} text-xs font-bold text-[#78857F] uppercase tracking-wider`}>
+              <h3 className={`${microgrammaBold.className} text-xs font-bold text-[#52615B] uppercase tracking-wider`}>
                 Product Images ({images.length})
               </h3>
               <input
@@ -630,7 +630,7 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
             type="button"
             onClick={handleSave}
             disabled={updateProduct.isPending}
-            className="px-5 py-2 rounded-lg text-sm text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] font-bold flex items-center gap-2 shadow-xs disabled:opacity-50 transition-all"
+            className="px-5 py-2 rounded-lg text-sm text-[#2A2720] bg-[#D5E24A] hover:bg-[#C6D43B] font-bold flex items-center gap-2 shadow-xs disabled:opacity-50 transition-colors"
           >
             {updateProduct.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
             {updateProduct.isPending ? 'Saving Changes...' : 'Save Product Changes'}

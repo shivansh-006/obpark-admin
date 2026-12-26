@@ -6,6 +6,7 @@ import { api } from '@/lib/api'
 import { microgrammaBold } from '@/lib/fonts'
 import { Header } from '@/components/admin/layout/Header'
 import { KpiCard } from '@/components/ui/KpiCard'
+import { toast } from '@/lib/toast'
 import {
   DollarSign,
   TrendingUp,
@@ -128,12 +129,13 @@ export default function PayoutsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'payouts'] })
       queryClient.invalidateQueries({ queryKey: ['admin', 'shipments'] })
+      toast.success('Settlement recorded successfully')
       setActiveShipmentId(null)
       setSettlementRef('')
       setSettlementNotes('')
     },
     onError: (err: any) => {
-      alert(err.message || 'Failed to record settlement')
+      toast.error(err.message || 'Failed to record settlement')
     },
   })
 
@@ -210,7 +212,7 @@ export default function PayoutsPage() {
     e.preventDefault()
     if (!activeShipmentId) return
     if (!settlementRef.trim()) {
-      alert('Please enter a Bank UTR or Transaction Reference number.')
+      toast.warning('Please enter a Bank UTR or Transaction Reference number.')
       return
     }
 
@@ -222,7 +224,7 @@ export default function PayoutsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#D0DDD4]">
+    <div className="min-h-screen">
       <Header title="Vendor Payouts" />
 
       <div className="p-4 sm:p-6 space-y-6">
@@ -233,7 +235,7 @@ export default function PayoutsPage() {
               <DollarSign className="w-7 h-7 text-[#2A2720]" />
               Vendor Payout Ledger & Settlement
             </h1>
-            <p className="text-xs text-[#78857F] mt-1">
+            <p className="text-xs text-[#52615B] mt-1">
               Financial reconciliation, commission retention, and net vendor settlement tracking.
             </p>
           </div>
@@ -305,26 +307,26 @@ export default function PayoutsPage() {
       {/* Search and Table */}
       <div className="bg-white p-4 rounded-2xl border border-[#A3B197]/60 shadow-xs flex justify-between items-center">
         <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-[#78857F] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#52615B] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search vendor name, email..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-xs text-[#263431] placeholder:text-[#78857F] border border-[#A3B197] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D5E24A] focus:border-[#2A2720]"
+            className="w-full pl-9 pr-4 py-2 text-xs text-[#263431] placeholder:text-[#52615B] border border-[#A3B197] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D5E24A] focus:border-[#2A2720]"
           />
         </div>
       </div>
 
       {/* Ledger Table */}
-      <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xs overflow-hidden">
+      <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 rounded-2xl border border-white/85 ring-1 ring-[#101817]/[0.06] shadow-xs overflow-hidden">
         {isLoading ? (
-          <div className="p-12 text-center text-sm text-[#78857F]">Loading payout ledger...</div>
+          <div className="p-12 text-center text-sm text-[#52615B]">Loading payout ledger...</div>
         ) : filteredLedger.length === 0 ? (
           <div className="p-12 text-center">
             <FileSpreadsheet className="w-12 h-12 text-[#839D92] mx-auto mb-3" />
             <h3 className={`${microgrammaBold.className} text-base font-semibold text-[#2A2720]`}>No ledger entries</h3>
-            <p className="text-sm text-[#78857F] mt-1">
+            <p className="text-sm text-[#52615B] mt-1">
               Ledger calculations are automatically generated as vendor shipments are created.
             </p>
           </div>
@@ -351,13 +353,13 @@ export default function PayoutsPage() {
                     {/* Vendor */}
                     <td className="py-3.5 px-4 font-medium text-[#263431]">
                       <div className="font-semibold text-[#263431]">{v.businessName}</div>
-                      <div className="text-[0.6875rem] text-[#78857F]">{v.contactPerson} • {v.phone}</div>
+                      <div className="text-[0.6875rem] text-[#52615B]">{v.contactPerson} • {v.phone}</div>
                     </td>
 
                     {/* Shipments */}
                     <td className="py-3.5 px-4">
                       <span className="font-semibold text-[#263431]">{v.fulfilledShipments}</span>
-                      <span className="text-[#78857F]"> / {v.totalShipments}</span>
+                      <span className="text-[#52615B]"> / {v.totalShipments}</span>
                     </td>
 
                     {/* Comm Rate */}
@@ -392,12 +394,12 @@ export default function PayoutsPage() {
                           ₹{v.eligibleAmount.toFixed(2)}
                         </span>
                       ) : (
-                        <span className="text-[#78857F] font-mono">₹0.00</span>
+                        <span className="text-[#52615B] font-mono">₹0.00</span>
                       )}
                     </td>
 
                     {/* Pending */}
-                    <td className="py-3.5 px-4 text-[#E99A35] font-mono font-semibold">
+                    <td className="py-3.5 px-4 text-[#8F5306] font-mono font-semibold">
                       ₹{v.pendingAmount.toFixed(2)}
                     </td>
 
@@ -421,7 +423,7 @@ export default function PayoutsPage() {
       {/* Vendor Payout Detail & Settlement Modal */}
       {selectedVendorId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101817]/60 backdrop-blur-xs p-4">
-          <div className="bg-white border border-[#A3B197]/60 rounded-2xl max-w-4xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white/80 backdrop-blur-2xl backdrop-saturate-150 border border-white/90 ring-1 ring-[#101817]/[0.08] rounded-2xl max-w-4xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
             <div className="flex justify-between items-start border-b border-[#A3B197]/40 pb-4">
               <div>
@@ -429,14 +431,14 @@ export default function PayoutsPage() {
                   <Building className="w-5 h-5 text-[#2A2720]" />
                   {vendorDetails?.vendor.businessName || 'Vendor Payout Ledger'}
                 </h3>
-                <p className="text-xs text-[#78857F] mt-0.5">
+                <p className="text-xs text-[#52615B] mt-0.5">
                   Contact: {vendorDetails?.vendor.contactPerson} ({vendorDetails?.vendor.phone}) • Comm. Rate:{' '}
                   {vendorDetails?.vendor.commissionRate}%
                 </p>
               </div>
               <button
                 onClick={() => setSelectedVendorId(null)}
-                className="p-1 rounded-lg text-[#78857F] hover:text-[#2A2720] hover:bg-[#EAF2EF]"
+                className="p-1 rounded-lg text-[#52615B] hover:text-[#2A2720] hover:bg-[#EAF2EF]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -446,25 +448,25 @@ export default function PayoutsPage() {
             {vendorDetails?.vendor && (
               <div className="bg-[#EAF2EF] p-4 rounded-xl border border-[#A3B197]/60 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div>
-                  <span className="text-[#78857F] block font-medium">Bank Name</span>
+                  <span className="text-[#52615B] block font-medium">Bank Name</span>
                   <span className="font-semibold text-[#263431]">
                     {vendorDetails.vendor.bankName || 'Not Provided'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#78857F] block font-medium">Account Number</span>
+                  <span className="text-[#52615B] block font-medium">Account Number</span>
                   <span className="font-semibold font-mono text-[#263431]">
                     {vendorDetails.vendor.bankAccountNo || 'Not Provided'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#78857F] block font-medium">IFSC Code</span>
+                  <span className="text-[#52615B] block font-medium">IFSC Code</span>
                   <span className="font-semibold font-mono text-[#263431]">
                     {vendorDetails.vendor.bankIfsc || 'Not Provided'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#78857F] block font-medium">UPI ID</span>
+                  <span className="text-[#52615B] block font-medium">UPI ID</span>
                   <span className="font-semibold font-mono text-[#263431]">
                     {vendorDetails.vendor.upiId || 'Not Provided'}
                   </span>
@@ -479,9 +481,9 @@ export default function PayoutsPage() {
               </h4>
 
               {isLoadingDetails ? (
-                <div className="p-8 text-center text-xs text-[#78857F]">Loading shipments...</div>
+                <div className="p-8 text-center text-xs text-[#52615B]">Loading shipments...</div>
               ) : !vendorDetails?.shipments || vendorDetails.shipments.length === 0 ? (
-                <div className="p-8 text-center text-xs text-[#78857F]">
+                <div className="p-8 text-center text-xs text-[#52615B]">
                   No shipments recorded for this vendor yet.
                 </div>
               ) : (
@@ -518,24 +520,24 @@ export default function PayoutsPage() {
                           </td>
                           <td className="py-2.5 px-3">
                             {s.payoutStatus === 'SETTLED' && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.625rem] font-bold bg-[#23865A]/12 text-[#23865A] border border-[#23865A]/30">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#23865A]/12 text-[#23865A] border border-[#23865A]/30">
                                 <CheckCircle2 className="w-2.5 h-2.5" /> SETTLED
                               </span>
                             )}
                             {s.payoutStatus === 'ELIGIBLE' && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.625rem] font-bold bg-[#D5E24A]/35 text-[#2A2720] border border-[#A3B197]">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#D5E24A]/35 text-[#2A2720] border border-[#A3B197]">
                                 <CreditCard className="w-2.5 h-2.5" /> ELIGIBLE
                               </span>
                             )}
                             {s.payoutStatus === 'PENDING' && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.625rem] font-bold bg-[#E99A35]/15 text-[#E99A35] border border-[#E99A35]/30">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#E99A35]/15 text-[#8F5306] border border-[#E99A35]/30">
                                 <Clock className="w-2.5 h-2.5" /> PENDING
                               </span>
                             )}
                           </td>
                           <td className="py-2.5 px-3 text-right">
                             {s.payoutStatus === 'SETTLED' ? (
-                              <div className="text-[0.625rem] text-[#78857F]">
+                              <div className="text-xs text-[#52615B]">
                                 <span className="font-mono text-[#23865A] font-semibold block">
                                   Ref: {s.settlementRef}
                                 </span>
@@ -553,7 +555,7 @@ export default function PayoutsPage() {
                                 Mark Settled
                               </button>
                             ) : (
-                              <span className="text-[0.625rem] text-[#78857F] italic">
+                              <span className="text-xs text-[#52615B] italic">
                                 Awaiting Delivery
                               </span>
                             )}
@@ -582,13 +584,13 @@ export default function PayoutsPage() {
       {/* Settle Shipment Input Modal */}
       {activeShipmentId && (
         <div className="fixed inset-0 z-60 flex items-center justify-center bg-[#101817]/65 backdrop-blur-xs p-4">
-          <div className="bg-white border border-[#A3B197]/60 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+          <div className="bg-white/80 backdrop-blur-2xl backdrop-saturate-150 border border-white/90 ring-1 ring-[#101817]/[0.08] rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
             <div>
               <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720] flex items-center gap-2`}>
                 <CheckCircle2 className="w-5 h-5 text-[#23865A]" />
                 Record Vendor Bank Transfer
               </h3>
-              <p className="text-xs text-[#78857F] mt-1">
+              <p className="text-xs text-[#52615B] mt-1">
                 Enter the Bank Transfer / NEFT / IMPS / UPI transaction reference to record this settlement.
               </p>
             </div>

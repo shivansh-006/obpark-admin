@@ -25,13 +25,12 @@ import { CustomerAvatar } from './CustomerAvatar'
 // Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule])
 
-// Custom AG Grid theme matching OBPARK INC board palette
 const obparkGridTheme = createObparkGridTheme({
-  headerFontSize: 11.5,
-  fontSize: 11.5,
-  borderRadius: 8,
-  rowHeight: 52,
-  headerHeight: 36,
+  headerFontSize: 12,
+  fontSize: 13,
+  borderRadius: 12,
+  rowHeight: 54,
+  headerHeight: 42,
 })
 
 interface CustomerTableProps {
@@ -124,7 +123,7 @@ export function CustomerTable({
               {c.name}
             </p>
             {c.email && c.email !== '—' && (
-              <p className="text-xs text-[#78857F] truncate mt-0.5" title={c.email}>
+              <p className="text-xs text-[#52615B] truncate mt-0.5" title={c.email}>
                 {c.email}
               </p>
             )}
@@ -202,7 +201,7 @@ export function CustomerTable({
       const badgeStyle = isActive
         ? 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30'
         : isVIP
-        ? 'bg-[#E99A35]/12 text-[#E99A35] border-[#E99A35]/30'
+        ? 'bg-[#E99A35]/12 text-[#8F5306] border-[#E99A35]/30'
         : 'bg-[#D94B45]/12 text-[#D94B45] border-[#D94B45]/30'
 
       return (
@@ -231,7 +230,7 @@ export function CustomerTable({
               e.stopPropagation()
               onSelect(c)
             }}
-            className="text-[#78857F] hover:text-[#2A2720] p-1.5 rounded-lg hover:bg-[#EAF2EF] transition-colors"
+            className="text-[#52615B] hover:text-[#2A2720] p-1.5 rounded-lg hover:bg-[#EAF2EF] transition-colors"
             title="View customer profile"
             type="button"
           >
@@ -339,57 +338,23 @@ export function CustomerTable({
   )
 
   return (
-    <div className="lg:col-span-2 bg-white border border-[#A3B197]/60 rounded-2xl p-4 shadow-xs space-y-4">
-      {/* Scoped CSS enforcing vertical Y-axis centering across all AG Grid cells & wrappers */}
-      <style>{`
-        .ag-grid-customers .ag-cell {
-          display: flex !important;
-          align-items: center !important;
-        }
-        .ag-grid-customers .ag-cell-wrapper {
-          display: flex !important;
-          align-items: center !important;
-          height: 100% !important;
-          width: 100% !important;
-        }
-        .ag-grid-customers .ag-cell-value {
-          display: flex !important;
-          align-items: center !important;
-          height: 100% !important;
-          width: 100% !important;
-        }
-        .ag-grid-customers .ag-react-container {
-          display: flex !important;
-          align-items: center !important;
-          height: 100% !important;
-          width: 100% !important;
-        }
-        .ag-grid-customers .ag-header-cell-label {
-          display: flex !important;
-          align-items: center !important;
-          height: 100% !important;
-        }
-        .ag-grid-customers .ag-row {
-          cursor: pointer !important;
-        }
-      `}</style>
-
+    <div className="lg:col-span-2 bg-white border border-[#A3B197]/55 rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,23,0.04),0_8px_24px_-16px_rgba(16,24,23,0.14)] space-y-4">
       {/* Top Action Bar */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-2.5 flex-wrap">
           {/* Quick Filter Search Input */}
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#78857F]" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#52615B]" />
             <input
               value={quickFilterText}
               onChange={(e) => setQuickFilterText(e.target.value)}
               placeholder="Search customers..."
-              className="pl-8 pr-7 py-1.5 rounded-lg bg-[#EAF2EF]/60 border border-[#A3B197] text-xs text-[#263431] placeholder:text-[#78857F] outline-none w-56 focus:bg-white focus:border-[#2A2720] focus:ring-1 focus:ring-[#D5E24A] transition-all"
+              className="pl-8 pr-7 py-1.5 rounded-lg bg-[#EAF2EF]/60 border border-[#A3B197] text-xs text-[#263431] placeholder:text-[#52615B] outline-none w-56 focus:bg-white focus:border-[#2A2720] focus:ring-1 focus:ring-[#D5E24A] transition-colors"
             />
             {quickFilterText && (
               <button
                 onClick={() => setQuickFilterText('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#78857F] hover:text-[#2A2720]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#52615B] hover:text-[#2A2720]"
                 type="button"
               >
                 <X className="h-3.5 w-3.5" />
@@ -436,7 +401,7 @@ export function CustomerTable({
         </div>
 
         {/* Counter Badge */}
-        <div className="text-xs text-[#78857F]">
+        <div className="text-xs text-[#52615B]">
           {filteredCount !== null && filteredCount !== customers.length ? (
             <span>
               Filtered: <strong className="text-[#263431]">{filteredCount}</strong> of{' '}
@@ -452,8 +417,8 @@ export function CustomerTable({
 
       {/* AG Grid Container */}
       <div
-        className="ag-grid-customers w-full rounded-xl overflow-hidden border border-[#A3B197]/60"
-        style={{ height: containerHeight || 'calc(100vh - 220px)', minHeight: '440px' }}
+        className="obpark-grid ag-grid-customers w-full rounded-xl overflow-hidden border border-[#A3B197]/55"
+        style={{ height: containerHeight || 'calc(100vh - 230px)', minHeight: '440px' }}
       >
         <AgGridReact<Customer>
           ref={gridRef}
@@ -465,8 +430,8 @@ export function CustomerTable({
           pagination={true}
           paginationPageSize={10}
           paginationPageSizeSelector={[10, 20, 50, 100]}
-          rowHeight={52}
-          headerHeight={36}
+          rowHeight={54}
+          headerHeight={42}
           loading={isLoading}
           onGridReady={onGridReady}
           onFilterChanged={onFilterChanged}
@@ -474,8 +439,8 @@ export function CustomerTable({
           rowSelection={{ mode: 'singleRow', checkboxes: false, enableClickSelection: true }}
           animateRows={true}
           enableCellTextSelection={true}
-          overlayNoRowsTemplate="<div class='p-8 text-center text-[#78857F] text-sm'>No customers found</div>"
-          overlayLoadingTemplate="<div class='p-8 text-center text-[#2A2720] text-sm font-medium'>Loading customers...</div>"
+          overlayNoRowsTemplate="<div class='p-8 text-center text-[#52615B] text-sm'>No customers found</div>"
+          overlayLoadingTemplate="<div class='p-8 text-center text-[#1E2B28] text-sm font-medium'>Loading customers...</div>"
         />
       </div>
     </div>

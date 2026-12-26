@@ -10,11 +10,6 @@ import { Roles } from '../auth/roles.decorator';
 export class CustomersController {
   constructor(private customersService: CustomersService) {}
 
-  @Get('count')
-  getTotalCustomers() {
-    return this.customersService.getTotalCustomers();
-  }
-
   @Get()
   list(
     @Query('search') search?: string,

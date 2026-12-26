@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { LucideIcon } from 'lucide-react'
-import { microgrammaBold } from '@/lib/fonts'
+import { cn } from '@/lib/utils'
 
 export interface KpiCardProps {
   /** The title/label for the metric (e.g. "Avg Order Value", "Total Sales") */
@@ -18,7 +18,7 @@ export interface KpiCardProps {
   /** Whether the metric is currently loading */
   isLoading?: boolean
   /** Visual color theme variant */
-  variant?: 'default' | 'amber' | 'emerald' | 'rose' | 'blue' | 'gray'
+  variant?: 'default' | 'amber' | 'emerald' | 'rose' | 'blue' | 'gray' | 'dark' | 'lime'
   /** Optional container class name overrides */
   className?: string
   /** Optional value text class name overrides */
@@ -27,34 +27,60 @@ export interface KpiCardProps {
 
 const VARIANTS = {
   default: {
-    title: 'text-[#78857F]',
-    iconBox: 'bg-[#EAF2EF] text-[#2A2720] border border-[#A3B197]/40',
-    value: 'text-[#263431]',
+    card: 'bg-white/60 backdrop-blur-xl backdrop-saturate-150 border-white/85 ring-1 ring-[#101817]/[0.06] hover:bg-white/70 hover:ring-[#52615B]/35 shadow-[0_8px_24px_-12px_rgba(16,24,23,0.14),inset_0_1px_0_rgba(255,255,255,0.95)]',
+    title: 'text-[#52615B]',
+    iconBox: 'bg-[#EAF2EF]/75 text-[#1E2B28] border border-white/80',
+    value: 'text-[#1E2B28]',
+    subtitle: 'text-[#52615B]',
   },
   amber: {
-    title: 'text-[#E99A35]',
-    iconBox: 'bg-[#E99A35]/12 text-[#B57018] border border-[#E99A35]/30',
-    value: 'text-[#B57018]',
+    card: 'bg-white/60 backdrop-blur-xl backdrop-saturate-150 border-white/85 ring-1 ring-[#E99A35]/30 hover:bg-white/70 hover:ring-[#E99A35]/55 shadow-[0_8px_24px_-12px_rgba(16,24,23,0.14),inset_0_1px_0_rgba(255,255,255,0.95)]',
+    title: 'text-[#8F5306]',
+    iconBox: 'bg-[#E99A35]/15 text-[#8F5306] border border-[#E99A35]/30',
+    value: 'text-[#8F5306]',
+    subtitle: 'text-[#52615B]',
   },
   emerald: {
-    title: 'text-[#23865A]',
-    iconBox: 'bg-[#23865A]/12 text-[#23865A] border border-[#23865A]/30',
-    value: 'text-[#23865A]',
+    card: 'bg-white/60 backdrop-blur-xl backdrop-saturate-150 border-white/85 ring-1 ring-[#23865A]/25 hover:bg-white/70 hover:ring-[#23865A]/55 shadow-[0_8px_24px_-12px_rgba(16,24,23,0.14),inset_0_1px_0_rgba(255,255,255,0.95)]',
+    title: 'text-[#1B6A47]',
+    iconBox: 'bg-[#23865A]/15 text-[#1B6A47] border border-[#23865A]/25',
+    value: 'text-[#1B6A47]',
+    subtitle: 'text-[#52615B]',
   },
   rose: {
-    title: 'text-[#D94B45]',
-    iconBox: 'bg-[#D94B45]/12 text-[#D94B45] border border-[#D94B45]/30',
-    value: 'text-[#D94B45]',
+    card: 'bg-white/60 backdrop-blur-xl backdrop-saturate-150 border-white/85 ring-1 ring-[#D94B45]/25 hover:bg-white/70 hover:ring-[#D94B45]/55 shadow-[0_8px_24px_-12px_rgba(16,24,23,0.14),inset_0_1px_0_rgba(255,255,255,0.95)]',
+    title: 'text-[#B02E29]',
+    iconBox: 'bg-[#D94B45]/15 text-[#B02E29] border border-[#D94B45]/25',
+    value: 'text-[#B02E29]',
+    subtitle: 'text-[#52615B]',
   },
   blue: {
-    title: 'text-[#2A2720]',
-    iconBox: 'bg-[#D5E24A]/35 text-[#2A2720] border border-[#A3B197]/50',
-    value: 'text-[#263431]',
+    card: 'bg-white/60 backdrop-blur-xl backdrop-saturate-150 border-white/85 ring-1 ring-[#A3B197]/45 hover:bg-white/70 hover:ring-[#2A2720]/40 shadow-[0_8px_24px_-12px_rgba(16,24,23,0.14),inset_0_1px_0_rgba(255,255,255,0.95)]',
+    title: 'text-[#263431]',
+    iconBox: 'bg-[#D5E24A]/35 text-[#1E2B28] border border-white/80',
+    value: 'text-[#1E2B28]',
+    subtitle: 'text-[#52615B]',
   },
   gray: {
-    title: 'text-[#78857F]',
-    iconBox: 'bg-[#EAF2EF] text-[#78857F] border border-[#A3B197]/40',
-    value: 'text-[#78857F]',
+    card: 'bg-[#EAF2EF]/58 backdrop-blur-xl backdrop-saturate-150 border-white/80 ring-1 ring-[#A3B197]/35 hover:bg-[#EAF2EF]/72 shadow-[0_8px_24px_-12px_rgba(16,24,23,0.12),inset_0_1px_0_rgba(255,255,255,0.9)]',
+    title: 'text-[#52615B]',
+    iconBox: 'bg-white/70 text-[#52615B] border border-white/80',
+    value: 'text-[#44534D]',
+    subtitle: 'text-[#52615B]',
+  },
+  dark: {
+    card: 'bg-[#101817]/88 backdrop-blur-xl border-[#2A2720] hover:border-[#D5E24A]/50 text-[#EAF2EF] shadow-[0_12px_30px_-14px_rgba(16,24,23,0.55),inset_0_1px_0_rgba(255,255,255,0.12)]',
+    title: 'text-[#A3B197]',
+    iconBox: 'bg-[#D5E24A]/15 text-[#D5E24A] border border-[#D5E24A]/30',
+    value: 'text-white',
+    subtitle: 'text-[#A3B197]',
+  },
+  lime: {
+    card: 'bg-[#D5E24A]/86 backdrop-blur-xl border-white/70 hover:bg-[#C6D43B]/92 shadow-[0_10px_28px_-14px_rgba(16,24,23,0.22),inset_0_1px_0_rgba(255,255,255,0.75)]',
+    title: 'text-[#2A2720]',
+    iconBox: 'bg-[#101817] text-[#D5E24A] border border-[#2A2720]',
+    value: 'text-[#101817]',
+    subtitle: 'text-[#2A2720]/80',
   },
 }
 
@@ -75,44 +101,56 @@ export function KpiCard({
     if (!icon) return null
     if (React.isValidElement(icon)) return icon
     const IconComponent = icon as LucideIcon
-    return <IconComponent className="h-4 w-4" />
+    return <IconComponent className="h-4.5 w-4.5" />
   }
 
   const iconElement = renderIcon()
 
   return (
     <div
-      className={`bg-white border border-[#A3B197]/50 rounded-2xl px-4.5 py-3.5 sm:px-5 sm:py-4 shadow-xs hover:border-[#2A2720]/35 transition-all ${className}`}
+      className={cn(
+        'rounded-2xl border px-4.5 py-4 sm:px-5 sm:py-4.5',
+        'shadow-[0_1px_2px_rgba(16,24,23,0.04),0_8px_24px_-16px_rgba(16,24,23,0.14)]',
+        'transition-[border-color,box-shadow,transform] duration-150 ease-out hover:shadow-[0_2px_6px_rgba(16,24,23,0.06),0_14px_28px_-18px_rgba(16,24,23,0.2)]',
+        v.card,
+        className
+      )}
     >
-      <div className="flex items-start justify-between gap-2">
-        <p className={`text-[10px] font-bold uppercase tracking-wider font-michroma leading-tight break-words flex-1 min-w-0 ${v.title}`}>
+      <div className="flex items-start justify-between gap-2.5">
+        <p className={cn('text-[12.5px] font-semibold leading-snug flex-1 min-w-0', v.title)}>
           {title}
         </p>
         {iconElement && (
-          <div className={`p-1.5 rounded-lg shrink-0 ${v.iconBox}`}>
+          <div className={cn('h-8.5 w-8.5 rounded-xl flex items-center justify-center shrink-0', v.iconBox)}>
             {iconElement}
           </div>
         )}
       </div>
 
-      <p className={`${microgrammaBold.className} text-2xl font-bold mt-1.5 ${v.value} ${valueClassName}`}>
-        {isLoading ? '—' : value}
-      </p>
+      {isLoading ? (
+        <div className="mt-2.5 h-8 w-24 rounded-lg bg-[#DCE8E3]/80 animate-pulse" aria-hidden="true" />
+      ) : (
+        <p
+          className={cn(
+            'text-[1.625rem] sm:text-[1.75rem] font-bold tracking-tight tabular-nums leading-tight mt-2',
+            v.value,
+            valueClassName
+          )}
+        >
+          {value}
+        </p>
+      )}
 
-      {(subtitle || action) ? (
-        <div className="mt-0.5 flex items-center justify-between text-[0.6875rem] text-[#78857F] gap-2">
+      {(subtitle || action) && (
+        <div className={cn('mt-2 flex items-center justify-between text-xs gap-2', v.subtitle)}>
           {subtitle && (
-            <div className="truncate">
-              {typeof subtitle === 'string' ? (
-                <span className="text-[0.6875rem] text-[#78857F]">{subtitle}</span>
-              ) : (
-                subtitle
-              )}
+            <div className="min-w-0 truncate">
+              {typeof subtitle === 'string' ? <span>{subtitle}</span> : subtitle}
             </div>
           )}
           {action && <div className="ml-auto shrink-0">{action}</div>}
         </div>
-      ) : null}
+      )}
     </div>
   )
 }

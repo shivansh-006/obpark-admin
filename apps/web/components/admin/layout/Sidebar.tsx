@@ -3,14 +3,27 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  LayoutDashboard, ShoppingCart, Users, Ticket, FolderTree,
-  CreditCard, PlusCircle, ImageIcon, PackageSearch,
-  MessageSquareText, ShieldCheck, Settings, LogOut, TrendingUp,
-  Sparkles, ChevronRight, Store, Truck, Wallet, RotateCcw, LifeBuoy, Layers,
+  LayoutDashboard,
+  ShoppingCart,
+  Users,
+  Ticket,
+  FolderTree,
+  CreditCard,
+  PlusCircle,
+  PackageSearch,
+  MessageSquareText,
+  ShieldCheck,
+  LogOut,
+  TrendingUp,
+  ChevronRight,
+  Store,
+  Truck,
+  Wallet,
+  RotateCcw,
+  LifeBuoy,
 } from 'lucide-react'
 import { useLogout } from '@/hooks/useAuth'
 import { useAuthStore } from '@/store/auth.store'
-import { microgrammaBold } from '@/lib/fonts'
 import Image from 'next/image'
 
 const NAV_GROUPS = [
@@ -39,7 +52,6 @@ const NAV_GROUPS = [
     items: [
       { href: '/admin/returns', label: 'Returns & Claims', icon: RotateCcw },
       { href: '/admin/support', label: 'Support Desk', icon: LifeBuoy },
-      { href: '/admin/queues', label: 'Event Queues', icon: Layers },
     ],
   },
   {
@@ -60,6 +72,14 @@ const NAV_GROUPS = [
   },
 ]
 
+function formatRoleLabel(role?: string) {
+  if (!role) return 'Super Admin'
+  return role
+    .replace(/_/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+}
+
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname()
   const logout = useLogout()
@@ -67,48 +87,39 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   const userInitial = user?.name ? user.name.charAt(0).toUpperCase() : 'A'
   const userDisplayName = user?.name || 'Administrator'
-  const userRole = user?.role
-    ? user.role
-        .toLowerCase()
-        .split('_')
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(' ')
-    : 'Admin'
+  const userRole = formatRoleLabel(user?.role)
 
   return (
-    <div className="flex h-full w-full flex-col bg-white border-r border-[#A3B197]/45 shadow-[1px_0_12px_rgba(16,24,23,0.03)] select-none">
+    <div className="flex h-full w-full flex-col bg-white/64 backdrop-blur-2xl backdrop-saturate-150 border-r border-white/85 shadow-[4px_0_30px_-14px_rgba(16,24,23,0.16),inset_-1px_0_0_rgba(255,255,255,0.85)] select-none">
       {/* Brand Header */}
-      <div className="px-4 py-3.5 border-b border-[#A3B197]/30 flex items-center justify-center shrink-0 bg-white">
+      <div className="px-4 h-16 border-b border-[#A3B197]/35 flex items-center justify-center shrink-0 bg-white/60">
         <Link
           href="/admin"
           onClick={onNavigate}
-          className="flex items-center justify-center group focus:outline-none"
+          className="flex items-center justify-center group focus-visible:outline-none rounded-lg px-1 py-1"
         >
-          <div className="flex items-center justify-center transition-transform duration-200 group-hover:scale-[1.02]">
-            <Image
-              src="/obpark-logo-charcoal.png"
-              alt="OBPARK INC — The Future of Spatial Computing"
-              width={210}
-              height={32}
-              className="h-8 w-auto max-w-[200px] object-contain"
-              priority
-              unoptimized
-            />
-          </div>
+          <Image
+            src="/obpark-logo-charcoal.png"
+            alt="OBPARK INC"
+            width={210}
+            height={32}
+            className="h-8 w-auto max-w-[196px] object-contain transition-transform duration-150 group-hover:scale-[1.02]"
+            priority
+            unoptimized
+          />
         </Link>
       </div>
 
-      {/* Navigation Groups - scrollable with slim custom scrollbar */}
-      <nav className="flex-1 px-3 py-4 space-y-6 overflow-y-auto custom-scrollbar">
+      {/* Navigation Groups */}
+      <nav
+        aria-label="Primary navigation"
+        className="flex-1 px-3 py-4 space-y-5 overflow-y-auto custom-scrollbar"
+      >
         {NAV_GROUPS.map((group) => (
           <div key={group.label} className="space-y-1">
-            <div className="px-3 pb-1 flex items-center justify-between">
-              <p
-                className={`text-xs font-bold text-[#78857F] uppercase tracking-wider ${microgrammaBold.className}`}
-              >
-                {group.label}
-              </p>
-            </div>
+            <p className="px-3 pb-1 text-[11px] font-bold text-[#52615B] uppercase tracking-[0.08em]">
+              {group.label}
+            </p>
 
             <div className="space-y-0.5">
               {group.items.map(({ href, label, icon: Icon, exact }) => {
@@ -119,20 +130,25 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                     href={href}
                     prefetch={false}
                     onClick={onNavigate}
-                    className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${active
-                      ? 'bg-[#101817] text-white shadow-sm shadow-[#101817]/15'
-                      : 'text-[#263431] hover:text-[#2A2720] hover:bg-[#EAF2EF]'
-                      }`}
+                    aria-current={active ? 'page' : undefined}
+                    className={`group relative flex items-center gap-3 px-3 py-2.25 rounded-xl text-[13.5px] font-medium transition-[background-color,color,box-shadow] duration-150 ${
+                      active
+                        ? 'bg-[#101817] text-white font-semibold shadow-[0_6px_16px_-10px_rgba(16,24,23,0.65)]'
+                        : 'text-[#263431] hover:text-[#101817] hover:bg-[#EAF2EF]'
+                    }`}
                   >
-                    <Icon
-                      className={`h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110 ${active ? 'text-[#D5E24A]' : 'text-[#78857F] group-hover:text-[#2A2720]'
-                        }`}
-                    />
-                    <span className="flex-1 truncate tracking-tight">{label}</span>
-
                     {active && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#D5E24A] shadow-[0_0_8px_#D5E24A]" />
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full bg-[#D5E24A]"
+                      />
                     )}
+                    <Icon
+                      className={`h-[17px] w-[17px] shrink-0 transition-colors duration-150 ${
+                        active ? 'text-[#D5E24A]' : 'text-[#52615B] group-hover:text-[#101817]'
+                      }`}
+                    />
+                    <span className="flex-1 truncate">{label}</span>
                   </Link>
                 )
               })}
@@ -142,29 +158,30 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
 
       {/* User Mini Profile & Logout Area */}
-      <div className="p-3 border-t border-[#A3B197]/30 bg-[#EAF2EF]/60 shrink-0 space-y-2">
+      <div className="p-3 border-t border-[#A3B197]/40 bg-[#F4F8F6] shrink-0 space-y-1.5">
         <Link
           href="/admin/adminrole"
           onClick={onNavigate}
-          className="flex items-center gap-3 p-2 rounded-xl hover:bg-white hover:shadow-xs border border-transparent hover:border-[#A3B197]/40 transition-all duration-200 group"
+          className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white border border-transparent hover:border-[#A3B197]/50 hover:shadow-xs transition-[background-color,border-color,box-shadow] duration-150 group"
         >
-          <div className="w-9 h-9 rounded-full bg-[#2A2720] text-[#D5E24A] flex items-center justify-center font-bold text-sm shadow-xs shrink-0 ring-2 ring-[#D5E24A]/60">
+          <div className="w-9 h-9 rounded-full bg-[#101817] text-[#D5E24A] flex items-center justify-center font-bold text-sm shrink-0 ring-2 ring-[#D5E24A]/65">
             {userInitial}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-[#263431] truncate group-hover:text-[#2A2720] transition-colors">
+            <p className="text-[13.5px] font-semibold text-[#1E2B28] truncate leading-tight">
               {userDisplayName}
             </p>
-            <p className="text-xs text-[#78857F] font-medium truncate">{userRole}</p>
+            <p className="text-xs text-[#52615B] font-medium truncate mt-0.5">{userRole}</p>
           </div>
-          <ChevronRight className="h-3.5 w-3.5 text-[#78857F] group-hover:text-[#263431] transition-colors shrink-0" />
+          <ChevronRight className="h-4 w-4 text-[#52615B] group-hover:text-[#1E2B28] transition-colors shrink-0" />
         </Link>
 
         <button
+          type="button"
           onClick={() => logout()}
-          className="flex w-full items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-[#263431] hover:text-[#D94B45] hover:bg-[#D94B45]/10 transition-all duration-200"
+          className="flex w-full items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-semibold text-[#44534D] hover:text-[#B02E29] hover:bg-[#D94B45]/10 transition-colors cursor-pointer"
         >
-          <LogOut className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
+          <LogOut className="h-4 w-4 shrink-0" />
           <span>Sign Out</span>
         </button>
       </div>

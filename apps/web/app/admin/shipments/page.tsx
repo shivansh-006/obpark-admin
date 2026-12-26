@@ -6,6 +6,8 @@ import { api } from '@/lib/api'
 import { microgrammaBold } from '@/lib/fonts'
 import { Header } from '@/components/admin/layout/Header'
 import { KpiCard } from '@/components/ui/KpiCard'
+import { dialog } from '@/lib/dialog'
+import { toast } from '@/lib/toast'
 import {
   Truck,
   Search,
@@ -137,12 +139,13 @@ export default function ShipmentsPage() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'shipments'] })
+      toast.success('Courier tracking updated')
       setActiveShipment(null)
       setOverrideTracking('')
       setOverrideWebsite('')
     },
     onError: (err: any) => {
-      alert(err.message || 'Failed to update courier tracking')
+      toast.error(err.message || 'Failed to update courier tracking')
     },
   })
 
@@ -151,19 +154,20 @@ export default function ShipmentsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'shipments'] })
       queryClient.invalidateQueries({ queryKey: ['admin', 'payouts'] })
+      toast.success('Shipment marked as delivered')
     },
     onError: (err: any) => {
-      alert(err.message || 'Failed to mark shipment as delivered')
+      toast.error(err.message || 'Failed to mark shipment as delivered')
     },
   })
 
   const resendEmailMutation = useMutation({
     mutationFn: (id: string) => api.post(`/admin/shipments/${id}/resend-email`, {}),
     onSuccess: (res: any) => {
-      alert(res?.message || 'Dispatch packing slip resent successfully!')
+      toast.success(res?.message || 'Dispatch packing slip resent successfully!')
     },
     onError: (err: any) => {
-      alert(err.message || 'Failed to resend dispatch email')
+      toast.error(err.message || 'Failed to resend dispatch email')
     },
   })
 
@@ -190,11 +194,11 @@ export default function ShipmentsPage() {
       overrideCourier === 'Other' ? overrideCustomCourier.trim() : overrideCourier
 
     if (!finalCourier) {
-      alert('Please specify the courier partner name.')
+      toast.warning('Please specify the courier partner name.')
       return
     }
     if (!overrideTracking.trim()) {
-      alert('Please enter a valid tracking number / AWB.')
+      toast.warning('Please enter a valid tracking number / AWB.')
       return
     }
 
@@ -219,7 +223,7 @@ export default function ShipmentsPage() {
   const deliveredCount = shipments.filter((s) => s.status === 'DELIVERED').length
 
   return (
-    <div className="min-h-screen bg-[#D0DDD4]">
+    <div className="min-h-screen">
       <Header title="Shipments" />
 
       <div className="p-4 sm:p-6 space-y-6">
@@ -230,7 +234,7 @@ export default function ShipmentsPage() {
               <Truck className="w-7 h-7 text-[#2A2720]" />
               Vendor Shipments & Dispatch
             </h1>
-            <p className="text-xs text-[#78857F] mt-1">
+            <p className="text-xs text-[#52615B] mt-1">
               Track multi-vendor order fulfillment, monitor magic-link dispatch confirmations, and manage courier tracking.
             </p>
           </div>
@@ -276,20 +280,20 @@ export default function ShipmentsPage() {
       {/* Filter and Search Bar */}
       <div className="bg-white p-4 rounded-2xl border border-[#A3B197]/60 shadow-xs flex flex-col md:flex-row gap-4 justify-between items-center">
         <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-[#78857F] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#52615B] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search by order #, vendor, or AWB..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-sm text-[#263431] placeholder:text-[#78857F] border border-[#A3B197] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D5E24A] focus:border-[#2A2720]"
+            className="w-full pl-9 pr-4 py-2 text-sm text-[#263431] placeholder:text-[#52615B] border border-[#A3B197] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D5E24A] focus:border-[#2A2720]"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
           {/* Vendor Filter */}
           <div className="flex items-center gap-1.5 text-xs">
-            <span className="text-[#78857F] font-medium">Vendor:</span>
+            <span className="text-[#52615B] font-medium">Vendor:</span>
             <select
               value={vendorFilter}
               onChange={(e) => setVendorFilter(e.target.value)}
@@ -324,14 +328,14 @@ export default function ShipmentsPage() {
       </div>
 
       {/* Shipments Table */}
-      <div className="bg-white rounded-2xl border border-[#A3B197]/60 shadow-xs overflow-hidden">
+      <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 rounded-2xl border border-white/85 ring-1 ring-[#101817]/[0.06] shadow-xs overflow-hidden">
         {isLoading ? (
-          <div className="p-12 text-center text-sm text-[#78857F]">Loading shipments...</div>
+          <div className="p-12 text-center text-sm text-[#52615B]">Loading shipments...</div>
         ) : filteredShipments.length === 0 ? (
           <div className="p-12 text-center">
             <Package className="w-12 h-12 text-[#839D92] mx-auto mb-3" />
             <h3 className={`${microgrammaBold.className} text-base font-semibold text-[#2A2720]`}>No shipments found</h3>
-            <p className="text-sm text-[#78857F] mt-1">
+            <p className="text-sm text-[#52615B] mt-1">
               Shipments are automatically generated when customer orders contain vendor-assigned products.
             </p>
           </div>
@@ -358,7 +362,7 @@ export default function ShipmentsPage() {
                         <span className="font-mono text-[#2A2720] font-bold block">
                           #{s.orderNumber}
                         </span>
-                        <span className="text-[0.6875rem] text-[#78857F] flex items-center gap-1 mt-0.5">
+                        <span className="text-[0.6875rem] text-[#52615B] flex items-center gap-1 mt-0.5">
                           <Calendar className="w-3 h-3" />
                           {new Date(s.createdAt).toLocaleDateString('en-IN', {
                             day: 'numeric',
@@ -371,10 +375,10 @@ export default function ShipmentsPage() {
                       {/* Vendor Partner */}
                       <td className="py-3.5 px-4">
                         <div className="font-semibold text-[#263431] flex items-center gap-1.5">
-                          <Building className="w-3.5 h-3.5 text-[#78857F]" />
+                          <Building className="w-3.5 h-3.5 text-[#52615B]" />
                           {s.vendorName}
                         </div>
-                        <span className="text-[0.6875rem] text-[#78857F] block truncate max-w-[150px]">
+                        <span className="text-[0.6875rem] text-[#52615B] block truncate max-w-[150px]">
                           {s.vendorEmail}
                         </span>
                       </td>
@@ -400,7 +404,7 @@ export default function ShipmentsPage() {
                       {/* Status Badge */}
                       <td className="py-3.5 px-4">
                         {s.status === 'PENDING' && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[0.6875rem] font-semibold bg-[#E99A35]/15 text-[#E99A35] border border-[#E99A35]/30">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[0.6875rem] font-semibold bg-[#E99A35]/15 text-[#8F5306] border border-[#E99A35]/30">
                             <Clock className="w-3 h-3" /> Awaiting Dispatch
                           </span>
                         )}
@@ -443,7 +447,7 @@ export default function ShipmentsPage() {
                             )}
                           </div>
                         ) : (
-                          <span className="text-[#78857F] italic">No AWB entered yet</span>
+                          <span className="text-[#52615B] italic">No AWB entered yet</span>
                         )}
                       </td>
 
@@ -485,12 +489,15 @@ export default function ShipmentsPage() {
                           {/* Mark Delivered */}
                           {s.status === 'DISPATCHED' && (
                             <button
-                              onClick={() => {
-                                if (
-                                  confirm(
-                                    `Confirm delivery for Order #${s.orderNumber}? This will mark payout as ELIGIBLE.`
-                                  )
-                                ) {
+                              onClick={async () => {
+                                const ok = await dialog.confirm({
+                                  title: 'Confirm Delivery',
+                                  message: `Confirm delivery for Order #${s.orderNumber}? This will mark the payout as eligible.`,
+                                  confirmText: 'Mark Delivered',
+                                  cancelText: 'Cancel',
+                                  variant: 'info',
+                                })
+                                if (ok) {
                                   deliverMutation.mutate(s.id)
                                 }
                               }}
@@ -515,13 +522,13 @@ export default function ShipmentsPage() {
       {/* Manual AWB Override Modal */}
       {activeShipment && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101817]/60 backdrop-blur-xs p-4">
-          <div className="bg-white border border-[#A3B197]/60 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+          <div className="bg-white/80 backdrop-blur-2xl backdrop-saturate-150 border border-white/90 ring-1 ring-[#101817]/[0.08] rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <div>
               <h3 className={`${microgrammaBold.className} text-lg font-bold text-[#2A2720] flex items-center gap-2`}>
                 <Truck className="w-5 h-5 text-[#2A2720]" />
                 Update Courier Dispatch Info
               </h3>
-              <p className="text-xs text-[#78857F] mt-1">
+              <p className="text-xs text-[#52615B] mt-1">
                 Order <span className="font-bold text-[#263431]">#{activeShipment.orderNumber}</span> • Vendor:{' '}
                 <span className="font-semibold text-[#263431]">{activeShipment.vendorName}</span>
               </p>

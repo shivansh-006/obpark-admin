@@ -49,7 +49,7 @@ const MONTH_NAMES = [
 const STATUS_COLORS: Record<string, string> = {
   DELIVERED: '#23865A', // Success
   CONFIRMED: '#D5E24A', // Main Brand Identity
-  PARTIALLY_SHIPPED: '#5B8A82', // Teal-sage for partial fulfillment
+  PARTIALLY_SHIPPED: '#3B6D8C', // Distinct slate-teal for partial fulfillment
   SHIPPED: '#839D92',   // Muted Sage
   PROCESSING: '#2A2720',// Brand Contrast
   PENDING: '#E99A35',   // Warning
@@ -151,19 +151,19 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
 
     inMonth.forEach((o) => {
       const orderAmount = Number(o.total || o.totalAmount || 0)
-      const isCancelled = o.status === 'CANCELLED' || o.status === 'REFUNDED'
+      const isNonRevenue = o.status === 'CANCELLED' || o.status === 'REFUNDED' || o.status === 'PENDING'
 
       if (o.createdAt) {
         const day = new Date(o.createdAt).getDate()
         if (dayBuckets[day]) {
           dayBuckets[day].orders += 1
-          if (!isCancelled) {
+          if (!isNonRevenue) {
             dayBuckets[day].revenue += orderAmount
           }
         }
       } else {
         dayBuckets[1].orders += 1
-        if (!isCancelled) {
+        if (!isNonRevenue) {
           dayBuckets[1].revenue += orderAmount
         }
       }
@@ -213,11 +213,15 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
       }
     })
 
-    // Totals & KPIs
-    const validOrders = inMonth.filter(o => o.status !== 'CANCELLED' && o.status !== 'REFUNDED')
+    // Totals & KPIs (exclude unpaid PENDING, CANCELLED, and REFUNDED orders from Net Revenue)
+    const validOrders = inMonth.filter(
+      o => o.status !== 'CANCELLED' && o.status !== 'REFUNDED' && o.status !== 'PENDING'
+    )
     const rev = validOrders.reduce((acc, o) => acc + Number(o.total || o.totalAmount || 0), 0)
     const delivered = inMonth.filter(o => o.status === 'DELIVERED').length
-    const confirmed = inMonth.filter(o => o.status === 'CONFIRMED' || o.status === 'PARTIALLY_SHIPPED' || o.status === 'SHIPPED').length
+    const confirmed = inMonth.filter(
+      o => o.status === 'CONFIRMED' || o.status === 'PARTIALLY_SHIPPED' || o.status === 'SHIPPED'
+    ).length
     const fulfilledTotal = delivered + confirmed
     const rate = inMonth.length > 0 ? Math.round((fulfilledTotal / inMonth.length) * 100) : 0
     const aov = validOrders.length > 0 ? Math.round(rev / validOrders.length) : 0
@@ -259,14 +263,14 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
                 {MONTH_NAMES[selectedMonth]} {selectedYear}
               </h3>
               {isCurrentMonth && (
-                <span className="text-[0.625rem] font-bold px-2 py-0.5 rounded-full bg-[#D5E24A]/35 text-[#2A2720] border border-[#A3B197]/50">
+                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#D5E24A]/35 text-[#2A2720] border border-[#A3B197]/50">
                   Current Month
                 </span>
               )}
             </div>
-            <p className="text-xs text-[#78857F] mt-0.5">
-              Select any past or active month to analyze order performance and trends
-            </p>
+          <p className="text-[13px] text-[#52615B] mt-0.5">
+            Select any past or active month to analyze order performance and trends
+          </p>
           </div>
         </div>
 
@@ -276,7 +280,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
             <button
               onClick={handlePrevMonth}
               title="Previous Month"
-              className="p-1.5 rounded-md hover:bg-white hover:shadow-xs text-[#263431] transition-all"
+              className="p-1.5 rounded-md hover:bg-white hover:shadow-xs text-[#263431] transition-colors"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -294,7 +298,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
             <button
               onClick={handleNextMonth}
               title="Next Month"
-              className="p-1.5 rounded-md hover:bg-white hover:shadow-xs text-[#263431] transition-all"
+              className="p-1.5 rounded-md hover:bg-white hover:shadow-xs text-[#263431] transition-colors"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -323,9 +327,10 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
 
         <KpiCard
           title="Net Revenue"
-          value={`₹${totalRevenue.toLocaleString()}`}
+          value={`₹${totalRevenue.toLocaleString('en-IN')}`}
           icon={IndianRupee}
-          subtitle={<span className="text-[0.6875rem] text-[#23865A] font-medium">Excludes cancelled</span>}
+          variant="dark"
+          subtitle="Excludes unpaid & cancelled"
           isLoading={isLoading}
         />
 
@@ -370,13 +375,13 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
       {/* Main Charts Row: Trend Graph + Status Pie Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left (2 cols): Daily Order Trends Area Chart */}
-        <div className="lg:col-span-2 bg-white border border-[#A3B197]/50 rounded-2xl p-5 shadow-xs space-y-4">
+        <div className="lg:col-span-2 bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/85 ring-1 ring-[#101817]/[0.06] rounded-2xl p-5 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h4 className={`${microgrammaBold.className} text-[1rem] font-bold text-[#2A2720]`}>
                 Order Volume & Revenue Velocity
               </h4>
-              <p className="text-xs text-[#78857F]">
+              <p className="text-xs text-[#52615B]">
                 Daily order generation curve for {MONTH_NAMES[selectedMonth]} {selectedYear}
               </p>
             </div>
@@ -385,21 +390,21 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
             <div className="flex items-center bg-[#EAF2EF] border border-[#A3B197]/50 rounded-xl p-1 text-xs font-semibold gap-1">
               <button
                 onClick={() => setTrendMetric('both')}
-                className={`px-3 py-1 rounded-lg transition-all ${trendMetric === 'both' ? 'bg-[#2A2720] text-[#D5E24A] shadow-xs' : 'text-[#263431]/80 hover:text-[#2A2720]'
+                className={`px-3 py-1 rounded-lg transition-colors ${trendMetric === 'both' ? 'bg-[#2A2720] text-[#D5E24A] shadow-xs' : 'text-[#263431]/80 hover:text-[#2A2720]'
                   }`}
               >
                 Combined
               </button>
               <button
                 onClick={() => setTrendMetric('orders')}
-                className={`px-3 py-1 rounded-lg transition-all ${trendMetric === 'orders' ? 'bg-[#2A2720] text-[#D5E24A] shadow-xs' : 'text-[#263431]/80 hover:text-[#2A2720]'
+                className={`px-3 py-1 rounded-lg transition-colors ${trendMetric === 'orders' ? 'bg-[#2A2720] text-[#D5E24A] shadow-xs' : 'text-[#263431]/80 hover:text-[#2A2720]'
                   }`}
               >
                 Orders
               </button>
               <button
                 onClick={() => setTrendMetric('revenue')}
-                className={`px-3 py-1 rounded-lg transition-all ${trendMetric === 'revenue' ? 'bg-[#2A2720] text-[#D5E24A] shadow-xs' : 'text-[#263431]/80 hover:text-[#2A2720]'
+                className={`px-3 py-1 rounded-lg transition-colors ${trendMetric === 'revenue' ? 'bg-[#2A2720] text-[#D5E24A] shadow-xs' : 'text-[#263431]/80 hover:text-[#2A2720]'
                   }`}
               >
                 Revenue (₹)
@@ -409,14 +414,14 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
 
           <div className="h-[280px] w-full pt-2">
             {isLoading ? (
-              <div className="h-full flex items-center justify-center text-[#78857F] text-xs">
+              <div className="h-full flex items-center justify-center text-[#52615B] text-xs">
                 Loading order trends...
               </div>
             ) : totalOrdersCount === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-[#78857F] text-xs">
+              <div className="h-full flex flex-col items-center justify-center text-[#52615B] text-xs">
                 <Package className="h-8 w-8 text-[#A3B197] mb-2" />
                 <p>No orders recorded in {MONTH_NAMES[selectedMonth]} {selectedYear}</p>
-                <p className="text-[0.6875rem] text-[#78857F] mt-1">Use the calendar navigation above to check other months</p>
+                <p className="text-[0.6875rem] text-[#52615B] mt-1">Use the calendar navigation above to check other months</p>
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -431,18 +436,18 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
                       <stop offset="95%" stopColor="#D5E24A" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#EAF2EF" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#DCE8E3" vertical={false} />
                   <XAxis
                     dataKey="day"
-                    stroke="#78857F"
-                    fontSize={11}
+                    stroke="#52615B"
+                    fontSize={12}
                     tickLine={false}
                     axisLine={{ stroke: '#A3B197' }}
                   />
                   <YAxis
                     yAxisId="orders"
-                    stroke="#78857F"
-                    fontSize={11}
+                    stroke="#52615B"
+                    fontSize={12}
                     tickLine={false}
                     axisLine={false}
                     allowDecimals={false}
@@ -451,8 +456,8 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
                     <YAxis
                       yAxisId="revenue"
                       orientation="right"
-                      stroke="#78857F"
-                      fontSize={11}
+                      stroke="#52615B"
+                      fontSize={12}
                       tickLine={false}
                       axisLine={false}
                       tickFormatter={(val) => `₹${val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}`}
@@ -473,7 +478,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
                             <span className="w-2 h-2 rounded-full bg-[#D5E24A]" />
                             <span>Revenue: ₹{row.revenue.toLocaleString()}</span>
                           </div>
-                          <div className="text-[0.6875rem] text-[#78857F] pt-1 border-t border-[#A3B197]/25">
+                          <div className="text-[0.6875rem] text-[#52615B] pt-1 border-t border-[#A3B197]/25">
                             Cumulative: {row.cumulativeOrders} orders (₹{row.cumulativeRevenue.toLocaleString()})
                           </div>
                         </div>
@@ -518,20 +523,20 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
               <h4 className={`${microgrammaBold.className} text-[1rem] font-bold text-[#2A2720]`}>
                 Order Status Distribution
               </h4>
-              <span className="text-[0.6875rem] text-[#78857F] font-medium">
+              <span className="text-[0.6875rem] text-[#52615B] font-medium">
                 {totalOrdersCount} total
               </span>
             </div>
-            <p className="text-xs text-[#78857F] mt-0.5">
+            <p className="text-xs text-[#52615B] mt-0.5">
               Live lifecycle breakdown for this month
             </p>
           </div>
 
           <div className="h-[210px] w-full relative flex items-center justify-center">
             {isLoading ? (
-              <div className="text-[#78857F] text-xs">Loading statuses...</div>
+              <div className="text-[#52615B] text-xs">Loading statuses...</div>
             ) : statusBreakdown.length === 0 ? (
-              <div className="text-center text-[#78857F] text-xs">
+              <div className="text-center text-[#52615B] text-xs">
                 No orders in this period
               </div>
             ) : (
@@ -562,7 +567,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
                               <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
                               {item.name}
                             </p>
-                            <p className="text-[#78857F] mt-1">
+                            <p className="text-[#52615B] mt-1">
                               {item.value} order{item.value === 1 ? '' : 's'} ({pct}%)
                             </p>
                           </div>
@@ -574,7 +579,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
                 {/* Center text in donut */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                   <span className="text-xl font-bold text-[#263431]">{totalOrdersCount}</span>
-                  <span className="text-[0.625rem] text-[#78857F] uppercase tracking-wider">Orders</span>
+                  <span className="text-xs text-[#52615B] uppercase tracking-wider">Orders</span>
                 </div>
               </>
             )}
@@ -598,7 +603,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-[#263431] font-semibold">{item.value}</span>
-                    <span className="text-[0.6875rem] text-[#78857F] w-8 text-right">{pct}%</span>
+                    <span className="text-[0.6875rem] text-[#52615B] w-8 text-right">{pct}%</span>
                   </div>
                 </div>
               )
@@ -619,7 +624,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
               <CreditCard className="h-4 w-4" />
             </div>
           </div>
-          <p className="text-xs text-[#78857F]">
+          <p className="text-xs text-[#52615B]">
             Payment confirmation ratio for orders initiated in this month
           </p>
 
@@ -631,7 +636,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
               <p className="text-xl font-bold text-[#263431] mt-1">
                 {paymentBreakdown.paid}
               </p>
-              <p className="text-[0.625rem] text-[#23865A] mt-0.5">
+              <p className="text-xs text-[#23865A] mt-0.5">
                 {totalOrdersCount > 0
                   ? `${Math.round((paymentBreakdown.paid / totalOrdersCount) * 100)}% of month`
                   : '—'}
@@ -645,7 +650,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
               <p className="text-xl font-bold text-[#263431] mt-1">
                 {paymentBreakdown.unpaid}
               </p>
-              <p className="text-[0.625rem] text-[#B57018] mt-0.5">
+              <p className="text-xs text-[#B57018] mt-0.5">
                 {totalOrdersCount > 0
                   ? `${Math.round((paymentBreakdown.unpaid / totalOrdersCount) * 100)}% of month`
                   : '—'}
@@ -661,7 +666,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
               <h4 className={`${microgrammaBold.className} text-[0.9375rem] font-bold text-[#2A2720]`}>
                 Action Items ({pendingActionCount})
               </h4>
-              <p className="text-xs text-[#78857F]">
+              <p className="text-xs text-[#52615B]">
                 Orders in Pending or Processing state awaiting fulfillment
               </p>
             </div>
@@ -677,7 +682,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
 
           <div className="space-y-2 pt-1">
             {recentActionableOrders.length === 0 ? (
-              <div className="text-center py-6 text-[#78857F] text-xs">
+              <div className="text-center py-6 text-[#52615B] text-xs">
                 <CheckCircle2 className="h-6 w-6 text-[#23865A] mx-auto mb-1.5" />
                 All orders in this month are fulfilled or closed!
               </div>
@@ -690,7 +695,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
                 return (
                   <div
                     key={order.id}
-                    className="flex items-center justify-between p-2.5 rounded-lg border border-[#A3B197]/35 hover:border-[#2A2720]/40 hover:bg-[#EAF2EF]/50 transition-all text-xs"
+                    className="flex items-center justify-between p-2.5 rounded-lg border border-[#A3B197]/35 hover:border-[#2A2720]/40 hover:bg-[#EAF2EF]/50 transition-colors text-xs"
                   >
                     <div>
                       <div className="flex items-center gap-2">
@@ -698,7 +703,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
                           {order.orderNumber || `#${order.id.slice(0, 8)}`}
                         </span>
                         <span
-                          className={`text-[0.625rem] px-1.5 py-0.5 rounded font-bold uppercase ${order.status === 'PROCESSING'
+                          className={`text-xs px-1.5 py-0.5 rounded font-bold uppercase ${order.status === 'PROCESSING'
                             ? 'bg-[#EAF2EF] text-[#2A2720]'
                             : 'bg-[#E99A35]/15 text-[#B57018]'
                             }`}
@@ -706,7 +711,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
                           {order.status}
                         </span>
                       </div>
-                      <p className="text-[#78857F] text-[0.6875rem] mt-0.5 truncate max-w-[200px]">
+                      <p className="text-[#52615B] text-[0.6875rem] mt-0.5 truncate max-w-[200px]">
                         {customerName}
                       </p>
                     </div>
@@ -715,7 +720,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
                       <p className="font-bold text-[#263431]">
                         ₹{Number(order.total || order.totalAmount || 0).toLocaleString()}
                       </p>
-                      <p className="text-[#78857F] text-[0.625rem]">
+                      <p className="text-[#52615B] text-xs">
                         {order.items?.length || 1} item{(order.items?.length || 1) === 1 ? '' : 's'}
                       </p>
                     </div>
