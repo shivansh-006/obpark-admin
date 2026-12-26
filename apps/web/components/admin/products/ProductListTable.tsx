@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useRef, useCallback, useEffect } from 'react'
+import { useState, useMemo, useRef, useCallback } from 'react'
 import {
   Pencil,
   Trash2,
@@ -19,7 +19,6 @@ import {
   ColDef,
   ModuleRegistry,
   AllCommunityModule,
-  GridReadyEvent,
 } from 'ag-grid-community'
 import { AgGridReact, CustomCellRendererProps } from 'ag-grid-react'
 import { useAdminProducts, useDeleteProduct, AdminProduct } from '@/hooks/useAdminProducts'
@@ -77,18 +76,6 @@ export function ProductListTable() {
     gridRef.current?.api.exportDataAsCsv({
       fileName: `obpark_products_${new Date().toISOString().slice(0, 10)}.csv`,
     })
-  }, [])
-
-  const onGridReady = useCallback((params: GridReadyEvent<AdminProduct>) => {
-    params.api.sizeColumnsToFit()
-  }, [])
-
-  useEffect(() => {
-    const handleResize = () => {
-      gridRef.current?.api?.sizeColumnsToFit()
-    }
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
   }, [])
 
   const onFilterChanged = useCallback(() => {
@@ -492,7 +479,6 @@ export function ProductListTable() {
           rowData={products}
           columnDefs={colDefs}
           defaultColDef={defaultColDef}
-          autoSizeStrategy={{ type: 'fitGridWidth', defaultMinWidth: 80 }}
           quickFilterText={quickFilterText}
           pagination={true}
           paginationPageSize={20}
@@ -500,7 +486,6 @@ export function ProductListTable() {
           rowHeight={54}
           headerHeight={42}
           loading={isLoading}
-          onGridReady={onGridReady}
           onFilterChanged={onFilterChanged}
           animateRows={true}
           enableCellTextSelection={true}

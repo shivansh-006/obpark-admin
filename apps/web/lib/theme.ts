@@ -48,6 +48,7 @@ export function createObparkGridTheme(options?: {
   rowHeight?: number
   headerHeight?: number
   borderRadius?: number
+  cellHorizontalPadding?: number
 }) {
   return themeQuartz.withParams({
     accentColor: BRAND_COLORS.contrast,
@@ -65,7 +66,7 @@ export function createObparkGridTheme(options?: {
     selectedRowBackgroundColor: 'rgba(213, 226, 74, 0.22)',
     rowHeight: options?.rowHeight ?? 54,
     headerHeight: options?.headerHeight ?? 42,
-    cellHorizontalPadding: 14,
+    cellHorizontalPadding: options?.cellHorizontalPadding ?? 14,
   })
 }
 

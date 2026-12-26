@@ -441,8 +441,6 @@ export default function DashboardPage() {
                 rowData={stats?.recentOrders ?? []}
                 columnDefs={recentOrdersColDefs}
                 defaultColDef={defaultColDef}
-                autoSizeStrategy={{ type: 'fitGridWidth', defaultMinWidth: 72 }}
-                onGridReady={(params) => params.api.sizeColumnsToFit()}
                 rowHeight={50}
                 headerHeight={40}
                 loading={isLoading}
@@ -535,8 +533,6 @@ export default function DashboardPage() {
                 rowData={stats?.bestSelling ?? []}
                 columnDefs={bestSellingColDefs}
                 defaultColDef={defaultColDef}
-                autoSizeStrategy={{ type: 'fitGridWidth', defaultMinWidth: 72 }}
-                onGridReady={(params) => params.api.sizeColumnsToFit()}
                 rowHeight={50}
                 headerHeight={40}
                 loading={isLoading}

@@ -49,6 +49,7 @@ const obparkGridTheme = createObparkGridTheme({
   fontSize: 13,
   rowHeight: 54,
   headerHeight: 42,
+  cellHorizontalPadding: 10,
 })
 
 interface AdminOrder {
@@ -522,9 +523,9 @@ export default function OrdersPage() {
     return [
       {
         headerName: 'No',
-        width: 58,
-        minWidth: 54,
-        maxWidth: 68,
+        width: 56,
+        minWidth: 52,
+        maxWidth: 64,
         valueGetter: (params) => (params.node?.rowIndex != null ? params.node.rowIndex + 1 : ''),
         cellClass: 'flex items-center text-gray-500 text-xs font-mono',
         sortable: false,
@@ -533,8 +534,8 @@ export default function OrdersPage() {
       {
         headerName: 'Order Number',
         field: 'orderNumber',
-        flex: 1.25,
-        minWidth: 165,
+        flex: 1.35,
+        minWidth: 195,
         cellRenderer: OrderNumberCellRenderer,
         cellClass: 'flex items-center',
         filter: 'agTextColumnFilter',
@@ -542,8 +543,8 @@ export default function OrdersPage() {
       {
         headerName: 'Customer / Product',
         field: 'customerName',
-        flex: 1.7,
-        minWidth: 195,
+        flex: 1.75,
+        minWidth: 210,
         cellRenderer: CustomerProductCellRenderer,
         cellClass: 'flex items-center',
         filter: 'agTextColumnFilter',
@@ -553,7 +554,7 @@ export default function OrdersPage() {
         field: 'shippingAddress',
         colId: 'shippingAddress',
         flex: 1.45,
-        minWidth: 165,
+        minWidth: 170,
         valueGetter: (params) => formatDeliveryAddress(params.data?.shippingAddress),
         cellRenderer: AddressCellRenderer,
         cellClass: 'flex items-center',
@@ -563,7 +564,7 @@ export default function OrdersPage() {
         headerName: 'Date',
         field: 'createdAt',
         flex: 0.85,
-        minWidth: 105,
+        minWidth: 112,
         cellRenderer: DateCellRenderer,
         cellClass: 'flex items-center',
         filter: 'agDateColumnFilter',
@@ -572,7 +573,7 @@ export default function OrdersPage() {
         headerName: 'Price',
         field: 'total',
         flex: 0.85,
-        minWidth: 100,
+        minWidth: 110,
         cellRenderer: PriceCellRenderer,
         cellClass: 'flex items-center',
         filter: 'agNumberColumnFilter',
@@ -581,7 +582,7 @@ export default function OrdersPage() {
         headerName: 'Payment',
         field: 'paymentStatus',
         flex: 0.9,
-        minWidth: 112,
+        minWidth: 114,
         cellRenderer: PaymentCellRenderer,
         cellClass: 'flex items-center',
         filter: 'agTextColumnFilter',
@@ -589,17 +590,17 @@ export default function OrdersPage() {
       {
         headerName: 'Status (Update)',
         field: 'status',
-        flex: 1.1,
-        minWidth: 158,
+        flex: 1.15,
+        minWidth: 162,
         cellRenderer: StatusActionCellRenderer,
         cellClass: 'flex items-center',
         filter: 'agTextColumnFilter',
       },
       {
         headerName: 'Invoice',
-        width: 92,
-        minWidth: 88,
-        maxWidth: 104,
+        width: 96,
+        minWidth: 92,
+        maxWidth: 110,
         sortable: false,
         filter: false,
         resizable: false,
@@ -780,8 +781,6 @@ export default function OrdersPage() {
                   rowData={filteredOrders}
                   columnDefs={colDefs}
                   defaultColDef={defaultColDef}
-                  autoSizeStrategy={{ type: 'fitGridWidth', defaultMinWidth: 80 }}
-                  onGridReady={(params) => params.api.sizeColumnsToFit()}
                   quickFilterText={searchQuery}
                   pagination={true}
                   paginationPageSize={10}

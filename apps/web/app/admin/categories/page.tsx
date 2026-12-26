@@ -858,14 +858,12 @@ export default function CategoriesPage() {
           </div>
 
           {/* AG Grid Table Container */}
-          <div className="obpark-grid w-full min-w-0 rounded-xl overflow-hidden border border-[#A3B197]/50 bg-white" style={{ height: '560px' }}>
+          <div className="obpark-grid w-full min-w-0 rounded-xl overflow-hidden border border-[#A3B197]/50" style={{ height: '560px' }}>
             <AgGridReact<Category>
               theme={obparkGridTheme}
               rowData={filtered}
               columnDefs={colDefs}
               defaultColDef={defaultColDef}
-              autoSizeStrategy={{ type: 'fitGridWidth', defaultMinWidth: 80 }}
-              onGridReady={(params) => params.api.sizeColumnsToFit()}
               quickFilterText={search}
               pagination={true}
               paginationPageSize={10}
