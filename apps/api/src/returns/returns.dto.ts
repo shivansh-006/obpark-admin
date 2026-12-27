@@ -48,6 +48,10 @@ export class UpdateReturnStatusDto {
   @IsOptional()
   @IsString()
   pickupAwb?: string;
+
+  @IsOptional()
+  @IsString()
+  inspectionNotes?: string;
 }
 
 export class InspectReturnDto {

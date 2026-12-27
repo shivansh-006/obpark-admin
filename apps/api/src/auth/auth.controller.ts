@@ -156,7 +156,7 @@ export class AuthController {
 
   private createSignedAdminSession(userId: string, role: string): string {
     const secret = env.ADMIN_SESSION_SECRET || env.JWT_SECRET;
-    const exp = Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60;
+    const exp = Math.floor(Date.now() / 1000) + 10 * 24 * 60 * 60;
     const payloadB64 = Buffer.from(
       JSON.stringify({ sub: userId, role, exp }),
     ).toString('base64url');
@@ -174,7 +174,7 @@ export class AuthController {
     role: string,
   ) {
     const cookieOptions = this.getCookieOptions();
-    const maxAge = 7 * 24 * 60 * 60 * 1000;
+    const maxAge = 10 * 24 * 60 * 60 * 1000;
     res.cookie('refreshToken', refreshToken, {
       ...cookieOptions,
       maxAge,

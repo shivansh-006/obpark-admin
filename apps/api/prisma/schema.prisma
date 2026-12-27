@@ -869,6 +869,7 @@ model ReturnRequest {
   refundAmount        Decimal?      @db.Decimal(10, 2)
   refundRef           String?
   refundDate          DateTime?
+  refundBankDetails   Json?
   vendorDeduction     Decimal?      @db.Decimal(10, 2)
   createdAt           DateTime      @default(now())
   updatedAt           DateTime      @updatedAt

@@ -223,6 +223,7 @@ export default function OrdersPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [showFloatingFilters, setShowFloatingFilters] = useState(false)
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null)
+  const [confirmingCodOrderId, setConfirmingCodOrderId] = useState<string | null>(null)
   const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<string | null>(null)
   const gridRef = useRef<AgGridReact<AdminOrder>>(null)
 
@@ -324,6 +325,26 @@ export default function OrdersPage() {
     },
     onSettled: () => {
       setUpdatingOrderId(null)
+    },
+  })
+
+  const confirmCodMutation = useMutation({
+    mutationFn: async (orderId: string) => {
+      setConfirmingCodOrderId(orderId)
+      return api.patch<{ message?: string }>(`/admin/orders/${orderId}/payment/confirm-cod`, {})
+    },
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'orders', 'counts'] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'dashboard'] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'transactions'] })
+      toast.success(res?.message || 'COD payment marked as paid')
+    },
+    onError: (err: any) => {
+      toast.error(err?.message || 'Failed to confirm COD payment')
+    },
+    onSettled: () => {
+      setConfirmingCodOrderId(null)
     },
   })
 
@@ -455,20 +476,45 @@ export default function OrdersPage() {
     )
   }, [])
 
-  const PaymentCellRenderer = useCallback((props: CustomCellRendererProps<AdminOrder>) => {
-    const order = props.data
-    if (!order) return null
-    const badge = getPaymentBadgeInfo(order)
+  const PaymentCellRenderer = useCallback(
+    (props: CustomCellRendererProps<AdminOrder>) => {
+      const order = props.data
+      if (!order) return null
+      const badge = getPaymentBadgeInfo(order)
+      const isPendingCod =
+        (order.payment?.gateway || '').toUpperCase() === 'COD' &&
+        (order.payment?.status || order.paymentStatus || 'PENDING').toUpperCase() === 'PENDING' &&
+        order.status !== 'CANCELLED' &&
+        order.status !== 'REFUNDED'
+      const isConfirming = confirmingCodOrderId === order.id
 
-    return (
-      <div className="flex items-center w-full h-full">
-        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap ${badge.cls}`}>
-          <span className={`h-1.5 w-1.5 rounded-full ${badge.dot}`} />
-          {badge.label}
-        </span>
-      </div>
-    )
-  }, [])
+      return (
+        <div className="flex items-center gap-1.5 w-full h-full">
+          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap ${badge.cls}`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${badge.dot}`} />
+            {badge.label}
+          </span>
+          {isPendingCod && (
+            <button
+              type="button"
+              disabled={confirmingCodOrderId !== null}
+              onClick={() => {
+                const label = order.orderNumber || `#${order.id.slice(-6).toUpperCase()}`
+                if (window.confirm(`Confirm Cash on Delivery payment received for ${label}?`)) {
+                  confirmCodMutation.mutate(order.id)
+                }
+              }}
+              title="Mark COD payment received"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold bg-[#23865A] text-white hover:bg-[#1B6A47] disabled:opacity-50 whitespace-nowrap transition-colors"
+            >
+              {isConfirming ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Confirm'}
+            </button>
+          )}
+        </div>
+      )
+    },
+    [confirmingCodOrderId, confirmCodMutation],
+  )
 
   const StatusActionCellRenderer = useCallback(
     (props: CustomCellRendererProps<AdminOrder>) => {
@@ -615,8 +661,8 @@ export default function OrdersPage() {
         headerName: 'Payment',
         field: 'paymentStatus',
         colId: 'paymentStatus',
-        flex: 0.95,
-        minWidth: 124,
+        flex: 1.25,
+        minWidth: 184,
         valueGetter: (params) => getPaymentBadgeInfo(params.data).label,
         cellRenderer: PaymentCellRenderer,
         cellClass: 'flex items-center',

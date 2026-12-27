@@ -222,15 +222,15 @@ export class AuthService {
   private async issueTokens(userId: string, email: string, role: string) {
     const accessToken = this.jwt.sign(
       { sub: userId, email, role },
-      { expiresIn: '15m' },
+      { expiresIn: '10d' },
     );
     const refreshToken = this.jwt.sign(
       { sub: userId, jti: crypto.randomUUID() },
-      { secret: env.JWT_REFRESH_SECRET, expiresIn: '7d' },
+      { secret: env.JWT_REFRESH_SECRET, expiresIn: '10d' },
     );
 
     const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 7);
+    expiresAt.setDate(expiresAt.getDate() + 10);
 
     await this.prisma.session.create({
       data: { userId, refreshToken, expiresAt },

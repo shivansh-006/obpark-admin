@@ -375,6 +375,49 @@ export class OrderService {
     return updated;
   }
 
+  async confirmCodPayment(orderId: string) {
+    const order = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      include: {
+        payments: {
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+    if (!order) {
+      throw new NotFoundException(`Order ${orderId} not found`);
+    }
+
+    const codPayment = order.payments.find((p) => p.gateway === 'COD');
+    if (!codPayment) {
+      throw new BadRequestException(
+        `Order #${order.orderNumber} is not a Cash on Delivery order.`,
+      );
+    }
+
+    if (codPayment.status === 'SUCCESS') {
+      return {
+        payment: codPayment,
+        alreadyConfirmed: true,
+        message: 'COD payment is already confirmed.',
+      };
+    }
+
+    const updated = await this.prisma.payment.update({
+      where: { id: codPayment.id },
+      data: {
+        status: 'SUCCESS',
+        paidAt: codPayment.paidAt ?? new Date(),
+      },
+    });
+
+    return {
+      payment: updated,
+      alreadyConfirmed: false,
+      message: `COD payment confirmed for order #${order.orderNumber}.`,
+    };
+  }
+
   /**
    * Decomposes order items by vendorId, creates isolated VendorShipments,
    * and triggers automated Hostinger SMTP emails with single-use magic links.

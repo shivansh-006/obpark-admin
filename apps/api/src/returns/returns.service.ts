@@ -22,6 +22,7 @@ export interface UpdateReturnStatusDto {
   status: ReturnStatus;
   pickupCourier?: string;
   pickupAwb?: string;
+  inspectionNotes?: string;
 }
 
 export interface InspectReturnDto {
@@ -260,6 +261,9 @@ export class ReturnsService {
         status: dto.status,
         pickupCourier: dto.pickupCourier?.trim() || existing.pickupCourier,
         pickupAwb: dto.pickupAwb?.trim().toUpperCase() || existing.pickupAwb,
+        ...(dto.inspectionNotes !== undefined
+          ? { inspectionNotes: dto.inspectionNotes.trim() || null }
+          : {}),
       },
     });
 
@@ -267,6 +271,7 @@ export class ReturnsService {
       returnNumber: updated.returnNumber,
       status: updated.status,
       pickupAwb: updated.pickupAwb,
+      inspectionNotes: updated.inspectionNotes,
     });
 
     return updated;

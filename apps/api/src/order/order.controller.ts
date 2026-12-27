@@ -56,4 +56,9 @@ export class OrderController {
   ) {
     return this.orderService.updateStatus(orderId, dto.status);
   }
+
+  @Patch(':orderId/payment/confirm-cod')
+  confirmCodPayment(@Param('orderId') orderId: string) {
+    return this.orderService.confirmCodPayment(orderId);
+  }
 }

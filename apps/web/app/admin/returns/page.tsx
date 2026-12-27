@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import { getFullImageUrl } from '@/lib/utils'
 import { microgrammaBold } from '@/lib/fonts'
 import { Header } from '@/components/admin/layout/Header'
 import { KpiCard } from '@/components/ui/KpiCard'
@@ -86,7 +87,55 @@ interface ReturnItem {
   refundAmount?: number
   refundRef?: string
   refundDate?: string
+  refundBankDetails?: {
+    accountHolderName?: string
+    accountNumber?: string
+    ifscCode?: string
+    upiId?: string
+  } | null
   createdAt: string
+}
+
+function ReturnEvidenceThumb({
+  src,
+  alt,
+  sizeClass = 'w-16 h-16',
+}: {
+  src: string
+  alt: string
+  sizeClass?: string
+}) {
+  const [failed, setFailed] = useState(false)
+  const url = getFullImageUrl(src)
+
+  if (!url || failed) {
+    return (
+      <div
+        className={`${sizeClass} rounded-lg border border-[#A3B197]/60 bg-[#EAF2EF] flex items-center justify-center text-[10px] text-[#52615B] text-center p-1 shrink-0`}
+        title="Image could not be loaded"
+      >
+        N/A
+      </div>
+    )
+  }
+
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      title="Open full image"
+      className={`${sizeClass} rounded-lg border border-[#A3B197]/60 bg-white overflow-hidden shrink-0 block hover:border-[#2A2720] transition-colors`}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={url}
+        alt={alt}
+        onError={() => setFailed(true)}
+        className="w-full h-full object-cover"
+      />
+    </a>
+  )
 }
 
 interface ReturnStats {
@@ -213,8 +262,14 @@ export default function ReturnsPage() {
 
   // Mutations
   const statusMutation = useMutation({
-    mutationFn: ({ id, status, pickupCourier, pickupAwb }: any) =>
-      api.patch(`/admin/returns/${id}/status`, { status, pickupCourier, pickupAwb }),
+    mutationFn: ({ id, status, pickupCourier, pickupAwb, inspectionNotes }: any) =>
+      api.patch(`/admin/returns/${id}/status`, {
+        status,
+        ...(status === 'REJECTED' || status === 'CANCELLED'
+          ? {}
+          : { pickupCourier, pickupAwb }),
+        ...(inspectionNotes !== undefined ? { inspectionNotes } : {}),
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'returns'] })
       closeModal()
@@ -298,6 +353,7 @@ export default function ReturnsPage() {
       setNewStatus(ret.status === 'REQUESTED' ? 'APPROVED' : ret.status)
       setPickupCourier(ret.pickupCourier || 'Delhivery Reverse')
       setPickupAwb(ret.pickupAwb || '')
+      setInspectionNotes(ret.inspectionNotes || '')
     } else if (type === 'inspect') {
       setInspectionNotes(ret.inspectionNotes || '')
       setIsRestocked(ret.isRestocked ?? true)
@@ -618,6 +674,36 @@ export default function ReturnsPage() {
                           {r.reason.replace('_', ' ')}
                         </span>
                         <p className="text-[0.6875rem] text-[#52615B] truncate">{r.description}</p>
+                        {r.status === 'REJECTED' && r.inspectionNotes && (
+                          <p className="text-[0.6875rem] text-[#B02E29] font-medium truncate mt-0.5" title={r.inspectionNotes}>
+                            Rejection: {r.inspectionNotes}
+                          </p>
+                        )}
+                        {r.refundBankDetails && (r.refundBankDetails.upiId || r.refundBankDetails.accountNumber) && (
+                          <p className="text-[0.6875rem] text-[#27506A] font-medium truncate mt-0.5">
+                            Refund to:{' '}
+                            {r.refundBankDetails.upiId
+                              ? r.refundBankDetails.upiId
+                              : `A/C ${r.refundBankDetails.accountNumber} (${r.refundBankDetails.ifscCode})`}
+                          </p>
+                        )}
+                        {r.evidenceImages?.length > 0 && (
+                          <div className="flex items-center gap-1.5 mt-1.5">
+                            {r.evidenceImages.slice(0, 3).map((img, idx) => (
+                              <ReturnEvidenceThumb
+                                key={`${r.id}-img-${idx}`}
+                                src={img}
+                                alt={`Return evidence ${idx + 1}`}
+                                sizeClass="w-8 h-8"
+                              />
+                            ))}
+                            {r.evidenceImages.length > 3 && (
+                              <span className="text-[10px] font-semibold text-[#52615B]">
+                                +{r.evidenceImages.length - 3}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </td>
 
                       {/* Status */}
@@ -720,11 +806,18 @@ export default function ReturnsPage() {
             <form
               onSubmit={(e) => {
                 e.preventDefault()
+                if (newStatus === 'REJECTED' && !inspectionNotes.trim()) {
+                  toast.error('Please enter a rejection reason for the customer.')
+                  return
+                }
                 statusMutation.mutate({
                   id: activeReturn.id,
                   status: newStatus,
                   pickupCourier,
                   pickupAwb,
+                  ...(newStatus === 'REJECTED'
+                    ? { inspectionNotes: inspectionNotes.trim() }
+                    : {}),
                 })
               }}
               className="space-y-3"
@@ -744,30 +837,50 @@ export default function ReturnsPage() {
                 </select>
               </div>
 
-              <div>
-                <label className="text-xs font-semibold text-[#263431] block mb-1">
-                  Reverse Pickup Courier
-                </label>
-                <input
-                  type="text"
-                  value={pickupCourier}
-                  onChange={(e) => setPickupCourier(e.target.value)}
-                  className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D5E24A] focus:border-[#2A2720]"
-                />
-              </div>
+              {newStatus === 'REJECTED' && (
+                <div>
+                  <label className="text-xs font-semibold text-[#263431] block mb-1">
+                    Rejection Reason *
+                  </label>
+                  <textarea
+                    required
+                    rows={3}
+                    value={inspectionNotes}
+                    onChange={(e) => setInspectionNotes(e.target.value)}
+                    placeholder="Explain why this return request is being declined (shown to customer)..."
+                    className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D5E24A] focus:border-[#2A2720]"
+                  />
+                </div>
+              )}
 
-              <div>
-                <label className="text-xs font-semibold text-[#263431] block mb-1">
-                  Reverse Tracking / AWB #
-                </label>
-                <input
-                  type="text"
-                  value={pickupAwb}
-                  onChange={(e) => setPickupAwb(e.target.value)}
-                  placeholder="e.g. REV-9988221"
-                  className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-[#D5E24A] focus:border-[#2A2720]"
-                />
-              </div>
+              {newStatus !== 'REJECTED' && newStatus !== 'CANCELLED' && (
+                <>
+                  <div>
+                    <label className="text-xs font-semibold text-[#263431] block mb-1">
+                      Reverse Pickup Courier
+                    </label>
+                    <input
+                      type="text"
+                      value={pickupCourier}
+                      onChange={(e) => setPickupCourier(e.target.value)}
+                      className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D5E24A] focus:border-[#2A2720]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-[#263431] block mb-1">
+                      Reverse Tracking / AWB #
+                    </label>
+                    <input
+                      type="text"
+                      value={pickupAwb}
+                      onChange={(e) => setPickupAwb(e.target.value)}
+                      placeholder="e.g. REV-9988221"
+                      className="w-full px-3 py-2 text-xs text-[#263431] border border-[#A3B197] rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-[#D5E24A] focus:border-[#2A2720]"
+                    />
+                  </div>
+                </>
+              )}
 
               <div className="flex justify-end gap-2 pt-3 border-t border-[#A3B197]/40">
                 <button
@@ -876,6 +989,24 @@ export default function ReturnsPage() {
               }}
               className="space-y-3"
             >
+              {activeReturn.refundBankDetails &&
+                (activeReturn.refundBankDetails.upiId || activeReturn.refundBankDetails.accountNumber) && (
+                  <div className="p-3 rounded-xl bg-[#3B6D8C]/10 border border-[#3B6D8C]/30 text-xs text-[#263431] space-y-1">
+                    <p className="font-bold text-[#27506A]">COD Refund Destination</p>
+                    {activeReturn.refundBankDetails.accountHolderName && (
+                      <p>Holder: <span className="font-semibold">{activeReturn.refundBankDetails.accountHolderName}</span></p>
+                    )}
+                    {activeReturn.refundBankDetails.accountNumber && (
+                      <p className="font-mono">A/C: <span className="font-semibold">{activeReturn.refundBankDetails.accountNumber}</span></p>
+                    )}
+                    {activeReturn.refundBankDetails.ifscCode && (
+                      <p className="font-mono">IFSC: <span className="font-semibold">{activeReturn.refundBankDetails.ifscCode}</span></p>
+                    )}
+                    {activeReturn.refundBankDetails.upiId && (
+                      <p className="font-mono">UPI: <span className="font-semibold">{activeReturn.refundBankDetails.upiId}</span></p>
+                    )}
+                  </div>
+                )}
               <div>
                 <label className="text-xs font-semibold text-[#263431] block mb-1">
                   Refund Amount (₹) *
@@ -1182,7 +1313,7 @@ export default function ReturnsPage() {
       {/* Return Full Details Modal (GET /admin/returns/:id) */}
       {detailReturnId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101817]/60 backdrop-blur-xs p-4">
-          <div className="bg-white/80 backdrop-blur-2xl backdrop-saturate-150 border border-white/90 ring-1 ring-[#101817]/[0.08] rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+          <div className="bg-white/80 backdrop-blur-2xl backdrop-saturate-150 border border-white/90 ring-1 ring-[#101817]/[0.08] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
                 Return Details
@@ -1222,8 +1353,52 @@ export default function ReturnsPage() {
                   <p><span className="text-[#52615B]">Reason:</span> {detailReturn.reason}</p>
                   <p><span className="text-[#52615B]">Description:</span> {detailReturn.description || '—'}</p>
                   <p><span className="text-[#52615B]">Pickup Courier / AWB:</span> {detailReturn.pickupCourier || '—'} / {detailReturn.pickupAwb || '—'}</p>
-                  <p><span className="text-[#52615B]">Inspection Notes:</span> {detailReturn.inspectionNotes || '—'}</p>
+                  <p>
+                    <span className="text-[#52615B]">
+                      {detailReturn.status === 'REJECTED' ? 'Rejection Reason:' : 'Inspection Notes:'}
+                    </span>{' '}
+                    <span className={detailReturn.status === 'REJECTED' && detailReturn.inspectionNotes ? 'text-[#B02E29] font-medium' : ''}>
+                      {detailReturn.inspectionNotes || '—'}
+                    </span>
+                  </p>
                   <p><span className="text-[#52615B]">Refund:</span> {detailReturn.refundAmount ? `₹${Number(detailReturn.refundAmount).toLocaleString('en-IN')} (${detailReturn.refundRef || 'No Ref'})` : 'Pending'}</p>
+                  {detailReturn.refundBankDetails &&
+                    (detailReturn.refundBankDetails.upiId || detailReturn.refundBankDetails.accountNumber) && (
+                      <div className="p-3 rounded-xl bg-[#3B6D8C]/10 border border-[#3B6D8C]/30 space-y-1">
+                        <span className="font-bold text-[#27506A] block">COD Refund Bank / UPI Details</span>
+                        {detailReturn.refundBankDetails.accountHolderName && (
+                          <p><span className="text-[#52615B]">Account Holder:</span> {detailReturn.refundBankDetails.accountHolderName}</p>
+                        )}
+                        {detailReturn.refundBankDetails.accountNumber && (
+                          <p className="font-mono"><span className="text-[#52615B] font-sans">Account Number:</span> {detailReturn.refundBankDetails.accountNumber}</p>
+                        )}
+                        {detailReturn.refundBankDetails.ifscCode && (
+                          <p className="font-mono"><span className="text-[#52615B] font-sans">IFSC Code:</span> {detailReturn.refundBankDetails.ifscCode}</p>
+                        )}
+                        {detailReturn.refundBankDetails.upiId && (
+                          <p className="font-mono"><span className="text-[#52615B] font-sans">UPI ID:</span> {detailReturn.refundBankDetails.upiId}</p>
+                        )}
+                      </div>
+                    )}
+                  <div className="pt-2 border-t border-[#A3B197]/40">
+                    <span className="text-[#52615B] block mb-2">
+                      Uploaded Photos ({detailReturn.evidenceImages?.length || 0})
+                    </span>
+                    {detailReturn.evidenceImages?.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {detailReturn.evidenceImages.map((img, idx) => (
+                          <ReturnEvidenceThumb
+                            key={`${detailReturn.id}-detail-img-${idx}`}
+                            src={img}
+                            alt={`Return photo ${idx + 1}`}
+                            sizeClass="w-20 h-20"
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-[#52615B] italic">No photos uploaded by customer.</p>
+                    )}
+                  </div>
                 </div>
               </div>
             ) : (

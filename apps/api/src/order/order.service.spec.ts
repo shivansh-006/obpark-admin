@@ -21,6 +21,9 @@ describe('OrderService', () => {
         findUnique: jest.fn(),
         update: jest.fn(),
       },
+      payment: {
+        update: jest.fn(),
+      },
     };
     mailService = {
       sendVendorDispatchAlert: jest.fn().mockResolvedValue(true),
@@ -94,5 +97,36 @@ describe('OrderService', () => {
 
     const updated = await service.updateStatus('ord-unpaid', OrderStatus.CANCELLED);
     expect(updated.status).toBe(OrderStatus.CANCELLED);
+  });
+
+  it('confirms a pending COD payment and rejects non-COD orders', async () => {
+    prisma.order.findUnique.mockResolvedValueOnce({
+      id: 'ord-rzp',
+      orderNumber: 'OP-3001',
+      payments: [{ id: 'p-1', gateway: 'RAZORPAY', status: 'PENDING' }],
+    });
+    await expect(service.confirmCodPayment('ord-rzp')).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+
+    prisma.order.findUnique.mockResolvedValueOnce({
+      id: 'ord-cod',
+      orderNumber: 'OP-3002',
+      payments: [{ id: 'p-2', gateway: 'COD', status: 'PENDING', paidAt: null }],
+    });
+    prisma.payment.update.mockResolvedValueOnce({
+      id: 'p-2',
+      gateway: 'COD',
+      status: 'SUCCESS',
+    });
+    const res = await service.confirmCodPayment('ord-cod');
+    expect(res.alreadyConfirmed).toBe(false);
+    expect(res.payment.status).toBe('SUCCESS');
+    expect(prisma.payment.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'p-2' },
+        data: expect.objectContaining({ status: 'SUCCESS' }),
+      }),
+    );
   });
 });

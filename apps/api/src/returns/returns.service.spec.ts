@@ -162,6 +162,33 @@ describe('ReturnsService', () => {
     });
   });
 
+  describe('updateReturnStatus', () => {
+    it('persists inspectionNotes when rejecting a return', async () => {
+      prisma.returnRequest.findUnique.mockResolvedValue({
+        id: 'ret-1',
+        status: ReturnStatus.REQUESTED,
+        pickupCourier: null,
+        pickupAwb: null,
+      });
+      prisma.returnRequest.update.mockImplementation(({ data }: any) => ({
+        id: 'ret-1',
+        returnNumber: 'RET-001',
+        ...data,
+      }));
+
+      const result = await service.updateReturnStatus('ret-1', {
+        status: ReturnStatus.REJECTED,
+        inspectionNotes: '  Damaged by customer after use  ',
+      });
+
+      expect(result.status).toBe(ReturnStatus.REJECTED);
+      expect(result.inspectionNotes).toBe('Damaged by customer after use');
+      expect(queueService.publishEvent.mock.calls[0][2].inspectionNotes).toBe(
+        'Damaged by customer after use',
+      );
+    });
+  });
+
   describe('processRefund', () => {
     it('should process refund, deduct from vendor if responsible, and emit REFUND_PROCESSED event', async () => {
       prisma.returnRequest.findUnique.mockResolvedValue({
