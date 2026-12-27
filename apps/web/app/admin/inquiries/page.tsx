@@ -7,21 +7,13 @@ import { Header } from '@/components/admin/layout/Header'
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { EmptyState } from '@/components/ui/States'
-import { Handshake, Mail, TrendingUp, Newspaper } from 'lucide-react'
+import { Handshake, Mail, Newspaper } from 'lucide-react'
 
 interface MessageRow {
   id: string
   name: string
   email: string
   message: string
-  createdAt: string
-}
-
-interface InvestorRow {
-  id: string
-  name: string
-  email: string
-  phoneNumber: string
   createdAt: string
 }
 
@@ -37,11 +29,10 @@ interface NewsletterRow {
 interface InquiriesResponse {
   partnerRequests: MessageRow[]
   contactMessages: MessageRow[]
-  investorRequests: InvestorRow[]
   newsletterSubscriptions: NewsletterRow[]
 }
 
-type TabKey = 'partners' | 'contact' | 'investors' | 'newsletter'
+type TabKey = 'partners' | 'contact' | 'newsletter'
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleString('en-IN', {
@@ -64,13 +55,11 @@ export default function InquiriesPage() {
 
   const partnerRequests = data?.partnerRequests ?? []
   const contactMessages = data?.contactMessages ?? []
-  const investorRequests = data?.investorRequests ?? []
   const newsletter = data?.newsletterSubscriptions ?? []
 
   const tabs: { key: TabKey; label: string; count: number; icon: typeof Handshake }[] = [
     { key: 'partners', label: 'Partner Requests', count: partnerRequests.length, icon: Handshake },
     { key: 'contact', label: 'Contact Messages', count: contactMessages.length, icon: Mail },
-    { key: 'investors', label: 'Investor Requests', count: investorRequests.length, icon: TrendingUp },
     { key: 'newsletter', label: 'Newsletter', count: newsletter.length, icon: Newspaper },
   ]
 
@@ -149,28 +138,6 @@ export default function InquiriesPage() {
                 </div>
               )
             })()
-          ) : tab === 'investors' ? (
-            !investorRequests.length ? (
-              <EmptyState
-                icon={<TrendingUp className="h-5 w-5" />}
-                title="No investor requests yet"
-                description="Deck requests from /invest will appear here."
-              />
-            ) : (
-              <div className="divide-y divide-[#A3B197]/35">
-                {investorRequests.map((r) => (
-                  <div key={r.id} className="py-3.5 flex flex-wrap items-center justify-between gap-2">
-                    <div className="space-y-0.5">
-                      <p className="text-sm font-semibold text-[#1E2B28]">{r.name}</p>
-                      <p className="text-xs text-[#52615B]">
-                        {r.email} · {r.phoneNumber}
-                      </p>
-                    </div>
-                    <span className="text-xs text-[#52615B] tabular-nums">{formatDate(r.createdAt)}</span>
-                  </div>
-                ))}
-              </div>
-            )
           ) : !newsletter.length ? (
             <EmptyState
               icon={<Newspaper className="h-5 w-5" />}

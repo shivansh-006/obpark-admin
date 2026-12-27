@@ -826,13 +826,9 @@ export class AdminService {
   }
 
   async getInquiries() {
-    const [messages, investorRequests, newsletterSubscriptions] =
+    const [messages, newsletterSubscriptions] =
       await Promise.all([
         this.prisma.messages.findMany({
-          orderBy: { createdAt: 'desc' },
-          take: 200,
-        }),
-        this.prisma.investorRequest.findMany({
           orderBy: { createdAt: 'desc' },
           take: 200,
         }),
@@ -852,7 +848,6 @@ export class AdminService {
     return {
       partnerRequests,
       contactMessages,
-      investorRequests,
       newsletterSubscriptions,
     };
   }
