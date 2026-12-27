@@ -184,7 +184,7 @@ export class ReturnsService {
   }
 
   async getReturnStats() {
-    const [requested, approved, received, refunded, rejected] =
+    const [requested, approved, received, refunded, rejected, total] =
       await Promise.all([
         this.prisma.returnRequest.count({
           where: { status: ReturnStatus.REQUESTED },
@@ -201,6 +201,7 @@ export class ReturnsService {
         this.prisma.returnRequest.count({
           where: { status: ReturnStatus.REJECTED },
         }),
+        this.prisma.returnRequest.count(),
       ]);
 
     return {
@@ -209,7 +210,7 @@ export class ReturnsService {
       received,
       refunded,
       rejected,
-      total: requested + approved + received + refunded + rejected,
+      total,
     };
   }
 
@@ -304,9 +305,28 @@ export class ReturnsService {
 
     const ret = await this.prisma.returnRequest.findUnique({
       where: { id },
-      include: { vendor: true },
+      include: {
+        vendor: true,
+        order: { select: { id: true, totalAmount: true, items: { select: { id: true } } } },
+      },
     });
     if (!ret) throw new NotFoundException(`Return ${id} not found`);
+    if (ret.status === ReturnStatus.REFUNDED) {
+      throw new BadRequestException('This return has already been refunded');
+    }
+    if (
+      ret.status === ReturnStatus.REJECTED ||
+      ret.status === ReturnStatus.CANCELLED
+    ) {
+      throw new BadRequestException(
+        `Cannot refund a return with status ${ret.status}`,
+      );
+    }
+    if (ret.order && dto.refundAmount > Number(ret.order.totalAmount)) {
+      throw new BadRequestException(
+        `Refund amount cannot exceed order total (₹${Number(ret.order.totalAmount).toFixed(2)})`,
+      );
+    }
 
     // Vendor deduction if the vendor supplied a defective/wrong item
     const vendorDeduction = dto.isVendorResponsible ? dto.refundAmount : 0;
@@ -321,6 +341,19 @@ export class ReturnsService {
         vendorDeduction,
       },
     });
+
+    // If every item in the order is now refunded, mark the parent order REFUNDED.
+    if (ret.order && ret.order.items.length > 0) {
+      const refundedCount = await this.prisma.returnRequest.count({
+        where: { orderId: ret.orderId, status: ReturnStatus.REFUNDED },
+      });
+      if (refundedCount >= ret.order.items.length) {
+        await this.prisma.order.update({
+          where: { id: ret.orderId },
+          data: { status: 'REFUNDED' },
+        });
+      }
+    }
 
     // Emit event in transactional outbox
     await this.queueService.publishEvent('REFUND_PROCESSED', updated.id, {

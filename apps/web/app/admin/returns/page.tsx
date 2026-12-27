@@ -652,6 +652,21 @@ export default function ReturnsPage() {
                             <XCircle className="w-3 h-3" /> Rejected
                           </span>
                         )}
+                        {r.status === 'PICKUP_SCHEDULED' && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#EAF2EF] text-[#2A2720] border border-[#A3B197]">
+                            <Truck className="w-3 h-3" /> Pickup Scheduled
+                          </span>
+                        )}
+                        {r.status === 'REPLACEMENT_ISSUED' && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#23865A]/12 text-[#23865A] border border-[#23865A]/30">
+                            Replacement Issued
+                          </span>
+                        )}
+                        {r.status === 'CANCELLED' && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-[#52615B] border border-slate-200">
+                            Cancelled
+                          </span>
+                        )}
                       </td>
 
                       {/* Actions */}
@@ -676,7 +691,7 @@ export default function ReturnsPage() {
                           >
                             Inspect
                           </button>
-                          {r.status !== 'REFUNDED' && (
+                          {r.status !== 'REFUNDED' && r.status !== 'REJECTED' && r.status !== 'CANCELLED' && (
                             <button
                               onClick={() => openAction(r, 'refund')}
                               className="px-2.5 py-1 text-[0.6875rem] font-bold rounded-md bg-[#D5E24A] text-[#2A2720] hover:bg-[#C6D43B] transition-colors"

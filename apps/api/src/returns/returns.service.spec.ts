@@ -41,6 +41,7 @@ describe('ReturnsService', () => {
     prisma = {
       order: {
         findUnique: createMockFn(),
+        update: createMockFn(),
       },
       product: {
         findFirst: createMockFn(),
@@ -170,7 +171,9 @@ describe('ReturnsService', () => {
         customerId: 'cust-1',
         vendorId: 'vendor-1',
         status: ReturnStatus.INSPECTED_RESTOCKED,
+        order: { id: 'ord-1', totalAmount: 2000, items: [{ id: 'item-1' }] },
       });
+      prisma.returnRequest.count.mockResolvedValue(1);
       prisma.vendorShipment.findFirst.mockResolvedValue({
         id: 'ship-1',
         vendorPayoutAmount: 5000,
@@ -199,6 +202,37 @@ describe('ReturnsService', () => {
       expect(queueService.publishEvent.mock.calls[0][0]).toBe(
         'REFUND_PROCESSED',
       );
+      expect(prisma.order.update.mock.calls[0][0]).toEqual({
+        where: { id: 'ord-1' },
+        data: { status: 'REFUNDED' },
+      });
+    });
+
+    it('should reject double refunds, cancelled/rejected returns, and over-refunds', async () => {
+      prisma.returnRequest.findUnique.mockResolvedValue({
+        id: 'ret-1',
+        status: ReturnStatus.REFUNDED,
+      });
+      await expect(
+        service.processRefund('ret-1', { refundAmount: 100, refundRef: 'UTR1' }),
+      ).rejects.toThrow(BadRequestException);
+
+      prisma.returnRequest.findUnique.mockResolvedValue({
+        id: 'ret-1',
+        status: ReturnStatus.CANCELLED,
+      });
+      await expect(
+        service.processRefund('ret-1', { refundAmount: 100, refundRef: 'UTR1' }),
+      ).rejects.toThrow(BadRequestException);
+
+      prisma.returnRequest.findUnique.mockResolvedValue({
+        id: 'ret-1',
+        status: ReturnStatus.ITEM_RECEIVED,
+        order: { id: 'ord-1', totalAmount: 500, items: [{ id: 'item-1' }] },
+      });
+      await expect(
+        service.processRefund('ret-1', { refundAmount: 600, refundRef: 'UTR1' }),
+      ).rejects.toThrow(BadRequestException);
     });
   });
 });
