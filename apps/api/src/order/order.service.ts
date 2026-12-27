@@ -352,7 +352,12 @@ export class OrderService {
 
     const updated = await this.prisma.order.update({
       where: { id: orderId },
-      data: { status: nextStatus },
+      data: {
+        status: nextStatus,
+        ...(nextStatus === OrderStatus.DELIVERED
+          ? { deliveredAt: existing.deliveredAt ?? new Date() }
+          : {}),
+      },
     });
 
     if (

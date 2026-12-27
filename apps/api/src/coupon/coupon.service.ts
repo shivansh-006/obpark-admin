@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
   ConflictException,
@@ -19,9 +20,9 @@ export interface CreateCouponDto {
 function parseExpiryDate(raw?: string): Date | null {
   if (!raw || !raw.trim()) return null;
   const trimmed = raw.trim();
-  // Date-only strings (e.g. "2026-12-24") should expire at END of that day, not midnight UTC
+  // Date-only strings (e.g. "2026-12-24") expire at end of day in IST, matching obpark-backend.
   if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
-    return new Date(`${trimmed}T23:59:59.999Z`);
+    return new Date(`${trimmed}T23:59:59.999+05:30`);
   }
   return new Date(trimmed);
 }
@@ -42,6 +43,9 @@ export class CouponService {
   constructor(private prisma: PrismaService) {}
 
   async createCoupon(dto: CreateCouponDto) {
+    if (dto.discountType === DiscountType.PERCENTAGE && dto.discountValue > 100) {
+      throw new BadRequestException('Percentage discount cannot be more than 100.');
+    }
     const cleanCode = dto.code.trim().toUpperCase();
     const existing = await this.prisma.coupon.findUnique({
       where: { code: cleanCode },

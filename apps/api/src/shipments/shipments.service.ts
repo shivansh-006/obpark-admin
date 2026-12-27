@@ -232,9 +232,16 @@ export class ShipmentsService {
     });
 
     if (remainingUndelivered === 0) {
+      const parentOrder = await this.prisma.order.findUnique({
+        where: { id: shipment.orderId },
+        select: { deliveredAt: true },
+      });
       await this.prisma.order.update({
         where: { id: shipment.orderId },
-        data: { status: 'DELIVERED' },
+        data: {
+          status: 'DELIVERED',
+          deliveredAt: parentOrder?.deliveredAt ?? new Date(),
+        },
       });
     }
 

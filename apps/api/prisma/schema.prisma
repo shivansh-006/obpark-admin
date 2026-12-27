@@ -150,6 +150,7 @@ model Users {
   warrantyClaims WarrantyClaim[]
   tickets        SupportTicket[]
   couponRedemptions CouponRedemption[]
+  productReviews Review[]
 
   @@index([role])
 }
@@ -346,6 +347,8 @@ model Order {
   currency       String  @default("INR")
   status         OrderStatus @default(PENDING)
   couponCode     String?
+  /// Set when status becomes DELIVERED (starts the 7-day return window; shared with obpark-backend)
+  deliveredAt    DateTime?
   shippingAddress Json?
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
@@ -754,13 +757,19 @@ model Review {
   rating       Int
   comment      String
   status       ReviewStatus @default(PENDING)
+  /// Buyer who wrote it (null for older/admin-added reviews)
+  userId       String?
+  /// Delivered order that proves the purchase
+  orderId      String?
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
   product      Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user         Users?       @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([productId])
   @@index([status])
+  @@index([userId])
 }
 
 // =========================================================================
