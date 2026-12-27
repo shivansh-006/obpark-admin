@@ -16,6 +16,6 @@ export interface AdminOrder {
   email?: string
   shippingAddress?: any
   items: AdminOrderItem[]
-  payment?: { status: string } | null
+  payment?: { status: string; gateway?: string; amount?: number } | null
   paymentStatus?: string
 }

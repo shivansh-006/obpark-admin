@@ -64,8 +64,80 @@ interface AdminOrder {
   email?: string
   shippingAddress?: any
   items: { productName: string; quantity: number }[]
-  payment?: { status: string } | null
+  payment?: { status: string; gateway?: string; amount?: number } | null
   paymentStatus?: string
+}
+
+function getPaymentBadgeInfo(order?: AdminOrder | null) {
+  const rawStatus = (order?.payment?.status || order?.paymentStatus || 'PENDING').toUpperCase()
+  const gateway = (order?.payment?.gateway || '').toUpperCase()
+  const isPaid = rawStatus === 'SUCCESS' || rawStatus === 'PAID' || rawStatus === 'COMPLETED'
+
+  if (gateway === 'COD') {
+    if (isPaid) {
+      return {
+        label: 'COD · Paid',
+        cls: 'bg-[#23865A]/12 text-[#1B6A47] border-[#23865A]/30',
+        dot: 'bg-[#23865A]',
+      }
+    }
+    if (rawStatus === 'FAILED') {
+      return {
+        label: 'COD · Failed',
+        cls: 'bg-[#D94B45]/12 text-[#B02E29] border-[#D94B45]/30',
+        dot: 'bg-[#D94B45]',
+      }
+    }
+    if (rawStatus === 'REFUNDED') {
+      return {
+        label: 'COD · Refunded',
+        cls: 'bg-[#EAF2EF] text-[#52615B] border-[#A3B197]/60',
+        dot: 'bg-[#52615B]',
+      }
+    }
+    if (rawStatus === 'CANCELLED') {
+      return {
+        label: 'COD · Cancelled',
+        cls: 'bg-[#EAF2EF] text-[#52615B] border-[#A3B197]/60',
+        dot: 'bg-[#52615B]',
+      }
+    }
+    return {
+      label: 'COD',
+      cls: 'bg-[#3B6D8C]/12 text-[#27506A] border-[#3B6D8C]/35',
+      dot: 'bg-[#3B6D8C]',
+    }
+  }
+
+  return isPaid
+    ? {
+        label: 'Paid',
+        cls: 'bg-[#23865A]/12 text-[#1B6A47] border-[#23865A]/30',
+        dot: 'bg-[#23865A]',
+      }
+    : rawStatus === 'FAILED'
+      ? {
+          label: 'Failed',
+          cls: 'bg-[#D94B45]/12 text-[#B02E29] border-[#D94B45]/30',
+          dot: 'bg-[#D94B45]',
+        }
+      : rawStatus === 'REFUNDED'
+        ? {
+            label: 'Refunded',
+            cls: 'bg-[#EAF2EF] text-[#52615B] border-[#A3B197]/60',
+            dot: 'bg-[#52615B]',
+          }
+        : rawStatus === 'CANCELLED'
+          ? {
+              label: 'Cancelled',
+              cls: 'bg-[#EAF2EF] text-[#52615B] border-[#A3B197]/60',
+              dot: 'bg-[#52615B]',
+            }
+          : {
+              label: 'Unpaid',
+              cls: 'bg-[#E99A35]/14 text-[#8F5306] border-[#E99A35]/35',
+              dot: 'bg-[#8F5306]',
+            }
 }
 
 function formatDeliveryAddress(raw: any): string {
@@ -270,7 +342,8 @@ export default function OrdersPage() {
         o.email?.toLowerCase().includes(q) ||
         o.user?.email?.toLowerCase().includes(q)
       const addressMatch = formatDeliveryAddress(o.shippingAddress).toLowerCase().includes(q)
-      return idMatch || orderNumMatch || productMatch || customerMatch || addressMatch
+      const paymentMatch = getPaymentBadgeInfo(o).label.toLowerCase().includes(q)
+      return idMatch || orderNumMatch || productMatch || customerMatch || addressMatch || paymentMatch
     })
   }, [data?.orders, activeTab, searchQuery])
 
@@ -297,16 +370,7 @@ export default function OrdersPage() {
           return Number(params.value).toFixed(2)
         }
         if (colId === 'paymentStatus') {
-          const raw = (order?.payment?.status || order?.paymentStatus || 'PENDING').toUpperCase()
-          return raw === 'SUCCESS' || raw === 'PAID' || raw === 'COMPLETED'
-            ? 'Paid'
-            : raw === 'FAILED'
-              ? 'Failed'
-              : raw === 'REFUNDED'
-                ? 'Refunded'
-                : raw === 'CANCELLED'
-                  ? 'Cancelled'
-                  : 'Unpaid'
+          return getPaymentBadgeInfo(order).label
         }
         if (params.value && typeof params.value === 'object') {
           return JSON.stringify(params.value)
@@ -394,42 +458,11 @@ export default function OrdersPage() {
   const PaymentCellRenderer = useCallback((props: CustomCellRendererProps<AdminOrder>) => {
     const order = props.data
     if (!order) return null
-    const rawStatus = (order.payment?.status || order.paymentStatus || 'PENDING').toUpperCase()
-
-    const badge =
-      rawStatus === 'SUCCESS' || rawStatus === 'PAID' || rawStatus === 'COMPLETED'
-        ? {
-            label: 'Paid',
-            cls: 'bg-[#23865A]/12 text-[#1B6A47] border-[#23865A]/30',
-            dot: 'bg-[#23865A]',
-          }
-        : rawStatus === 'FAILED'
-          ? {
-              label: 'Failed',
-              cls: 'bg-[#D94B45]/12 text-[#B02E29] border-[#D94B45]/30',
-              dot: 'bg-[#D94B45]',
-            }
-          : rawStatus === 'REFUNDED'
-            ? {
-                label: 'Refunded',
-                cls: 'bg-[#EAF2EF] text-[#52615B] border-[#A3B197]/60',
-                dot: 'bg-[#52615B]',
-              }
-            : rawStatus === 'CANCELLED'
-              ? {
-                  label: 'Cancelled',
-                  cls: 'bg-[#EAF2EF] text-[#52615B] border-[#A3B197]/60',
-                  dot: 'bg-[#52615B]',
-                }
-              : {
-                  label: 'Unpaid',
-                  cls: 'bg-[#E99A35]/14 text-[#8F5306] border-[#E99A35]/35',
-                  dot: 'bg-[#8F5306]',
-                }
+    const badge = getPaymentBadgeInfo(order)
 
     return (
       <div className="flex items-center w-full h-full">
-        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${badge.cls}`}>
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap ${badge.cls}`}>
           <span className={`h-1.5 w-1.5 rounded-full ${badge.dot}`} />
           {badge.label}
         </span>
@@ -581,8 +614,10 @@ export default function OrdersPage() {
       {
         headerName: 'Payment',
         field: 'paymentStatus',
-        flex: 0.9,
-        minWidth: 114,
+        colId: 'paymentStatus',
+        flex: 0.95,
+        minWidth: 124,
+        valueGetter: (params) => getPaymentBadgeInfo(params.data).label,
         cellRenderer: PaymentCellRenderer,
         cellClass: 'flex items-center',
         filter: 'agTextColumnFilter',

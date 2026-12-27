@@ -204,12 +204,15 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
     // Payment breakdown
     let paidCount = 0
     let unpaidCount = 0
+    let codCount = 0
     inMonth.forEach((o) => {
       const pStatus = (o.payment?.status || o.paymentStatus || '').toUpperCase()
+      const pGateway = (o.payment?.gateway || '').toUpperCase()
       if (pStatus === 'PAID' || pStatus === 'COMPLETED' || pStatus === 'SUCCESS') {
         paidCount++
       } else {
         unpaidCount++
+        if (pGateway === 'COD') codCount++
       }
     })
 
@@ -236,7 +239,7 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
       monthlyOrders: inMonth,
       chartData: chart,
       statusBreakdown: statusChartData,
-      paymentBreakdown: { paid: paidCount, unpaid: unpaidCount },
+      paymentBreakdown: { paid: paidCount, unpaid: unpaidCount, cod: codCount },
       totalOrdersCount: inMonth.length,
       totalRevenue: rev,
       deliveredCount: delivered,
@@ -645,14 +648,14 @@ export function OrderOverview({ orders, isLoading, onSwitchToTable }: OrderOverv
 
             <div className="bg-[#E99A35]/10 border border-[#E99A35]/30 rounded-lg p-3">
               <p className="text-[0.6875rem] font-semibold text-[#B57018] uppercase tracking-wider">
-                Unpaid / Pending
+                Unpaid / COD
               </p>
               <p className="text-xl font-bold text-[#263431] mt-1">
                 {paymentBreakdown.unpaid}
               </p>
               <p className="text-xs text-[#B57018] mt-0.5">
                 {totalOrdersCount > 0
-                  ? `${Math.round((paymentBreakdown.unpaid / totalOrdersCount) * 100)}% of month`
+                  ? `${Math.round((paymentBreakdown.unpaid / totalOrdersCount) * 100)}% of month${paymentBreakdown.cod > 0 ? ` · ${paymentBreakdown.cod} COD` : ''}`
                   : '—'}
               </p>
             </div>
