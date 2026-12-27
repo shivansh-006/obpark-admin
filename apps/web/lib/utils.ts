@@ -25,7 +25,10 @@ export function getFullImageUrl(path: string | undefined | null, fallback = ''):
     }
     return url
   }
-  if (path.startsWith('/Images/') || path.startsWith('/images/') || path.startsWith('/blogs/') || path.startsWith('/fonts/')) {
+  if (path.startsWith('/Images/') || path.startsWith('/images/') || path.startsWith('/blogs/')) {
+    return `https://obpark.in${path}`
+  }
+  if (path.startsWith('/fonts/')) {
     return path
   }
   let clean = path.replace(/^\/?products\//, '/uploads/products/')
