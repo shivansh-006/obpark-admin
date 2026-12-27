@@ -5,6 +5,7 @@ export interface ProductReview {
   id: string
   productName: string
   customerName: string
+  verifiedBuyer?: boolean
   rating: number
   comment: string
   date: string

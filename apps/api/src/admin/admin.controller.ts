@@ -66,4 +66,9 @@ export class AdminController {
   deleteProduct(@Param('id') id: string) {
     return this.adminService.deleteProduct(id);
   }
+
+  @Get('inquiries')
+  getInquiries() {
+    return this.adminService.getInquiries();
+  }
 }

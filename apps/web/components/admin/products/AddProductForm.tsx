@@ -710,49 +710,72 @@ export function AddProductForm() {
                   )}
                 </div>
 
-                {/* Right Detail Preview */}
+                {/* Right Detail Preview — mirrors live obpark.in PDP */}
                 <div className="sm:col-span-7 space-y-2.5">
-                  <p className="text-xs font-bold text-[#0D4B4D] leading-snug">
-                    {resolvedHeading || 'Premium Product Heading'}
-                  </p>
-                  <h4 className="text-sm font-bold text-[#074139] font-michroma leading-snug">
-                    {form.productName.trim() || 'Product Name'}
-                  </h4>
-                  <p className="text-[11px] font-medium text-[#074139]/80 font-michroma">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#78857F]">
                     {form.brand.trim() || 'OBPARK'}
                   </p>
+                  <h4 className="text-sm font-bold uppercase tracking-[0.01em] text-[#111111] leading-snug">
+                    {form.productName.trim() || 'Product Name'}
+                  </h4>
+                  {resolvedHeading && (
+                    <p className="text-[11px] text-[#78857F] leading-snug">{resolvedHeading}</p>
+                  )}
 
-                  <div className="flex items-center gap-1.5 text-[11px] text-[#1C8182]">
-                    <Star className="h-3.5 w-3.5 fill-[#1C8182] text-[#1C8182]" />
-                    <span className="font-semibold">{form.productRating || '4.5'}</span>
-                    <span className="text-gray-400">• Card: Rs - {calculations.cost || 0}</span>
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] pt-0.5">
+                    <span className="font-semibold text-[#111111]">
+                      ₹{calculations.cost.toLocaleString('en-IN')}
+                    </span>
+                    <span className="text-[#78857F]">+ {selectedGstRate}% GST at checkout</span>
+                    {form.discountText.trim() && (
+                      <span className="bg-[#074139] text-white text-[10px] font-bold uppercase px-1.5 py-0.5">
+                        {form.discountText.trim()}
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-0.5 text-[#78857F] ml-auto">
+                      <Star className="h-3 w-3 fill-[#1C8182] text-[#1C8182]" />
+                      {form.productRating || '4.5'}
+                    </span>
                   </div>
 
-                  {/* 2x2 Feature Pills Preview */}
-                  <div className="grid grid-cols-2 gap-1.5 pt-1">
-                    {[0, 1, 2, 3].map((i) => (
-                      <div
-                        key={i}
-                        className={`rounded-xl px-2 py-1.5 text-xs text-center truncate border ${
-                          features[i]?.trim()
-                            ? 'bg-white text-[#1C8182] border-white shadow-2xs font-medium'
-                            : 'bg-white/40 text-gray-400 border-dashed border-gray-300'
-                        }`}
-                      >
-                        {features[i]?.trim() || `Highlight ${i + 1}`}
-                      </div>
-                    ))}
+                  {/* 2x2 Specifications Grid */}
+                  <div>
+                    <p className="text-[10px] uppercase tracking-[0.04em] text-[#111111] mb-1">
+                      Specifications
+                    </p>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {[0, 1, 2, 3].map((i) => (
+                        <div
+                          key={i}
+                          className={`rounded-[4px] px-2 py-1.5 text-[11px] flex items-center gap-1.5 truncate border ${
+                            features[i]?.trim()
+                              ? 'bg-white text-[#111111] border-[#A3B197]'
+                              : 'bg-white/40 text-gray-400 border-dashed border-gray-300'
+                          }`}
+                        >
+                          <span className="h-1.5 w-1.5 shrink-0 bg-[#D5E24A]" />
+                          <span className="truncate">{features[i]?.trim() || `Highlight ${i + 1}`}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
-                  <div className="bg-white/62 backdrop-blur-xl backdrop-saturate-150 rounded-xl px-3 py-2 flex items-center justify-between shadow-2xs text-xs">
-                    <span className="text-[#074139] font-medium">1 Unit</span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#074139]">₹{calculations.finalPrice.toFixed(2)}</span>
-                      {form.discountCoupon.trim() && (
-                        <span className="bg-gradient-to-r from-[#167D7F] to-[#B0E5CC] text-white text-xs px-2 py-0.5 rounded">
-                          {form.discountCoupon.trim()}% OFF
-                        </span>
-                      )}
+                  <div className="rounded-[4px] bg-[#074139] text-white text-center py-2 text-[10px] font-bold uppercase tracking-[0.12em]">
+                    Add to basket
+                  </div>
+
+                  <div className="border-t border-[#A3B197] text-[10.5px] text-[#111111] divide-y divide-[#A3B197]">
+                    <div className="py-1.5 flex justify-between">
+                      <span>Description</span>
+                      <span>−</span>
+                    </div>
+                    <div className="py-1.5 flex justify-between text-[#78857F]">
+                      <span>Shipping: {form.shippingInformation.trim() || 'Free delivery, depends on PIN code'}</span>
+                      <span>+</span>
+                    </div>
+                    <div className="py-1.5 flex justify-between text-[#78857F]">
+                      <span>Reviews</span>
+                      <span>+</span>
                     </div>
                   </div>
                 </div>

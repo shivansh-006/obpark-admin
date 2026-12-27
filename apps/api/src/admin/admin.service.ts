@@ -796,4 +796,36 @@ export class AdminService {
   async archiveProduct(id: string) {
     return this.deleteProduct(id);
   }
+
+  async getInquiries() {
+    const [messages, investorRequests, newsletterSubscriptions] =
+      await Promise.all([
+        this.prisma.messages.findMany({
+          orderBy: { createdAt: 'desc' },
+          take: 200,
+        }),
+        this.prisma.investorRequest.findMany({
+          orderBy: { createdAt: 'desc' },
+          take: 200,
+        }),
+        this.prisma.newsletterSubscription.findMany({
+          orderBy: { createdAt: 'desc' },
+          take: 500,
+        }),
+      ]);
+
+    const partnerRequests = messages.filter((m) =>
+      m.message.startsWith('[PARTNER REQUEST]'),
+    );
+    const contactMessages = messages.filter(
+      (m) => !m.message.startsWith('[PARTNER REQUEST]'),
+    );
+
+    return {
+      partnerRequests,
+      contactMessages,
+      investorRequests,
+      newsletterSubscriptions,
+    };
+  }
 }

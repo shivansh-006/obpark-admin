@@ -54,6 +54,7 @@ export function ProductReviewsList() {
                 <div className="flex-1 min-w-0 space-y-1.5">
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="font-semibold text-[#1E2B28] text-sm">{r.customerName}</p>
+                    {r.verifiedBuyer && <Badge variant="success">Verified buyer</Badge>}
                     <span className="text-xs text-[#52615B]">on</span>
                     <span className="text-xs font-semibold text-[#2A2720] bg-[#EAF2EF] px-2 py-0.5 rounded-md border border-[#A3B197]/45">
                       {r.productName}

@@ -15,6 +15,7 @@ import {
   Wallet,
   RotateCcw,
   LifeBuoy,
+  Inbox,
 } from 'lucide-react'
 
 export const ADMIN_NAV_ITEMS = [
@@ -25,6 +26,7 @@ export const ADMIN_NAV_ITEMS = [
   { href: '/admin/payouts', label: 'Vendor Payouts', icon: Wallet },
   { href: '/admin/returns', label: 'Returns & Claims', icon: RotateCcw },
   { href: '/admin/support', label: 'Support Desk', icon: LifeBuoy },
+  { href: '/admin/inquiries', label: 'Inquiries & Partners', icon: Inbox },
   { href: '/admin/customers', label: 'Customers', icon: Users },
   { href: '/admin/coupons', label: 'Coupon Code', icon: Ticket },
   { href: '/admin/categories', label: 'Categories', icon: FolderTree },

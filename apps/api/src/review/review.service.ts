@@ -15,6 +15,7 @@ export class ReviewService {
       id: r.id,
       productName: r.product?.productName || r.product?.title || 'Product',
       customerName: r.customerName,
+      verifiedBuyer: Boolean(r.orderId),
       rating: r.rating,
       comment: r.comment,
       date: r.createdAt.toLocaleDateString('en-IN', {
