@@ -57,7 +57,29 @@ export function CustomerDetailPanel({ customer, onClose }: CustomerDetailPanelPr
                     {customer.status}
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 text-xs text-[#52615B] mt-0.5">
+                <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
+                  {customer.isWebCustomer && (
+                    <span className="text-[11px] px-2 py-0.5 rounded-full font-medium bg-[#114F4D]/10 text-[#114F4D] border border-[#114F4D]/25">
+                      Web Customer
+                    </span>
+                  )}
+                  {customer.isAppCustomer && (
+                    <span className="text-[11px] px-2 py-0.5 rounded-full font-medium bg-[#23865A]/12 text-[#1B6A47] border border-[#23865A]/25">
+                      App Customer
+                    </span>
+                  )}
+                  {customer.role && customer.role !== 'CUSTOMER' && (
+                    <span className="text-[11px] px-2 py-0.5 rounded-full font-medium bg-[#E99A35]/12 text-[#8F5306] border border-[#E99A35]/30">
+                      {customer.role}
+                    </span>
+                  )}
+                  {customer.signupSource && (
+                    <span className="text-[11px] text-[#52615B]">
+                      Joined via {customer.signupSource}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5 text-xs text-[#52615B] mt-1">
                   <span className="truncate">{customer.email || 'No email registered'}</span>
                   {customer.email && customer.email !== '—' && (
                     <button

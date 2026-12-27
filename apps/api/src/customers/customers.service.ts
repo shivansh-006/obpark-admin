@@ -6,16 +6,24 @@ export class CustomersService {
   constructor(private prisma: PrismaService) {}
 
   async listCustomers(search?: string, page?: number, limit?: number) {
+    const baseFilter: any = {
+      role: { in: ['CUSTOMER', 'DRIVER', 'MECHANIC', 'VENDOR'] },
+    };
     const where: any = search
       ? {
-          OR: [
-            { firstName: { contains: search, mode: 'insensitive' as const } },
-            { lastName: { contains: search, mode: 'insensitive' as const } },
-            { email: { contains: search, mode: 'insensitive' as const } },
-            { phoneNumber: { contains: search, mode: 'insensitive' as const } },
+          AND: [
+            baseFilter,
+            {
+              OR: [
+                { firstName: { contains: search, mode: 'insensitive' as const } },
+                { lastName: { contains: search, mode: 'insensitive' as const } },
+                { email: { contains: search, mode: 'insensitive' as const } },
+                { phoneNumber: { contains: search, mode: 'insensitive' as const } },
+              ],
+            },
           ],
         }
-      : {};
+      : baseFilter;
 
     const isPaginated = page !== undefined || limit !== undefined;
     const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 100);
@@ -78,6 +86,10 @@ export class CustomersService {
         avatar: avatarUrl,
         city: u.city || (primaryAddress ? primaryAddress.city : '—'),
         status: u.isActive ? 'Active' : 'Inactive',
+        role: u.role,
+        signupSource: u.signupSource,
+        isAppCustomer: u.isAppCustomer,
+        isWebCustomer: u.isWebCustomer,
         createdAt: u.createdAt,
         addresses: u.addresses.map((a) => ({
           id: a.id,

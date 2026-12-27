@@ -218,6 +218,43 @@ export function CustomerTable({
     []
   )
 
+  const ChannelCellRenderer = useCallback(
+    (props: CustomCellRendererProps<Customer>) => {
+      const c = props.data
+      if (!c) return null
+      const badges: Array<{ label: string; cls: string }> = []
+      if (c.isWebCustomer) {
+        badges.push({ label: 'Web', cls: 'bg-[#114F4D]/10 text-[#114F4D] border-[#114F4D]/25' })
+      }
+      if (c.isAppCustomer) {
+        badges.push({ label: 'App', cls: 'bg-[#23865A]/12 text-[#1B6A47] border-[#23865A]/25' })
+      }
+      if (c.role === 'DRIVER') {
+        badges.push({ label: 'Driver', cls: 'bg-[#E99A35]/12 text-[#8F5306] border-[#E99A35]/30' })
+      } else if (c.role === 'MECHANIC') {
+        badges.push({ label: 'Mechanic', cls: 'bg-[#3B82F6]/12 text-[#1D4ED8] border-[#3B82F6]/25' })
+      } else if (c.role === 'VENDOR') {
+        badges.push({ label: 'Vendor', cls: 'bg-[#7C3AED]/12 text-[#5B21B6] border-[#7C3AED]/25' })
+      }
+      if (badges.length === 0) {
+        badges.push({ label: c.role || 'Customer', cls: 'bg-[#EAF2EF] text-[#52615B] border-[#A3B197]/40' })
+      }
+      return (
+        <div className="flex items-center gap-1 flex-wrap w-full h-full py-1">
+          {badges.map((b) => (
+            <span
+              key={b.label}
+              className={`inline-flex items-center text-[11px] px-2 py-0.5 rounded-full font-medium border ${b.cls}`}
+            >
+              {b.label}
+            </span>
+          ))}
+        </div>
+      )
+    },
+    []
+  )
+
   const ActionCellRenderer = useCallback(
     (props: CustomCellRendererProps<Customer>) => {
       const c = props.data
@@ -273,6 +310,15 @@ export function CustomerTable({
         flex: 1.1,
         minWidth: 130,
         cellRenderer: PhoneCellRenderer,
+        cellClass: 'flex items-center',
+        filter: 'agTextColumnFilter',
+      },
+      {
+        headerName: 'Role & Channel',
+        field: 'role',
+        flex: 1.2,
+        minWidth: 145,
+        cellRenderer: ChannelCellRenderer,
         cellClass: 'flex items-center',
         filter: 'agTextColumnFilter',
       },

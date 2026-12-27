@@ -21,6 +21,10 @@ export interface Customer {
   orderCount: number
   totalSpend: number
   status: 'Active' | 'Inactive' | 'VIP'
+  role?: 'CUSTOMER' | 'DRIVER' | 'MECHANIC' | 'VENDOR' | string
+  signupSource?: 'APP' | 'WEB' | string
+  isAppCustomer?: boolean
+  isWebCustomer?: boolean
   addresses?: CustomerAddress[]
   createdAt?: string | Date
 }

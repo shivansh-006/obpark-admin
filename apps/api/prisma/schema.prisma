@@ -40,6 +40,11 @@ enum Role {
   VENDOR
 }
 
+enum SignupSource {
+  APP
+  WEB
+}
+
 enum KycStatus {
   PENDING
   DRAFT
@@ -129,6 +134,9 @@ model Users {
   promotionalUpdates Boolean  @default(false)
   isActive         Boolean    @default(true)
   role             Role       @default(CUSTOMER)
+  signupSource     SignupSource @default(APP)
+  isAppCustomer    Boolean    @default(false)
+  isWebCustomer    Boolean    @default(false)
   passwordHash     String?
   city             String?
   refreshTokenHash String?

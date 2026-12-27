@@ -22,12 +22,26 @@ import {
 
 export default function CustomersPage() {
   const [activeTab, setActiveTab] = useState<'overview' | 'directory'>('overview')
+  const [segment, setSegment] = useState<'all' | 'web' | 'app' | 'crew'>('all')
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null)
   const { data: customers, isLoading, isFetching, refetch } = useCustomers()
 
-  const totalCount = customers?.length ?? 0
-  const activeCount = customers?.filter((c) => c.status === 'Active').length ?? 0
-  const vipCount = customers?.filter((c) => c.status === 'VIP').length ?? 0
+  const allCustomers = customers ?? []
+  const webCustomers = allCustomers.filter((c) => c.isWebCustomer)
+  const appCustomers = allCustomers.filter((c) => c.isAppCustomer)
+  const crewCustomers = allCustomers.filter((c) => c.role === 'DRIVER' || c.role === 'MECHANIC')
+  const visibleCustomers =
+    segment === 'web'
+      ? webCustomers
+      : segment === 'app'
+      ? appCustomers
+      : segment === 'crew'
+      ? crewCustomers
+      : allCustomers
+
+  const totalCount = allCustomers.length
+  const activeCount = allCustomers.filter((c) => c.status === 'Active').length
+  const vipCount = allCustomers.filter((c) => c.status === 'VIP').length
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -84,7 +98,7 @@ export default function CustomersPage() {
                 icon={Users}
                 variant="dark"
                 isLoading={isLoading}
-                subtitle="All customer accounts"
+                subtitle={`App: ${appCustomers.length} · Web: ${webCustomers.length} · Crew: ${crewCustomers.length}`}
                 action={
                   <button
                     type="button"
@@ -120,16 +134,43 @@ export default function CustomersPage() {
         )}
 
         {activeTab === 'directory' && (
-          <div>
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 flex-wrap">
+              {[
+                { id: 'all' as const, label: 'All', count: totalCount },
+                { id: 'web' as const, label: 'Web Customers', count: webCustomers.length },
+                { id: 'app' as const, label: 'App Customers', count: appCustomers.length },
+                { id: 'crew' as const, label: 'Drivers & Mechanics', count: crewCustomers.length },
+              ].map((pill) => {
+                const active = segment === pill.id
+                return (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    onClick={() => setSegment(pill.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                      active
+                        ? 'border-[#114F4D] bg-[#114F4D] text-white'
+                        : 'border-[#A3B197]/60 bg-white/80 text-[#33413C] hover:bg-[#EAF2EF]'
+                    }`}
+                  >
+                    <span>{pill.label}</span>
+                    <span className={`tabular-nums ${active ? 'text-[#D5E24A]' : 'text-[#52615B]'}`}>
+                      {pill.count}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
             {selectedCustomer ? (
               <div className="flex flex-col xl:flex-row gap-5 items-start">
                 <div className="flex-1 w-full min-w-0">
                   <CustomerTable
-                    customers={customers || []}
+                    customers={visibleCustomers}
                     isLoading={isLoading}
                     selectedId={selectedCustomer.id + selectedCustomer.name}
                     onSelect={setSelectedCustomer}
-                    containerHeight="calc(100vh - 240px)"
+                    containerHeight="calc(100vh - 280px)"
                   />
                 </div>
                 <div className="w-full xl:w-96 shrink-0 xl:sticky xl:top-20">
@@ -142,11 +183,11 @@ export default function CustomersPage() {
             ) : (
               <div className="w-full">
                 <CustomerTable
-                  customers={customers || []}
+                  customers={visibleCustomers}
                   isLoading={isLoading}
                   selectedId={null}
                   onSelect={setSelectedCustomer}
-                  containerHeight="calc(100vh - 240px)"
+                  containerHeight="calc(100vh - 280px)"
                 />
               </div>
             )}
