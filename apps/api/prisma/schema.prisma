@@ -330,6 +330,7 @@ enum PaymentStatus {
 enum PaymentGateway {
   RAZORPAY
   PAYU
+  COD
 }
 
 enum PaymentMethod {
@@ -339,6 +340,7 @@ enum PaymentMethod {
   WALLET
   EMI
   PAY_LATER
+  COD
   UNKNOWN
 }
   
