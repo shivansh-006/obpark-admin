@@ -116,6 +116,9 @@ export class AdminService {
       recentOrdersRaw,
       paidOrdersForStates,
       topOrderItems,
+      recentMessagesRaw,
+      totalMessagesCount,
+      partnerRequestsCount,
     ] = await Promise.all([
       this.prisma.order.aggregate({
         where: { createdAt: { gte: since }, status: { in: PAID_STATUSES } },
@@ -147,6 +150,21 @@ export class AdminService {
         _avg: { unitPrice: true },
         orderBy: { _sum: { quantity: 'desc' } },
         take: 4,
+      }),
+      this.prisma.messages.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 5,
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          message: true,
+          createdAt: true,
+        },
+      }),
+      this.prisma.messages.count(),
+      this.prisma.messages.count({
+        where: { message: { startsWith: '[PARTNER REQUEST]' } },
       }),
     ]);
 
@@ -210,6 +228,16 @@ export class AdminService {
       })),
       salesByState,
       bestSelling,
+      partnerRequestsCount,
+      contactMessagesCount: Math.max(0, totalMessagesCount - partnerRequestsCount),
+      recentInquiries: recentMessagesRaw.map((m) => ({
+        id: m.id,
+        type: m.message.startsWith('[PARTNER REQUEST]') ? 'PARTNER' : 'CONTACT',
+        name: m.name,
+        email: m.email,
+        preview: m.message.replace(/^\[PARTNER REQUEST\]\n?/, '').slice(0, 140),
+        createdAt: m.createdAt,
+      })),
     };
   }
 

@@ -21,6 +21,7 @@ import {
   Wallet,
   RotateCcw,
   LifeBuoy,
+  Inbox,
 } from 'lucide-react'
 import { useLogout } from '@/hooks/useAuth'
 import { useAuthStore } from '@/store/auth.store'
@@ -52,6 +53,7 @@ const NAV_GROUPS = [
     items: [
       { href: '/admin/returns', label: 'Returns & Claims', icon: RotateCcw },
       { href: '/admin/support', label: 'Support Desk', icon: LifeBuoy },
+      { href: '/admin/inquiries', label: 'Inquiries & Partners', icon: Inbox },
     ],
   },
   {

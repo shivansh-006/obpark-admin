@@ -55,6 +55,16 @@ interface DashboardStats {
   recentOrders: { id: string; total: number; status: string; createdAt: string }[]
   salesByState: { state: string; total: number }[]
   bestSelling: { id: string; name: string; orders: number; inStock: boolean; price: number }[]
+  partnerRequestsCount?: number
+  contactMessagesCount?: number
+  recentInquiries?: {
+    id: string
+    type: 'PARTNER' | 'CONTACT'
+    name: string
+    email: string
+    preview: string
+    createdAt: string
+  }[]
 }
 
 function useDashboardStats() {
@@ -594,6 +604,47 @@ export default function DashboardPage() {
             </div>
           </Card>
         </div>
+
+        <Card padding="md">
+          <CardHeader className="mb-3">
+            <div>
+              <CardTitle display>Contact Us &amp; Partner Requests</CardTitle>
+              <CardDescription>
+                {stats?.partnerRequestsCount ?? 0} partner request{(stats?.partnerRequestsCount ?? 0) === 1 ? '' : 's'} ·{' '}
+                {stats?.contactMessagesCount ?? 0} contact message{(stats?.contactMessagesCount ?? 0) === 1 ? '' : 's'}
+              </CardDescription>
+            </div>
+            <Link
+              href="/admin/inquiries"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E2B28] hover:underline"
+            >
+              View all <ChevronRight className="h-3.5 w-3.5" />
+            </Link>
+          </CardHeader>
+          {stats?.recentInquiries && stats.recentInquiries.length > 0 ? (
+            <div className="divide-y divide-[#A3B197]/30">
+              {stats.recentInquiries.map((inq) => (
+                <div key={inq.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge variant={inq.type === 'PARTNER' ? 'info' : 'neutral'}>
+                        {inq.type === 'PARTNER' ? 'Partner Request' : 'Contact Us'}
+                      </Badge>
+                      <span className="text-sm font-semibold text-[#1E2B28]">{inq.name}</span>
+                      <span className="text-xs text-[#52615B]">{inq.email}</span>
+                    </div>
+                    <p className="text-xs text-[#44534D] truncate">{inq.preview}</p>
+                  </div>
+                  <span className="text-xs text-[#52615B] shrink-0 tabular-nums">
+                    {new Date(inq.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-[#52615B] py-2">No contact or partner submissions yet.</p>
+          )}
+        </Card>
       </div>
     </div>
   )
