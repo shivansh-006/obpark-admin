@@ -49,8 +49,8 @@ export function ProductListTable() {
   const gridRef = useRef<AgGridReact<AdminProduct>>(null)
   const queryClient = useQueryClient()
 
-  // Fetch reasonable batch of active products with client-side pagination
-  const { data, isLoading, isFetching, error, isError, refetch } = useAdminProducts(undefined, 100)
+  // Fetch full catalog so client-side search, filters, and pagination cover all products
+  const { data, isLoading, isFetching, error, isError, refetch } = useAdminProducts(undefined, 500)
   const deleteProduct = useDeleteProduct()
 
   const handleDelete = useCallback(
